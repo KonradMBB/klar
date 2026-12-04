@@ -1,0 +1,9 @@
+{
+  "title": "Random sample",
+  "files": ["sampling"],
+  "functions": {
+    "sample": { "module": "sampling", "python": "sample", "typescript": "sample", "signature": {
+      "python": "def sample(items: list[str], k: int, rng: Callable[[int, int], int]) -> Ok | Err  # value: list[str]; error: \"INVALID_K\"",
+      "typescript": "export function sample(items: readonly string[], k: number, rng: (lo: number, hi: number) => number): Result<string[], \"INVALID_K\">" } }
+  }
+}

@@ -71,7 +71,7 @@ def read_tree(root):
         for n in names:
             path = os.path.join(base, n)
             rel = os.path.relpath(path, root).replace(os.sep, "/")
-            with open(path, encoding="utf-8", errors="replace") as f:
+            with open(path, encoding="utf-8", errors="replace", newline="") as f:
                 out[rel] = f.read()
     return out
 
@@ -103,7 +103,7 @@ def main():
             for rel, text in case.get("files", {}).items():
                 path = os.path.join(root, rel)
                 os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(path, "w", encoding="utf-8") as f:
+                with open(path, "w", encoding="utf-8", newline="") as f:
                     f.write(text)
             args = make_args(case, root, calls)
             # json roundtrip turns tuples into lists; values that are not JSON fail here

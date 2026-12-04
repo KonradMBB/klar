@@ -1,0 +1,9 @@
+{
+  "title": "TTL cache",
+  "files": ["ttlcache"],
+  "functions": {
+    "run": { "module": "ttlcache", "python": "run_cache", "typescript": "runCache", "signature": {
+      "python": "def run_cache(ops: list[Op], ttl_ms: int, max_size: int, clock: Callable[[], int]) -> list[object]",
+      "typescript": "export function runCache(ops: readonly Op[], ttl_ms: number, max_size: number, clock: () => number): unknown[]" } }
+  }
+}

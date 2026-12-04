@@ -1,0 +1,279 @@
+{
+ "public": [
+  {
+   "args": [
+    [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    2,
+    {
+     "$rng": [
+      1,
+      0
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "b",
+     "a"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    5,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_K"
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    -1,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_K"
+   }
+  },
+  {
+   "args": [
+    [],
+    0,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": []
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    0,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": []
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    4,
+    {
+     "$rng": [
+      3,
+      2,
+      1,
+      0
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "d",
+     "c",
+     "b",
+     "a"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    4,
+    {
+     "$rng": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "a",
+     "d",
+     "c",
+     "b"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    1,
+    {
+     "$rng": [
+      3
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "d"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "x"
+    ],
+    1,
+    {
+     "$rng": [
+      0
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "x"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u"
+    ],
+    3,
+    {
+     "$rng": [
+      5,
+      0,
+      2
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "u",
+     "p",
+     "r"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u"
+    ],
+    6,
+    {
+     "$rng": [
+      2,
+      4,
+      0,
+      1,
+      1,
+      0
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "r",
+     "t",
+     "p",
+     "q",
+     "u",
+     "s"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "same",
+     "same",
+     "x"
+    ],
+    2,
+    {
+     "$rng": [
+      0,
+      1
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "same",
+     "same"
+    ]
+   }
+  }
+ ]
+}

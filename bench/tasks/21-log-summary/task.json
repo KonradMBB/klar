@@ -1,0 +1,10 @@
+{
+  "title": "Log summary",
+  "files": ["logsummary"],
+  "node_modules": true,
+  "functions": {
+    "summarize": { "module": "logsummary", "python": "summarize_logs", "typescript": "summarizeLogs", "signature": {
+      "python": "def summarize_logs(root: str) -> Ok | Err  # value: Summary; error: \"NO_LOGS\"",
+      "typescript": "export function summarizeLogs(root: string): Result<Summary, \"NO_LOGS\">" } }
+  }
+}

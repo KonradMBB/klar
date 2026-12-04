@@ -1,0 +1,273 @@
+{
+ "public": [
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "src/a.txt": "A",
+    "src/docs/b.md": "B",
+    "dst/a.txt": "old",
+    "dst/z.txt": "Z"
+   },
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "action": "update",
+      "path": "a.txt"
+     },
+     {
+      "action": "copy",
+      "path": "docs/b.md"
+     },
+     {
+      "action": "delete",
+      "path": "z.txt"
+     }
+    ]
+   },
+   "expected_files": {
+    "src/a.txt": "A",
+    "src/docs/b.md": "B",
+    "dst/a.txt": "A",
+    "dst/docs/b.md": "B"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "dst/x": "1"
+   },
+   "expected": {
+    "ok": false,
+    "error": "NO_SOURCE"
+   },
+   "expected_files": {
+    "dst/x": "1"
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "src/a": "1"
+   },
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "action": "copy",
+      "path": "a"
+     }
+    ]
+   },
+   "expected_files": {
+    "src/a": "1",
+    "dst/a": "1"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "src/a": "1",
+    "dst/a": "1"
+   },
+   "expected": {
+    "ok": true,
+    "value": []
+   },
+   "expected_files": {
+    "src/a": "1",
+    "dst/a": "1"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "src/x/y/z.txt": "deep",
+    "dst/x/old.txt": "o",
+    "dst/q/r/s.txt": "gone",
+    "notes.txt": "keep"
+   },
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "action": "delete",
+      "path": "q/r/s.txt"
+     },
+     {
+      "action": "delete",
+      "path": "x/old.txt"
+     },
+     {
+      "action": "copy",
+      "path": "x/y/z.txt"
+     }
+    ]
+   },
+   "expected_files": {
+    "notes.txt": "keep",
+    "src/x/y/z.txt": "deep",
+    "dst/x/y/z.txt": "deep"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "src/B": "b",
+    "src/a": "a",
+    "src/a-b": "ab",
+    "src/ab/c": "x",
+    "dst/a.txt": "1",
+    "dst/A": "2"
+   },
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "action": "delete",
+      "path": "A"
+     },
+     {
+      "action": "copy",
+      "path": "B"
+     },
+     {
+      "action": "copy",
+      "path": "a"
+     },
+     {
+      "action": "copy",
+      "path": "a-b"
+     },
+     {
+      "action": "delete",
+      "path": "a.txt"
+     },
+     {
+      "action": "copy",
+      "path": "ab/c"
+     }
+    ]
+   },
+   "expected_files": {
+    "src/B": "b",
+    "src/a-b": "ab",
+    "src/a": "a",
+    "src/ab/c": "x",
+    "dst/B": "b",
+    "dst/a-b": "ab",
+    "dst/a": "a",
+    "dst/ab/c": "x"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "src/same": "same\r\n",
+    "dst/same": "same\n",
+    "src/e": "",
+    "dst/e": ""
+   },
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "action": "update",
+      "path": "same"
+     }
+    ]
+   },
+   "expected_files": {
+    "src/e": "",
+    "src/same": "same\r\n",
+    "dst/e": "",
+    "dst/same": "same\r\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "src/n.txt": "n",
+    "dst/n.txt/inner": "file where dir should be a file"
+   },
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "action": "copy",
+      "path": "n.txt"
+     },
+     {
+      "action": "delete",
+      "path": "n.txt/inner"
+     }
+    ]
+   },
+   "expected_files": {
+    "src/n.txt": "n",
+    "dst/n.txt": "n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "src/k": "k",
+    "dst/k": "k",
+    "dst/empty/dir/f": "f",
+    "other/dst/x": "outside"
+   },
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "action": "delete",
+      "path": "empty/dir/f"
+     }
+    ]
+   },
+   "expected_files": {
+    "src/k": "k",
+    "other/dst/x": "outside",
+    "dst/k": "k"
+   }
+  }
+ ]
+}

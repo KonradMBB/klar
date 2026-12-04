@@ -1,0 +1,328 @@
+{
+ "public": [
+  {
+   "args": [
+    [
+     "a",
+     "a",
+     "a",
+     "a"
+    ],
+    3,
+    1000,
+    {
+     "$clock": [
+      0,
+      10,
+      20,
+      30
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     true,
+     true,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "a",
+     "a"
+    ],
+    1,
+    1000,
+    {
+     "$clock": [
+      0,
+      999,
+      1000
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     true,
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a"
+    ],
+    0,
+    1000,
+    {
+     "$clock": []
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_CONFIG"
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    [],
+    2,
+    100,
+    {
+     "$clock": []
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": []
+   }
+  },
+  {
+   "args": [
+    [
+     "a"
+    ],
+    1,
+    0,
+    {
+     "$clock": []
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_CONFIG"
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b",
+     "a",
+     "b",
+     "a"
+    ],
+    1,
+    100,
+    {
+     "$clock": [
+      0,
+      0,
+      50,
+      150,
+      250
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     true,
+     true,
+     false,
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "a",
+     "a",
+     "a",
+     "a",
+     "a"
+    ],
+    2,
+    100,
+    {
+     "$clock": [
+      0,
+      0,
+      0,
+      100,
+      150,
+      200
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     true,
+     true,
+     false,
+     true,
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "a",
+     "a",
+     "a",
+     "a",
+     "a"
+    ],
+    2,
+    100,
+    {
+     "$clock": [
+      0,
+      0,
+      0,
+      350,
+      360,
+      370
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     true,
+     true,
+     false,
+     true,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "a",
+     "a",
+     "a",
+     "a"
+    ],
+    3,
+    100,
+    {
+     "$clock": [
+      0,
+      5000,
+      5000,
+      5000,
+      5000
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     true,
+     true,
+     true,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "x",
+     "x",
+     "x",
+     "x",
+     "x"
+    ],
+    2,
+    30,
+    {
+     "$clock": [
+      10,
+      11,
+      12,
+      41,
+      71
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     true,
+     true,
+     false,
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "a",
+     "a",
+     "a"
+    ],
+    2,
+    100,
+    {
+     "$clock": [
+      0,
+      0,
+      199,
+      200
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "a",
+     "a"
+    ],
+    2,
+    100,
+    {
+     "$clock": [
+      0,
+      150,
+      249
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     true,
+     true,
+     true
+    ]
+   }
+  }
+ ]
+}

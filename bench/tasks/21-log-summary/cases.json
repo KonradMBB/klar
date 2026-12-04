@@ -1,0 +1,181 @@
+{
+ "public": [
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "logs/a.log": "2026-03-01T10:15:00 ERROR disk full\n2026-03-01T10:20:00 INFO ok\nbroken line\n",
+    "logs/b.log": "2026-03-01T11:00:00 ERROR timeout\n2026-03-01T10:59:59 ERROR again\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "hours": 2,
+     "errors": 3,
+     "skipped": 1
+    }
+   },
+   "expected_files": {
+    "report.txt": "2026-03-01T10 2\n2026-03-01T11 1\nskipped 1\n",
+    "logs/b.log": "2026-03-01T11:00:00 ERROR timeout\n2026-03-01T10:59:59 ERROR again\n",
+    "logs/a.log": "2026-03-01T10:15:00 ERROR disk full\n2026-03-01T10:20:00 INFO ok\nbroken line\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "other/x.log": "2026-03-01T10:15:00 ERROR x\n"
+   },
+   "expected": {
+    "ok": false,
+    "error": "NO_LOGS"
+   },
+   "expected_files": {
+    "other/x.log": "2026-03-01T10:15:00 ERROR x\n"
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "logs/empty.log": ""
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "hours": 0,
+     "errors": 0,
+     "skipped": 0
+    }
+   },
+   "expected_files": {
+    "report.txt": "skipped 0\n",
+    "logs/empty.log": ""
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "logs/a.log": "2026-01-01T00:00:00 ERROR\r\n\r\n2026-01-01T00:00:00 ERROR  two spaces\r\n2026-01-01T00:00:00 error lower\n2026-01-01T00:00:00 WARNING x\n2026-01-01T00:00:00ERROR x\n2026-1-01T00:00:00 ERROR x\n9999-99-99T99:99:99 ERROR odd but valid\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "hours": 2,
+     "errors": 3,
+     "skipped": 4
+    }
+   },
+   "expected_files": {
+    "report.txt": "2026-01-01T00 2\n9999-99-99T99 1\nskipped 4\n",
+    "logs/a.log": "2026-01-01T00:00:00 ERROR\r\n\r\n2026-01-01T00:00:00 ERROR  two spaces\r\n2026-01-01T00:00:00 error lower\n2026-01-01T00:00:00 WARNING x\n2026-01-01T00:00:00ERROR x\n2026-1-01T00:00:00 ERROR x\n9999-99-99T99:99:99 ERROR odd but valid\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "logs/z.log": "2026-01-02T05:00:00 ERROR z\n",
+    "logs/a.txt": "2026-01-02T05:00:00 ERROR not a log\n",
+    "logs/sub/c.log": "2026-01-02T05:00:00 ERROR nested\n",
+    "logs/A.log": "2026-01-02T04:00:00 ERROR A\n",
+    "report.txt": "old content\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "hours": 2,
+     "errors": 2,
+     "skipped": 0
+    }
+   },
+   "expected_files": {
+    "report.txt": "2026-01-02T04 1\n2026-01-02T05 1\nskipped 0\n",
+    "logs/z.log": "2026-01-02T05:00:00 ERROR z\n",
+    "logs/A.log": "2026-01-02T04:00:00 ERROR A\n",
+    "logs/a.txt": "2026-01-02T05:00:00 ERROR not a log\n",
+    "logs/sub/c.log": "2026-01-02T05:00:00 ERROR nested\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "logs/x.log": "2026-05-05T23:59:59 ERROR a\n2026-05-06T00:00:00 ERROR b\n2026-05-05T23:00:00 INFO c\n2026-05-05T23:10:00 ERROR d"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "hours": 2,
+     "errors": 3,
+     "skipped": 0
+    }
+   },
+   "expected_files": {
+    "report.txt": "2026-05-05T23 2\n2026-05-06T00 1\nskipped 0\n",
+    "logs/x.log": "2026-05-05T23:59:59 ERROR a\n2026-05-06T00:00:00 ERROR b\n2026-05-05T23:00:00 INFO c\n2026-05-05T23:10:00 ERROR d"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "logs/1.log": "  2026-05-05T23:59:59 ERROR lead\n2026-05-05T23:59:59 ERROR trail \n\n\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "hours": 1,
+     "errors": 1,
+     "skipped": 1
+    }
+   },
+   "expected_files": {
+    "report.txt": "2026-05-05T23 1\nskipped 1\n",
+    "logs/1.log": "  2026-05-05T23:59:59 ERROR lead\n2026-05-05T23:59:59 ERROR trail \n\n\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "report.txt": "keep"
+   },
+   "expected": {
+    "ok": false,
+    "error": "NO_LOGS"
+   },
+   "expected_files": {
+    "report.txt": "keep"
+   }
+  }
+ ]
+}

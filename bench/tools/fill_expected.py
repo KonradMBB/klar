@@ -31,14 +31,14 @@ for group in ("public", "hidden"):
         for rel, text in case.get("files", {}).items():
             p = os.path.join(root, rel)
             os.makedirs(os.path.dirname(p), exist_ok=True)
-            with open(p, "w", encoding="utf-8") as f:
+            with open(p, "w", encoding="utf-8", newline="") as f:
                 f.write(text)
         calls = {}
         result = json.loads(json.dumps(functions[case.get("fn", default)](*run_py.make_args(case, root, calls))))
         if "expected" not in case:
             case["expected"] = result
             filled += 1
-        if case.pop("check_files", False):
+        if case.pop("check_files", False) or "expected_files" in case:
             case["expected_files"] = run_py.read_tree(root)
         if calls and "expected_calls" not in case:
             case["expected_calls"] = calls
