@@ -1,0 +1,12 @@
+{
+  "title": "Order lifecycle",
+  "files": ["states", "replay"],
+  "functions": {
+    "replay": { "module": "replay", "python": "replay", "typescript": "replay", "signature": {
+      "python": "def replay(events: list[Event]) -> ReplayResult",
+      "typescript": "export function replay(events: readonly Event[]): ReplayResult" } },
+    "allowed": { "module": "states", "python": "allowed_events", "typescript": "allowedEvents", "signature": {
+      "python": "def allowed_events(state: str) -> list[str]",
+      "typescript": "export function allowedEvents(state: string): string[]" } }
+  }
+}

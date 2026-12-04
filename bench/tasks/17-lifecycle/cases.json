@@ -1,0 +1,597 @@
+{
+ "public": [
+  {
+   "fn": "replay",
+   "args": [
+    [
+     {
+      "type": "create",
+      "id": "A",
+      "total_cents": 1000
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": 400
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": 600
+     },
+     {
+      "type": "ship",
+      "id": "A"
+     },
+     {
+      "type": "deliver",
+      "id": "B"
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "A",
+      "state": "shipped",
+      "paid_cents": 1000,
+      "refunded_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 4,
+      "error": "UNKNOWN_ORDER"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "allowed",
+   "args": [
+    "paid"
+   ],
+   "expected": [
+    "cancel",
+    "ship"
+   ]
+  }
+ ],
+ "hidden": [
+  {
+   "fn": "allowed",
+   "args": [
+    "created"
+   ],
+   "expected": [
+    "cancel",
+    "pay"
+   ]
+  },
+  {
+   "fn": "allowed",
+   "args": [
+    "shipped"
+   ],
+   "expected": [
+    "deliver"
+   ]
+  },
+  {
+   "fn": "allowed",
+   "args": [
+    "delivered"
+   ],
+   "expected": [
+    "refund"
+   ]
+  },
+  {
+   "fn": "allowed",
+   "args": [
+    "cancelled"
+   ],
+   "expected": [
+    "refund"
+   ]
+  },
+  {
+   "fn": "allowed",
+   "args": [
+    "refunded"
+   ],
+   "expected": []
+  },
+  {
+   "fn": "replay",
+   "args": [
+    []
+   ],
+   "expected": {
+    "orders": [],
+    "errors": []
+   }
+  },
+  {
+   "fn": "replay",
+   "args": [
+    [
+     {
+      "type": "create",
+      "id": "A",
+      "total_cents": 100
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": 150
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": 100
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": 1
+     },
+     {
+      "type": "cancel",
+      "id": "A"
+     },
+     {
+      "type": "refund",
+      "id": "A",
+      "amount_cents": 60
+     },
+     {
+      "type": "refund",
+      "id": "A",
+      "amount_cents": 50
+     },
+     {
+      "type": "refund",
+      "id": "A",
+      "amount_cents": 40
+     },
+     {
+      "type": "refund",
+      "id": "A",
+      "amount_cents": 1
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "A",
+      "state": "refunded",
+      "paid_cents": 100,
+      "refunded_cents": 100
+     }
+    ],
+    "errors": [
+     {
+      "index": 1,
+      "error": "OVERPAYMENT"
+     },
+     {
+      "index": 3,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 6,
+      "error": "REFUND_TOO_LARGE"
+     },
+     {
+      "index": 8,
+      "error": "INVALID_TRANSITION"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "replay",
+   "args": [
+    [
+     {
+      "type": "create",
+      "id": "A",
+      "total_cents": 100
+     },
+     {
+      "type": "create",
+      "id": "A",
+      "total_cents": 50
+     },
+     {
+      "type": "create",
+      "id": "B",
+      "total_cents": 0
+     },
+     {
+      "type": "create",
+      "id": "C",
+      "total_cents": -1
+     },
+     {
+      "type": "pay",
+      "id": "Z",
+      "amount_cents": 5
+     },
+     {
+      "type": "ship",
+      "id": "A"
+     },
+     {
+      "type": "refund",
+      "id": "A",
+      "amount_cents": 10
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": 0
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": -5
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "A",
+      "state": "created",
+      "paid_cents": 0,
+      "refunded_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 1,
+      "error": "DUPLICATE_ORDER"
+     },
+     {
+      "index": 2,
+      "error": "INVALID_AMOUNT"
+     },
+     {
+      "index": 3,
+      "error": "INVALID_AMOUNT"
+     },
+     {
+      "index": 4,
+      "error": "UNKNOWN_ORDER"
+     },
+     {
+      "index": 5,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 6,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 7,
+      "error": "INVALID_AMOUNT"
+     },
+     {
+      "index": 8,
+      "error": "INVALID_AMOUNT"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "replay",
+   "args": [
+    [
+     {
+      "type": "create",
+      "id": "A",
+      "total_cents": 100
+     },
+     {
+      "type": "cancel",
+      "id": "A"
+     },
+     {
+      "type": "refund",
+      "id": "A",
+      "amount_cents": 1
+     },
+     {
+      "type": "cancel",
+      "id": "A"
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": 10
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "A",
+      "state": "cancelled",
+      "paid_cents": 0,
+      "refunded_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 2,
+      "error": "REFUND_TOO_LARGE"
+     },
+     {
+      "index": 3,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 4,
+      "error": "INVALID_TRANSITION"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "replay",
+   "args": [
+    [
+     {
+      "type": "create",
+      "id": "b",
+      "total_cents": 10
+     },
+     {
+      "type": "create",
+      "id": "a",
+      "total_cents": 10
+     },
+     {
+      "type": "pay",
+      "id": "a",
+      "amount_cents": 10
+     },
+     {
+      "type": "ship",
+      "id": "a"
+     },
+     {
+      "type": "deliver",
+      "id": "a"
+     },
+     {
+      "type": "refund",
+      "id": "a",
+      "amount_cents": 3
+     },
+     {
+      "type": "refund",
+      "id": "a",
+      "amount_cents": 8
+     },
+     {
+      "type": "refund",
+      "id": "a",
+      "amount_cents": 7
+     },
+     {
+      "type": "cancel",
+      "id": "a"
+     },
+     {
+      "type": "ship",
+      "id": "b"
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "a",
+      "state": "refunded",
+      "paid_cents": 10,
+      "refunded_cents": 10
+     },
+     {
+      "id": "b",
+      "state": "created",
+      "paid_cents": 0,
+      "refunded_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 6,
+      "error": "REFUND_TOO_LARGE"
+     },
+     {
+      "index": 8,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 9,
+      "error": "INVALID_TRANSITION"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "replay",
+   "args": [
+    [
+     {
+      "type": "create",
+      "id": "A",
+      "total_cents": 10
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": 10
+     },
+     {
+      "type": "cancel",
+      "id": "A"
+     },
+     {
+      "type": "ship",
+      "id": "A"
+     },
+     {
+      "type": "refund",
+      "id": "A",
+      "amount_cents": 10
+     },
+     {
+      "type": "refund",
+      "id": "A",
+      "amount_cents": 1
+     },
+     {
+      "type": "deliver",
+      "id": "A"
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "A",
+      "state": "refunded",
+      "paid_cents": 10,
+      "refunded_cents": 10
+     }
+    ],
+    "errors": [
+     {
+      "index": 3,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 5,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 6,
+      "error": "INVALID_TRANSITION"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "replay",
+   "args": [
+    [
+     {
+      "type": "create",
+      "id": "A",
+      "total_cents": 10
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": 5
+     },
+     {
+      "type": "refund",
+      "id": "A",
+      "amount_cents": 99
+     },
+     {
+      "type": "deliver",
+      "id": "A"
+     },
+     {
+      "type": "refund",
+      "id": "Q"
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "A",
+      "state": "created",
+      "paid_cents": 5,
+      "refunded_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 2,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 3,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 4,
+      "error": "UNKNOWN_ORDER"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "replay",
+   "args": [
+    [
+     {
+      "type": "create",
+      "id": "A",
+      "total_cents": 10
+     },
+     {
+      "type": "pay",
+      "id": "A",
+      "amount_cents": 10
+     },
+     {
+      "type": "ship",
+      "id": "A"
+     },
+     {
+      "type": "cancel",
+      "id": "A"
+     },
+     {
+      "type": "deliver",
+      "id": "A"
+     },
+     {
+      "type": "deliver",
+      "id": "A"
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "A",
+      "state": "delivered",
+      "paid_cents": 10,
+      "refunded_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 3,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 5,
+      "error": "INVALID_TRANSITION"
+     }
+    ]
+   }
+  }
+ ]
+}

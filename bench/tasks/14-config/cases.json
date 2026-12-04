@@ -1,0 +1,868 @@
+{
+ "public": [
+  {
+   "fn": "parse",
+   "args": [
+    "[server]\nhost = example.org\nport=80\n; comment\n[db]\nname =\n"
+   ],
+   "expected": {
+    "data": {
+     "server": {
+      "host": "example.org",
+      "port": "80"
+     },
+     "db": {
+      "name": ""
+     }
+    },
+    "errors": []
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "key = 1\n[Bad]\n[ok]\nnothing here\n"
+   ],
+   "expected": {
+    "data": {
+     "ok": {}
+    },
+    "errors": [
+     {
+      "line": 1,
+      "error": "NO_SECTION"
+     },
+     {
+      "line": 2,
+      "error": "BAD_SECTION"
+     },
+     {
+      "line": 4,
+      "error": "BAD_LINE"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "apply",
+   "args": [
+    {
+     "server": {
+      "host": "h",
+      "port": "99999",
+      "debug": "Yes"
+     },
+     "db": {
+      "pool": "2"
+     }
+    },
+    {
+     "server": {
+      "host": {
+       "type": "str",
+       "required": true
+      },
+      "port": {
+       "type": "int",
+       "min": 1,
+       "max": 65535,
+       "default": 8080
+      },
+      "debug": {
+       "type": "bool",
+       "default": false
+      },
+      "tags": {
+       "type": "list"
+      }
+     },
+     "db": {
+      "name": {
+       "type": "str",
+       "default": "main"
+      },
+      "pool": {
+       "type": "int",
+       "required": true,
+       "min": 1
+      }
+     }
+    }
+   ],
+   "expected": {
+    "config": {
+     "server": {
+      "host": "h",
+      "debug": true
+     },
+     "db": {
+      "name": "main",
+      "pool": 2
+     }
+    },
+    "errors": [
+     {
+      "path": "server.port",
+      "error": "TOO_LARGE"
+     }
+    ]
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "fn": "parse",
+   "args": [
+    ""
+   ],
+   "expected": {
+    "data": {},
+    "errors": []
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "\n\n"
+   ],
+   "expected": {
+    "data": {},
+    "errors": []
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "  [a]  \r\n\tx\t=\t1 \r\n"
+   ],
+   "expected": {
+    "data": {
+     "a": {
+      "x": "1"
+     }
+    },
+    "errors": []
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "[a]\nx = 1\nx = 2\n[a]\ny = 3"
+   ],
+   "expected": {
+    "data": {
+     "a": {
+      "x": "1",
+      "y": "3"
+     }
+    },
+    "errors": [
+     {
+      "line": 3,
+      "error": "DUPLICATE_KEY"
+     },
+     {
+      "line": 4,
+      "error": "DUPLICATE_SECTION"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "[a]\n= 1\n 9x = 2\nx-y = 3\nX = 4"
+   ],
+   "expected": {
+    "data": {
+     "a": {}
+    },
+    "errors": [
+     {
+      "line": 2,
+      "error": "BAD_KEY"
+     },
+     {
+      "line": 3,
+      "error": "BAD_KEY"
+     },
+     {
+      "line": 4,
+      "error": "BAD_KEY"
+     },
+     {
+      "line": 5,
+      "error": "BAD_KEY"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "[a]\nurl = http://h/?q=1&r=2\nempty=\n"
+   ],
+   "expected": {
+    "data": {
+     "a": {
+      "url": "http://h/?q=1&r=2",
+      "empty": ""
+     }
+    },
+    "errors": []
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "[a b]\n[]\n[a]x\n[_a]\n[a1_b2]"
+   ],
+   "expected": {
+    "data": {
+     "a1_b2": {}
+    },
+    "errors": [
+     {
+      "line": 1,
+      "error": "BAD_SECTION"
+     },
+     {
+      "line": 2,
+      "error": "BAD_SECTION"
+     },
+     {
+      "line": 3,
+      "error": "BAD_SECTION"
+     },
+     {
+      "line": 4,
+      "error": "BAD_SECTION"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "# top\n;\n[s]\n  # inner\nk=v"
+   ],
+   "expected": {
+    "data": {
+     "s": {
+      "k": "v"
+     }
+    },
+    "errors": []
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "[a]\nk = v\n[b]\n[a]\nk = w\nm = 1"
+   ],
+   "expected": {
+    "data": {
+     "a": {
+      "k": "v",
+      "m": "1"
+     },
+     "b": {}
+    },
+    "errors": [
+     {
+      "line": 4,
+      "error": "DUPLICATE_SECTION"
+     },
+     {
+      "line": 5,
+      "error": "DUPLICATE_KEY"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "apply",
+   "args": [
+    {},
+    {
+     "server": {
+      "host": {
+       "type": "str",
+       "required": true
+      },
+      "port": {
+       "type": "int",
+       "min": 1,
+       "max": 65535,
+       "default": 8080
+      },
+      "debug": {
+       "type": "bool",
+       "default": false
+      },
+      "tags": {
+       "type": "list"
+      }
+     },
+     "db": {
+      "name": {
+       "type": "str",
+       "default": "main"
+      },
+      "pool": {
+       "type": "int",
+       "required": true,
+       "min": 1
+      }
+     }
+    }
+   ],
+   "expected": {
+    "config": {
+     "server": {
+      "port": 8080,
+      "debug": false
+     },
+     "db": {
+      "name": "main"
+     }
+    },
+    "errors": [
+     {
+      "path": "db.pool",
+      "error": "MISSING"
+     },
+     {
+      "path": "server.host",
+      "error": "MISSING"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "apply",
+   "args": [
+    {
+     "server": {
+      "host": "x"
+     }
+    },
+    {
+     "server": {
+      "host": {
+       "type": "str",
+       "required": true
+      },
+      "port": {
+       "type": "int",
+       "min": 1,
+       "max": 65535,
+       "default": 8080
+      },
+      "debug": {
+       "type": "bool",
+       "default": false
+      },
+      "tags": {
+       "type": "list"
+      }
+     },
+     "db": {
+      "name": {
+       "type": "str",
+       "default": "main"
+      },
+      "pool": {
+       "type": "int",
+       "required": true,
+       "min": 1
+      }
+     }
+    }
+   ],
+   "expected": {
+    "config": {
+     "server": {
+      "host": "x",
+      "port": 8080,
+      "debug": false
+     },
+     "db": {
+      "name": "main"
+     }
+    },
+    "errors": [
+     {
+      "path": "db.pool",
+      "error": "MISSING"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "apply",
+   "args": [
+    {
+     "server": {
+      "host": "x",
+      "port": "0"
+     },
+     "db": {
+      "pool": "1"
+     }
+    },
+    {
+     "server": {
+      "host": {
+       "type": "str",
+       "required": true
+      },
+      "port": {
+       "type": "int",
+       "min": 1,
+       "max": 65535,
+       "default": 8080
+      },
+      "debug": {
+       "type": "bool",
+       "default": false
+      },
+      "tags": {
+       "type": "list"
+      }
+     },
+     "db": {
+      "name": {
+       "type": "str",
+       "default": "main"
+      },
+      "pool": {
+       "type": "int",
+       "required": true,
+       "min": 1
+      }
+     }
+    }
+   ],
+   "expected": {
+    "config": {
+     "server": {
+      "host": "x",
+      "debug": false
+     },
+     "db": {
+      "name": "main",
+      "pool": 1
+     }
+    },
+    "errors": [
+     {
+      "path": "server.port",
+      "error": "TOO_SMALL"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "apply",
+   "args": [
+    {
+     "server": {
+      "host": "x",
+      "port": "-0",
+      "debug": "maybe"
+     },
+     "db": {
+      "pool": "007"
+     }
+    },
+    {
+     "server": {
+      "host": {
+       "type": "str",
+       "required": true
+      },
+      "port": {
+       "type": "int",
+       "min": 1,
+       "max": 65535,
+       "default": 8080
+      },
+      "debug": {
+       "type": "bool",
+       "default": false
+      },
+      "tags": {
+       "type": "list"
+      }
+     },
+     "db": {
+      "name": {
+       "type": "str",
+       "default": "main"
+      },
+      "pool": {
+       "type": "int",
+       "required": true,
+       "min": 1
+      }
+     }
+    }
+   ],
+   "expected": {
+    "config": {
+     "server": {
+      "host": "x"
+     },
+     "db": {
+      "name": "main"
+     }
+    },
+    "errors": [
+     {
+      "path": "db.pool",
+      "error": "NOT_INT"
+     },
+     {
+      "path": "server.debug",
+      "error": "NOT_BOOL"
+     },
+     {
+      "path": "server.port",
+      "error": "NOT_INT"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "apply",
+   "args": [
+    {
+     "server": {
+      "host": "",
+      "port": "65535",
+      "debug": "OFF",
+      "tags": " a, ,b ,, c "
+     },
+     "db": {
+      "pool": "-5",
+      "name": "n"
+     }
+    },
+    {
+     "server": {
+      "host": {
+       "type": "str",
+       "required": true
+      },
+      "port": {
+       "type": "int",
+       "min": 1,
+       "max": 65535,
+       "default": 8080
+      },
+      "debug": {
+       "type": "bool",
+       "default": false
+      },
+      "tags": {
+       "type": "list"
+      }
+     },
+     "db": {
+      "name": {
+       "type": "str",
+       "default": "main"
+      },
+      "pool": {
+       "type": "int",
+       "required": true,
+       "min": 1
+      }
+     }
+    }
+   ],
+   "expected": {
+    "config": {
+     "server": {
+      "host": "",
+      "port": 65535,
+      "debug": false,
+      "tags": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "db": {
+      "name": "n"
+     }
+    },
+    "errors": [
+     {
+      "path": "db.pool",
+      "error": "TOO_SMALL"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "apply",
+   "args": [
+    {
+     "server": {
+      "host": "x",
+      "tags": ""
+     },
+     "db": {
+      "pool": "3",
+      "extra": "1"
+     },
+     "cache": {
+      "size": "1"
+     },
+     "aaa": {}
+    },
+    {
+     "server": {
+      "host": {
+       "type": "str",
+       "required": true
+      },
+      "port": {
+       "type": "int",
+       "min": 1,
+       "max": 65535,
+       "default": 8080
+      },
+      "debug": {
+       "type": "bool",
+       "default": false
+      },
+      "tags": {
+       "type": "list"
+      }
+     },
+     "db": {
+      "name": {
+       "type": "str",
+       "default": "main"
+      },
+      "pool": {
+       "type": "int",
+       "required": true,
+       "min": 1
+      }
+     }
+    }
+   ],
+   "expected": {
+    "config": {
+     "server": {
+      "host": "x",
+      "port": 8080,
+      "debug": false,
+      "tags": []
+     },
+     "db": {
+      "name": "main",
+      "pool": 3
+     }
+    },
+    "errors": [
+     {
+      "path": "aaa",
+      "error": "UNKNOWN_SECTION"
+     },
+     {
+      "path": "cache",
+      "error": "UNKNOWN_SECTION"
+     },
+     {
+      "path": "db.extra",
+      "error": "UNKNOWN_KEY"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "apply",
+   "args": [
+    {
+     "server": {
+      "host": "x",
+      "port": "+80",
+      "debug": "TRUE"
+     },
+     "db": {
+      "pool": "1.5"
+     }
+    },
+    {
+     "server": {
+      "host": {
+       "type": "str",
+       "required": true
+      },
+      "port": {
+       "type": "int",
+       "min": 1,
+       "max": 65535,
+       "default": 8080
+      },
+      "debug": {
+       "type": "bool",
+       "default": false
+      },
+      "tags": {
+       "type": "list"
+      }
+     },
+     "db": {
+      "name": {
+       "type": "str",
+       "default": "main"
+      },
+      "pool": {
+       "type": "int",
+       "required": true,
+       "min": 1
+      }
+     }
+    }
+   ],
+   "expected": {
+    "config": {
+     "server": {
+      "host": "x",
+      "debug": true
+     },
+     "db": {
+      "name": "main"
+     }
+    },
+    "errors": [
+     {
+      "path": "db.pool",
+      "error": "NOT_INT"
+     },
+     {
+      "path": "server.port",
+      "error": "NOT_INT"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "apply",
+   "args": [
+    {
+     "server": {
+      "host": "x",
+      "port": "1",
+      "zeta": "1",
+      "alpha": "2"
+     },
+     "db": {
+      "pool": "12"
+     }
+    },
+    {
+     "server": {
+      "host": {
+       "type": "str",
+       "required": true
+      },
+      "port": {
+       "type": "int",
+       "min": 1,
+       "max": 65535,
+       "default": 8080
+      },
+      "debug": {
+       "type": "bool",
+       "default": false
+      },
+      "tags": {
+       "type": "list"
+      }
+     },
+     "db": {
+      "name": {
+       "type": "str",
+       "default": "main"
+      },
+      "pool": {
+       "type": "int",
+       "required": true,
+       "min": 1
+      }
+     }
+    }
+   ],
+   "expected": {
+    "config": {
+     "server": {
+      "host": "x",
+      "port": 1,
+      "debug": false
+     },
+     "db": {
+      "name": "main",
+      "pool": 12
+     }
+    },
+    "errors": [
+     {
+      "path": "server.alpha",
+      "error": "UNKNOWN_KEY"
+     },
+     {
+      "path": "server.zeta",
+      "error": "UNKNOWN_KEY"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "apply",
+   "args": [
+    {
+     "s": {
+      "n": "10"
+     }
+    },
+    {
+     "s": {
+      "n": {
+       "type": "int",
+       "min": 10,
+       "max": 10
+      }
+     },
+     "t": {
+      "x": {
+       "type": "list",
+       "default": [
+        "a"
+       ]
+      }
+     }
+    }
+   ],
+   "expected": {
+    "config": {
+     "s": {
+      "n": 10
+     },
+     "t": {
+      "x": [
+       "a"
+      ]
+     }
+    },
+    "errors": []
+   }
+  }
+ ]
+}

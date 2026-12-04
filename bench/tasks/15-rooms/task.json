@@ -1,0 +1,12 @@
+{
+  "title": "Room booking",
+  "files": ["timeutil", "booking"],
+  "functions": {
+    "book": { "module": "booking", "python": "book_all", "typescript": "bookAll", "signature": {
+      "python": "def book_all(requests: list[Request]) -> list[BookingResult]",
+      "typescript": "export function bookAll(requests: readonly Request[]): BookingResult[]" } },
+    "schedule": { "module": "booking", "python": "room_schedule", "typescript": "roomSchedule", "signature": {
+      "python": "def room_schedule(requests: list[Request], room: str, week: int) -> list[Slot]",
+      "typescript": "export function roomSchedule(requests: readonly Request[], room: string, week: number): Slot[]" } }
+  }
+}

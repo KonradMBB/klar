@@ -1,0 +1,9 @@
+{
+  "title": "Cart with promotions",
+  "files": ["pricing", "promotions", "cart"],
+  "functions": {
+    "checkout": { "module": "cart", "python": "checkout", "typescript": "checkout", "signature": {
+      "python": "def checkout(items: list[Item], catalog: dict[str, Product], promotions: list[Promotion], coupons: dict[str, Coupon], coupon_code: str | None) -> Ok | Err  # value: Receipt; error: \"UNKNOWN_SKU\" | \"INVALID_QTY\" | \"UNKNOWN_COUPON\" | \"COUPON_MIN_NOT_MET\"",
+      "typescript": "export function checkout(items: readonly Item[], catalog: Record<string, Product>, promotions: readonly Promotion[], coupons: Record<string, Coupon>, coupon_code: string | null): Result<Receipt, CartError>" } }
+  }
+}

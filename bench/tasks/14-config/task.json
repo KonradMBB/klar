@@ -1,0 +1,12 @@
+{
+  "title": "Config file with schema",
+  "files": ["ini", "schema"],
+  "functions": {
+    "parse": { "module": "ini", "python": "parse_ini", "typescript": "parseIni", "signature": {
+      "python": "def parse_ini(text: str) -> ParsedIni  # {\"data\": dict[str, dict[str, str]], \"errors\": list[LineError]}",
+      "typescript": "export function parseIni(text: string): ParsedIni  // { data: Record<string, Record<string, string>>; errors: LineError[] }" } },
+    "apply": { "module": "schema", "python": "apply_schema", "typescript": "applySchema", "signature": {
+      "python": "def apply_schema(data: dict[str, dict[str, str]], schema: Schema) -> Checked  # {\"config\": ..., \"errors\": list[PathError]}",
+      "typescript": "export function applySchema(data: Record<string, Record<string, string>>, schema: Schema): Checked" } }
+  }
+}

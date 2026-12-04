@@ -1,0 +1,986 @@
+{
+ "public": [
+  {
+   "fn": "book",
+   "args": [
+    [
+     {
+      "id": "a",
+      "room": "R1",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "11:00",
+      "week": 5,
+      "weekly": true
+     },
+     {
+      "id": "b",
+      "room": "R1",
+      "day": "Mon",
+      "start": "11:00",
+      "end": "12:00",
+      "week": 5,
+      "weekly": false
+     },
+     {
+      "id": "c",
+      "room": "R1",
+      "day": "Mon",
+      "start": "10:30",
+      "end": "10:45",
+      "week": 9,
+      "weekly": false
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "id": "a",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    },
+    {
+     "id": "b",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    },
+    {
+     "id": "c",
+     "status": "rejected",
+     "reason": "CONFLICT",
+     "conflict_with": "a"
+    }
+   ]
+  },
+  {
+   "fn": "schedule",
+   "args": [
+    [
+     {
+      "id": "a",
+      "room": "R1",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "11:00",
+      "week": 5,
+      "weekly": true
+     },
+     {
+      "id": "b",
+      "room": "R1",
+      "day": "Mon",
+      "start": "11:00",
+      "end": "12:00",
+      "week": 5,
+      "weekly": false
+     },
+     {
+      "id": "c",
+      "room": "R1",
+      "day": "Mon",
+      "start": "10:30",
+      "end": "10:45",
+      "week": 9,
+      "weekly": false
+     }
+    ],
+    "R1",
+    6
+   ],
+   "expected": [
+    {
+     "day": "Mon",
+     "start": "10:00",
+     "end": "11:00",
+     "id": "a"
+    }
+   ]
+  }
+ ],
+ "hidden": [
+  {
+   "fn": "book",
+   "args": [
+    [
+     {
+      "id": "a",
+      "room": "R1",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "11:00",
+      "week": 5,
+      "weekly": true
+     },
+     {
+      "id": "b",
+      "room": "R1",
+      "day": "Mon",
+      "start": "11:00",
+      "end": "12:00",
+      "week": 5,
+      "weekly": false
+     },
+     {
+      "id": "c",
+      "room": "R1",
+      "day": "Mon",
+      "start": "10:30",
+      "end": "10:45",
+      "week": 9,
+      "weekly": false
+     },
+     {
+      "id": "d",
+      "room": "R1",
+      "day": "Mon",
+      "start": "09:00",
+      "end": "10:15",
+      "week": 4,
+      "weekly": false
+     },
+     {
+      "id": "e",
+      "room": "R2",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "11:00",
+      "week": 5,
+      "weekly": false
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "id": "a",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    },
+    {
+     "id": "b",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    },
+    {
+     "id": "c",
+     "status": "rejected",
+     "reason": "CONFLICT",
+     "conflict_with": "a"
+    },
+    {
+     "id": "d",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    },
+    {
+     "id": "e",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    }
+   ]
+  },
+  {
+   "fn": "book",
+   "args": [
+    [
+     {
+      "id": "x",
+      "room": "R",
+      "day": "Tue",
+      "start": "08:00",
+      "end": "09:00",
+      "week": 10,
+      "weekly": false
+     },
+     {
+      "id": "y",
+      "room": "R",
+      "day": "Tue",
+      "start": "08:30",
+      "end": "09:30",
+      "week": 3,
+      "weekly": true
+     },
+     {
+      "id": "z",
+      "room": "R",
+      "day": "Tue",
+      "start": "08:30",
+      "end": "09:30",
+      "week": 11,
+      "weekly": true
+     },
+     {
+      "id": "w",
+      "room": "R",
+      "day": "Tue",
+      "start": "07:00",
+      "end": "08:30",
+      "week": 11,
+      "weekly": false
+     },
+     {
+      "id": "v",
+      "room": "R",
+      "day": "Tue",
+      "start": "23:45",
+      "end": "24:00",
+      "week": 52,
+      "weekly": false
+     },
+     {
+      "id": "u",
+      "room": "R",
+      "day": "Tue",
+      "start": "09:00",
+      "end": "10:00",
+      "week": 2,
+      "weekly": true
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "id": "x",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    },
+    {
+     "id": "y",
+     "status": "rejected",
+     "reason": "CONFLICT",
+     "conflict_with": "x"
+    },
+    {
+     "id": "z",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    },
+    {
+     "id": "w",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    },
+    {
+     "id": "v",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    },
+    {
+     "id": "u",
+     "status": "rejected",
+     "reason": "CONFLICT",
+     "conflict_with": "z"
+    }
+   ]
+  },
+  {
+   "fn": "book",
+   "args": [
+    [
+     {
+      "id": "1",
+      "room": "R",
+      "day": "mon",
+      "start": "10:00",
+      "end": "11:00",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "2",
+      "room": "R",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "10:00",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "3",
+      "room": "R",
+      "day": "Mon",
+      "start": "10:10",
+      "end": "11:00",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "4",
+      "room": "R",
+      "day": "Mon",
+      "start": "24:00",
+      "end": "24:00",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "5",
+      "room": "R",
+      "day": "Mon",
+      "start": "9:00",
+      "end": "10:00",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "6",
+      "room": "R",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "11:00",
+      "week": 0,
+      "weekly": false
+     },
+     {
+      "id": "7",
+      "room": "R",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "11:00",
+      "week": 53,
+      "weekly": false
+     },
+     {
+      "id": "8",
+      "room": "R",
+      "day": "Sun",
+      "start": "00:00",
+      "end": "24:00",
+      "week": 52,
+      "weekly": true
+     },
+     {
+      "id": "9",
+      "room": "R",
+      "day": "Xyz",
+      "start": "99:00",
+      "end": "11:00",
+      "week": 0,
+      "weekly": false
+     },
+     {
+      "id": "10",
+      "room": "R",
+      "day": "Mon",
+      "start": "11:00",
+      "end": "10:00",
+      "week": 99,
+      "weekly": false
+     },
+     {
+      "id": "11",
+      "room": "R",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "24:15",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "12",
+      "room": "R",
+      "day": "Sun",
+      "start": "12:00",
+      "end": "13:00",
+      "week": 52,
+      "weekly": false
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "id": "1",
+     "status": "rejected",
+     "reason": "INVALID_DAY",
+     "conflict_with": null
+    },
+    {
+     "id": "2",
+     "status": "rejected",
+     "reason": "INVALID_TIME",
+     "conflict_with": null
+    },
+    {
+     "id": "3",
+     "status": "rejected",
+     "reason": "INVALID_TIME",
+     "conflict_with": null
+    },
+    {
+     "id": "4",
+     "status": "rejected",
+     "reason": "INVALID_TIME",
+     "conflict_with": null
+    },
+    {
+     "id": "5",
+     "status": "rejected",
+     "reason": "INVALID_TIME",
+     "conflict_with": null
+    },
+    {
+     "id": "6",
+     "status": "rejected",
+     "reason": "INVALID_WEEK",
+     "conflict_with": null
+    },
+    {
+     "id": "7",
+     "status": "rejected",
+     "reason": "INVALID_WEEK",
+     "conflict_with": null
+    },
+    {
+     "id": "8",
+     "status": "booked",
+     "reason": null,
+     "conflict_with": null
+    },
+    {
+     "id": "9",
+     "status": "rejected",
+     "reason": "INVALID_DAY",
+     "conflict_with": null
+    },
+    {
+     "id": "10",
+     "status": "rejected",
+     "reason": "INVALID_TIME",
+     "conflict_with": null
+    },
+    {
+     "id": "11",
+     "status": "rejected",
+     "reason": "INVALID_TIME",
+     "conflict_with": null
+    },
+    {
+     "id": "12",
+     "status": "rejected",
+     "reason": "CONFLICT",
+     "conflict_with": "8"
+    }
+   ]
+  },
+  {
+   "fn": "book",
+   "args": [
+    []
+   ],
+   "expected": []
+  },
+  {
+   "fn": "schedule",
+   "args": [
+    [
+     {
+      "id": "m1",
+      "room": "R",
+      "day": "Fri",
+      "start": "14:00",
+      "end": "15:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m2",
+      "room": "R",
+      "day": "Mon",
+      "start": "09:00",
+      "end": "10:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m3",
+      "room": "R",
+      "day": "Mon",
+      "start": "08:00",
+      "end": "09:00",
+      "week": 1,
+      "weekly": true
+     },
+     {
+      "id": "m4",
+      "room": "S",
+      "day": "Mon",
+      "start": "08:00",
+      "end": "09:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m5",
+      "room": "R",
+      "day": "Wed",
+      "start": "12:00",
+      "end": "12:15",
+      "week": 6,
+      "weekly": true
+     },
+     {
+      "id": "m6",
+      "room": "R",
+      "day": "Mon",
+      "start": "08:30",
+      "end": "09:30",
+      "week": 7,
+      "weekly": false
+     }
+    ],
+    "R",
+    7
+   ],
+   "expected": [
+    {
+     "day": "Mon",
+     "start": "08:00",
+     "end": "09:00",
+     "id": "m3"
+    },
+    {
+     "day": "Mon",
+     "start": "09:00",
+     "end": "10:00",
+     "id": "m2"
+    },
+    {
+     "day": "Wed",
+     "start": "12:00",
+     "end": "12:15",
+     "id": "m5"
+    },
+    {
+     "day": "Fri",
+     "start": "14:00",
+     "end": "15:00",
+     "id": "m1"
+    }
+   ]
+  },
+  {
+   "fn": "schedule",
+   "args": [
+    [
+     {
+      "id": "m1",
+      "room": "R",
+      "day": "Fri",
+      "start": "14:00",
+      "end": "15:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m2",
+      "room": "R",
+      "day": "Mon",
+      "start": "09:00",
+      "end": "10:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m3",
+      "room": "R",
+      "day": "Mon",
+      "start": "08:00",
+      "end": "09:00",
+      "week": 1,
+      "weekly": true
+     },
+     {
+      "id": "m4",
+      "room": "S",
+      "day": "Mon",
+      "start": "08:00",
+      "end": "09:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m5",
+      "room": "R",
+      "day": "Wed",
+      "start": "12:00",
+      "end": "12:15",
+      "week": 6,
+      "weekly": true
+     },
+     {
+      "id": "m6",
+      "room": "R",
+      "day": "Mon",
+      "start": "08:30",
+      "end": "09:30",
+      "week": 7,
+      "weekly": false
+     }
+    ],
+    "R",
+    1
+   ],
+   "expected": [
+    {
+     "day": "Mon",
+     "start": "08:00",
+     "end": "09:00",
+     "id": "m3"
+    }
+   ]
+  },
+  {
+   "fn": "schedule",
+   "args": [
+    [
+     {
+      "id": "m1",
+      "room": "R",
+      "day": "Fri",
+      "start": "14:00",
+      "end": "15:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m2",
+      "room": "R",
+      "day": "Mon",
+      "start": "09:00",
+      "end": "10:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m3",
+      "room": "R",
+      "day": "Mon",
+      "start": "08:00",
+      "end": "09:00",
+      "week": 1,
+      "weekly": true
+     },
+     {
+      "id": "m4",
+      "room": "S",
+      "day": "Mon",
+      "start": "08:00",
+      "end": "09:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m5",
+      "room": "R",
+      "day": "Wed",
+      "start": "12:00",
+      "end": "12:15",
+      "week": 6,
+      "weekly": true
+     },
+     {
+      "id": "m6",
+      "room": "R",
+      "day": "Mon",
+      "start": "08:30",
+      "end": "09:30",
+      "week": 7,
+      "weekly": false
+     }
+    ],
+    "R",
+    52
+   ],
+   "expected": [
+    {
+     "day": "Mon",
+     "start": "08:00",
+     "end": "09:00",
+     "id": "m3"
+    },
+    {
+     "day": "Wed",
+     "start": "12:00",
+     "end": "12:15",
+     "id": "m5"
+    }
+   ]
+  },
+  {
+   "fn": "schedule",
+   "args": [
+    [
+     {
+      "id": "m1",
+      "room": "R",
+      "day": "Fri",
+      "start": "14:00",
+      "end": "15:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m2",
+      "room": "R",
+      "day": "Mon",
+      "start": "09:00",
+      "end": "10:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m3",
+      "room": "R",
+      "day": "Mon",
+      "start": "08:00",
+      "end": "09:00",
+      "week": 1,
+      "weekly": true
+     },
+     {
+      "id": "m4",
+      "room": "S",
+      "day": "Mon",
+      "start": "08:00",
+      "end": "09:00",
+      "week": 7,
+      "weekly": false
+     },
+     {
+      "id": "m5",
+      "room": "R",
+      "day": "Wed",
+      "start": "12:00",
+      "end": "12:15",
+      "week": 6,
+      "weekly": true
+     },
+     {
+      "id": "m6",
+      "room": "R",
+      "day": "Mon",
+      "start": "08:30",
+      "end": "09:30",
+      "week": 7,
+      "weekly": false
+     }
+    ],
+    "Q",
+    7
+   ],
+   "expected": []
+  },
+  {
+   "fn": "schedule",
+   "args": [
+    [
+     {
+      "id": "x",
+      "room": "R",
+      "day": "Tue",
+      "start": "08:00",
+      "end": "09:00",
+      "week": 10,
+      "weekly": false
+     },
+     {
+      "id": "y",
+      "room": "R",
+      "day": "Tue",
+      "start": "08:30",
+      "end": "09:30",
+      "week": 3,
+      "weekly": true
+     },
+     {
+      "id": "z",
+      "room": "R",
+      "day": "Tue",
+      "start": "08:30",
+      "end": "09:30",
+      "week": 11,
+      "weekly": true
+     },
+     {
+      "id": "w",
+      "room": "R",
+      "day": "Tue",
+      "start": "07:00",
+      "end": "08:30",
+      "week": 11,
+      "weekly": false
+     },
+     {
+      "id": "v",
+      "room": "R",
+      "day": "Tue",
+      "start": "23:45",
+      "end": "24:00",
+      "week": 52,
+      "weekly": false
+     },
+     {
+      "id": "u",
+      "room": "R",
+      "day": "Tue",
+      "start": "09:00",
+      "end": "10:00",
+      "week": 2,
+      "weekly": true
+     }
+    ],
+    "R",
+    11
+   ],
+   "expected": [
+    {
+     "day": "Tue",
+     "start": "07:00",
+     "end": "08:30",
+     "id": "w"
+    },
+    {
+     "day": "Tue",
+     "start": "08:30",
+     "end": "09:30",
+     "id": "z"
+    }
+   ]
+  },
+  {
+   "fn": "schedule",
+   "args": [
+    [
+     {
+      "id": "1",
+      "room": "R",
+      "day": "mon",
+      "start": "10:00",
+      "end": "11:00",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "2",
+      "room": "R",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "10:00",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "3",
+      "room": "R",
+      "day": "Mon",
+      "start": "10:10",
+      "end": "11:00",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "4",
+      "room": "R",
+      "day": "Mon",
+      "start": "24:00",
+      "end": "24:00",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "5",
+      "room": "R",
+      "day": "Mon",
+      "start": "9:00",
+      "end": "10:00",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "6",
+      "room": "R",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "11:00",
+      "week": 0,
+      "weekly": false
+     },
+     {
+      "id": "7",
+      "room": "R",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "11:00",
+      "week": 53,
+      "weekly": false
+     },
+     {
+      "id": "8",
+      "room": "R",
+      "day": "Sun",
+      "start": "00:00",
+      "end": "24:00",
+      "week": 52,
+      "weekly": true
+     },
+     {
+      "id": "9",
+      "room": "R",
+      "day": "Xyz",
+      "start": "99:00",
+      "end": "11:00",
+      "week": 0,
+      "weekly": false
+     },
+     {
+      "id": "10",
+      "room": "R",
+      "day": "Mon",
+      "start": "11:00",
+      "end": "10:00",
+      "week": 99,
+      "weekly": false
+     },
+     {
+      "id": "11",
+      "room": "R",
+      "day": "Mon",
+      "start": "10:00",
+      "end": "24:15",
+      "week": 1,
+      "weekly": false
+     },
+     {
+      "id": "12",
+      "room": "R",
+      "day": "Sun",
+      "start": "12:00",
+      "end": "13:00",
+      "week": 52,
+      "weekly": false
+     }
+    ],
+    "R",
+    52
+   ],
+   "expected": [
+    {
+     "day": "Sun",
+     "start": "00:00",
+     "end": "24:00",
+     "id": "8"
+    }
+   ]
+  }
+ ]
+}

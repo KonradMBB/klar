@@ -1,0 +1,1327 @@
+{
+ "public": [
+  {
+   "args": [
+    [
+     {
+      "sku": "tea",
+      "qty": 3
+     },
+     {
+      "sku": "milk",
+      "qty": 2
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    null
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "subtotal": 1748,
+     "discounts": [
+      {
+       "type": "bulk",
+       "target": "tea",
+       "amount": 450
+      },
+      {
+       "type": "category",
+       "target": "dairy",
+       "amount": 40
+      }
+     ],
+     "total": 1258
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "tea",
+      "qty": 1
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    "SAVE10"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "COUPON_MIN_NOT_MET"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "tea",
+      "qty": 1
+     },
+     {
+      "sku": "x",
+      "qty": 1
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    null
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNKNOWN_SKU"
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    [
+     {
+      "sku": "tea",
+      "qty": 2
+     },
+     {
+      "sku": "tea",
+      "qty": 4
+     },
+     {
+      "sku": "milk",
+      "qty": 1
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    "FIVE"
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "subtotal": 2899,
+     "discounts": [
+      {
+       "type": "bulk",
+       "target": "tea",
+       "amount": 900
+      },
+      {
+       "type": "category",
+       "target": "dairy",
+       "amount": 20
+      },
+      {
+       "type": "coupon",
+       "target": "FIVE",
+       "amount": 500
+      }
+     ],
+     "total": 1479
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "tea",
+      "qty": 5
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    null
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "subtotal": 2250,
+     "discounts": [
+      {
+       "type": "bulk",
+       "target": "tea",
+       "amount": 450
+      }
+     ],
+     "total": 1800
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "milk",
+      "qty": 0
+     },
+     {
+      "sku": "x",
+      "qty": 1
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    null
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_QTY"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "x",
+      "qty": 0
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    null
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNKNOWN_SKU"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "tea",
+      "qty": 1
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    "NOPE"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNKNOWN_COUPON"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "tea",
+      "qty": 0
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    "NOPE"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_QTY"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "cheese",
+      "qty": 1
+     },
+     {
+      "sku": "milk",
+      "qty": 1
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 50
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    "HALF"
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "subtotal": 1498,
+     "discounts": [
+      {
+       "type": "category",
+       "target": "dairy",
+       "amount": 150
+      },
+      {
+       "type": "coupon",
+       "target": "HALF",
+       "amount": 674
+      }
+     ],
+     "total": 674
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "cola",
+      "qty": 3
+     },
+     {
+      "sku": "tea",
+      "qty": 3
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "category",
+      "category": "drinks",
+      "percent": 15
+     },
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 1,
+      "free": 1
+     },
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    null
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "subtotal": 2349,
+     "discounts": [
+      {
+       "type": "bulk",
+       "target": "tea",
+       "amount": 450
+      },
+      {
+       "type": "category",
+       "target": "drinks",
+       "amount": 285
+      }
+     ],
+     "total": 1614
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "milk",
+      "qty": 1
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    "BIG"
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "subtotal": 199,
+     "discounts": [
+      {
+       "type": "category",
+       "target": "dairy",
+       "amount": 20
+      },
+      {
+       "type": "coupon",
+       "target": "BIG",
+       "amount": 179
+      }
+     ],
+     "total": 0
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "cheese",
+      "qty": 2
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    "SAVE10"
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "subtotal": 2598,
+     "discounts": [
+      {
+       "type": "category",
+       "target": "dairy",
+       "amount": 260
+      },
+      {
+       "type": "coupon",
+       "target": "SAVE10",
+       "amount": 234
+      }
+     ],
+     "total": 2104
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "cheese",
+      "qty": 1
+     },
+     {
+      "sku": "tea",
+      "qty": 1
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    "SAVE10"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "COUPON_MIN_NOT_MET"
+   }
+  },
+  {
+   "args": [
+    [],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "tea",
+      "buy": 2,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 10
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    null
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "subtotal": 0,
+     "discounts": [],
+     "total": 0
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "cola",
+      "qty": 1
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "bulk",
+      "sku": "ghost",
+      "buy": 1,
+      "free": 1
+     },
+     {
+      "type": "category",
+      "category": "toys",
+      "percent": 5
+     },
+     {
+      "type": "category",
+      "category": "drinks",
+      "percent": 0
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    null
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "subtotal": 333,
+     "discounts": [],
+     "total": 333
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "sku": "milk",
+      "qty": 5
+     }
+    ],
+    {
+     "tea": {
+      "price_cents": 450,
+      "category": "drinks"
+     },
+     "milk": {
+      "price_cents": 199,
+      "category": "dairy"
+     },
+     "cheese": {
+      "price_cents": 1299,
+      "category": "dairy"
+     },
+     "cola": {
+      "price_cents": 333,
+      "category": "drinks"
+     }
+    },
+    [
+     {
+      "type": "category",
+      "category": "dairy",
+      "percent": 5
+     }
+    ],
+    {
+     "SAVE10": {
+      "type": "percent",
+      "value": 10,
+      "min_subtotal": 2000
+     },
+     "FIVE": {
+      "type": "amount",
+      "value": 500,
+      "min_subtotal": 0
+     },
+     "BIG": {
+      "type": "amount",
+      "value": 100000,
+      "min_subtotal": 0
+     },
+     "HALF": {
+      "type": "percent",
+      "value": 50,
+      "min_subtotal": 0
+     }
+    },
+    "HALF"
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "subtotal": 995,
+     "discounts": [
+      {
+       "type": "category",
+       "target": "dairy",
+       "amount": 50
+      },
+      {
+       "type": "coupon",
+       "target": "HALF",
+       "amount": 473
+      }
+     ],
+     "total": 472
+    }
+   }
+  }
+ ]
+}
