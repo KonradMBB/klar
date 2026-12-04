@@ -15,6 +15,7 @@ export type AttemptResult = {
   inputTokens: number; // includes cached input
   outputTokens: number;
   error?: string; // API error, refusal, ...
+  hiddenFailures?: unknown[]; // first failing hidden cases, for reviewing results
 };
 
 type Row = {

@@ -37,11 +37,11 @@ export function extractCode(text: string, variant: Variant): string | null {
   return pick?.[2] ?? null;
 }
 
-function clip(text: string): string {
+export function clip(text: string): string {
   return text.length > FEEDBACK_LIMIT ? text.slice(0, FEEDBACK_LIMIT) + "\n[...truncated]" : text;
 }
 
-function testFeedback(r: TestReport): string {
+export function testFeedback(r: TestReport): string {
   if (r.load_error !== undefined) return clip(`The file failed to load:\n${r.load_error}`);
   const lines = [`Compilation passed. Public tests: ${r.passed}/${r.total} passed. Failures:`];
   for (const f of r.failures) {
