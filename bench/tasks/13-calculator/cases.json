@@ -1,0 +1,866 @@
+{
+ "public": [
+  {
+   "fn": "evaluate",
+   "args": [
+    "1 + 2 * 3",
+    {}
+   ],
+   "expected": {
+    "ok": true,
+    "value": 7
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "-2^2 + x",
+    {
+     "x": 10
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 6
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "(1 + 2",
+    {}
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_END"
+   }
+  },
+  {
+   "fn": "tokenize",
+   "args": [
+    "12*(ab-3)"
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "type": "number",
+      "text": "12"
+     },
+     {
+      "type": "op",
+      "text": "*"
+     },
+     {
+      "type": "lparen",
+      "text": "("
+     },
+     {
+      "type": "name",
+      "text": "ab"
+     },
+     {
+      "type": "op",
+      "text": "-"
+     },
+     {
+      "type": "number",
+      "text": "3"
+     },
+     {
+      "type": "rparen",
+      "text": ")"
+     }
+    ]
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "fn": "evaluate",
+   "args": [
+    "2^3^2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 512
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "-7 / 2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": -3
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "-7 % 2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": -1
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "7 % -2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 1
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "7 / -2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": -3
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "0^0",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 1
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "--3",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 3
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "- - 3",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 3
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "2^-1",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "NEGATIVE_EXPONENT"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "1 2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_TOKEN"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "1 + * 2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_TOKEN"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "(1))",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_TOKEN"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "+1",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_TOKEN"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_END"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "   ",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_END"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "1 +",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_END"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "(",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_END"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "()",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_TOKEN"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "2(3)",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_TOKEN"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "2x",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_TOKEN"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "x y",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_TOKEN"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "10 / (5 - 5)",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "DIVISION_BY_ZERO"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "y / 0",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNKNOWN_VARIABLE"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "1 / 0 + y",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "DIVISION_BY_ZERO"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "y + 1 / 0",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNKNOWN_VARIABLE"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "2 ^ (1 - 2)",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "NEGATIVE_EXPONENT"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "(2 + 3) * (4 - 6) ^ 2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 20
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "100 - 10 - 1",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 89
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "64 / 4 / 2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 8
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "2 * -3",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": -6
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "-(2 + 3) * 2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": -10
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "007",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_NUMBER"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "0",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 0
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "3 ^ 2 ^ 0",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 3
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "a1",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNEXPECTED_TOKEN"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "1\t+ 1",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_CHARACTER"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "A + 1",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_CHARACTER"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "1 + 2 # 3",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_CHARACTER"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "abc * abc - b",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 10
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "-2 ^ -2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "NEGATIVE_EXPONENT"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "(-2) ^ 3",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": -8
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "2 ^ 53 - 1",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 9007199254740991
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "x % 0",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "DIVISION_BY_ZERO"
+   }
+  },
+  {
+   "fn": "evaluate",
+   "args": [
+    "8 % 3 * 2",
+    {
+     "x": 4,
+     "abc": 3,
+     "b": -1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 4
+   }
+  },
+  {
+   "fn": "tokenize",
+   "args": [
+    ""
+   ],
+   "expected": {
+    "ok": true,
+    "value": []
+   }
+  },
+  {
+   "fn": "tokenize",
+   "args": [
+    " 1 "
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "type": "number",
+      "text": "1"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "tokenize",
+   "args": [
+    "a+B"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_CHARACTER"
+   }
+  },
+  {
+   "fn": "tokenize",
+   "args": [
+    "01"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_NUMBER"
+   }
+  },
+  {
+   "fn": "tokenize",
+   "args": [
+    "10 0"
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "type": "number",
+      "text": "10"
+     },
+     {
+      "type": "number",
+      "text": "0"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "tokenize",
+   "args": [
+    "x2y"
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "type": "name",
+      "text": "x"
+     },
+     {
+      "type": "number",
+      "text": "2"
+     },
+     {
+      "type": "name",
+      "text": "y"
+     }
+    ]
+   }
+  },
+  {
+   "fn": "tokenize",
+   "args": [
+    "((-)) ^%"
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "type": "lparen",
+      "text": "("
+     },
+     {
+      "type": "lparen",
+      "text": "("
+     },
+     {
+      "type": "op",
+      "text": "-"
+     },
+     {
+      "type": "rparen",
+      "text": ")"
+     },
+     {
+      "type": "rparen",
+      "text": ")"
+     },
+     {
+      "type": "op",
+      "text": "^"
+     },
+     {
+      "type": "op",
+      "text": "%"
+     }
+    ]
+   }
+  }
+ ]
+}

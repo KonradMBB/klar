@@ -1,0 +1,9 @@
+{
+  "title": "Warehouse orders",
+  "files": ["stock", "orders"],
+  "functions": {
+    "process": { "module": "orders", "python": "process_events", "typescript": "processEvents", "signature": {
+      "python": "def process_events(stock: dict[str, int], events: list[Event]) -> WarehouseState",
+      "typescript": "export function processEvents(stock: Record<string, number>, events: readonly Event[]): WarehouseState" } }
+  }
+}

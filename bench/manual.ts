@@ -6,7 +6,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { allPassed, BENCH, evaluate, loadTasks, runTests, VARIANTS } from "./lib/core.ts";
-import { clip, taskPrompt, testFeedback } from "./lib/model.ts";
+import { clip, extractFiles, taskPrompt, testFeedback } from "./lib/model.ts";
 import type { AttemptResult } from "./lib/table.ts";
 
 const MAX_ROUNDS = 5;
@@ -48,16 +48,19 @@ if (cmd === "prepare") {
   if (a.done) throw new Error("attempt already finished");
   a.rounds++;
   const code = existsSync(file) ? readFileSync(file, "utf8") : "";
+  // An answer is either the model's text with fenced blocks or, for one-file tasks, bare code.
+  const files = code.includes("```") ? extractFiles(code, variant, task)
+    : task.modules === null && code.trim() !== "" ? { [`solution${variant.ext}`]: code } : null;
   // Token estimate: the solver resends the whole conversation each round (like the API loop).
   a.inputTokens += Math.ceil(a.chars / 3);
   a.outputTokens += Math.ceil(code.length / 3);
   a.chars += code.length;
   let feedback: string | null = null;
-  if (code.trim() === "") {
+  if (files === null) {
     a.noCodeRounds++;
-    feedback = "Your answer contained no code. Send the complete file.";
+    feedback = "Your answer contained no code. Send the complete file(s).";
   } else {
-    const ev = await evaluate(variant, task, code);
+    const ev = await evaluate(variant, task, files);
     if (ev.stage === "compile") {
       a.compileFailRounds++;
       feedback = clip(`Compilation failed:\n${ev.errors}`);

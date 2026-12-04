@@ -1,40 +1,115 @@
-// Run one compiled TypeScript solution against a set of JSON cases. Prints a JSON report.
-// Usage: node run_ts.mjs <solution.js> <cases.json> <public|hidden> <function_name>
-import { readFileSync } from "node:fs";
+// Run compiled TypeScript solution modules against a set of JSON cases. Prints a JSON report.
+// Usage: node run_ts.mjs <compiled-dir> <cases.json> <public|hidden> <function-map-json>
+// Argument markers: see run_py.py.
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 const MAX_FAILURES = 5;
-const [solutionPath, casesPath, which, functionName] = process.argv.slice(2);
+const [dir, casesPath, which, fnMapJson] = process.argv.slice(2);
+const fnMap = JSON.parse(fnMapJson);
 const cases = JSON.parse(readFileSync(casesPath, "utf8"))[which];
 const report = { passed: 0, total: cases.length, failures: [] };
 
-let fn;
+const functions = {};
 try {
-  const mod = await import(pathToFileURL(solutionPath).href);
-  fn = mod[functionName];
-  if (typeof fn !== "function") throw new Error(`exported function "${functionName}" not found`);
+  for (const [key, ref] of Object.entries(fnMap)) {
+    const mod = await import(pathToFileURL(join(dir, `${ref.module}.js`)).href);
+    if (typeof mod[ref.function] !== "function") {
+      throw new Error(`exported function "${ref.function}" not found in ${ref.module}.ts`);
+    }
+    functions[key] = mod[ref.function];
+  }
 } catch (err) {
   report.load_error = String(err?.message ?? err);
   console.log(JSON.stringify(report));
   process.exit(0);
 }
 
+function makeArgs(c, root, calls) {
+  return c.args.map((value) => {
+    if (value !== null && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === 1) {
+      const [key, spec] = Object.entries(value)[0];
+      if (key === "$root") return root;
+      if (key === "$clock") {
+        const values = [...spec];
+        return () => {
+          if (values.length === 0) throw new Error("clock() was called more times than the task allows");
+          return values.shift();
+        };
+      }
+      if (key === "$rng") {
+        const values = [...spec];
+        return (lo, hi) => {
+          if (values.length === 0) throw new Error("rng() was called more times than the task allows");
+          const v = values.shift();
+          if (!Number.isInteger(lo) || !Number.isInteger(hi) || v < lo || v > hi) {
+            throw new Error(`rng(${lo}, ${hi}) called with an unexpected range`);
+          }
+          return v;
+        };
+      }
+      if (key === "$sleep" || key === "$print") {
+        const name = key.slice(1);
+        calls[name] = [];
+        return (x) => {
+          calls[name].push(x);
+        };
+      }
+    }
+    return JSON.parse(JSON.stringify(value));
+  });
+}
+
+function readTree(root) {
+  const out = {};
+  for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const path = join(entry.parentPath, entry.name);
+    out[relative(root, path).split(sep).join("/")] = readFileSync(path, "utf8");
+  }
+  return out;
+}
+
 for (const c of cases) {
-  const args = JSON.parse(JSON.stringify(c.args));
   const failure = { args: c.args, expected: c.expected };
+  if (c.fn !== undefined) failure.fn = fnMap[c.fn].function;
+  const root = mkdtempSync(join(tmpdir(), "klar-case-"));
+  const calls = {};
+  let ok = true;
   try {
-    const raw = fn(...args);
+    for (const [rel, text] of Object.entries(c.files ?? {})) {
+      mkdirSync(dirname(join(root, rel)), { recursive: true });
+      writeFileSync(join(root, rel), text);
+    }
+    const raw = functions[c.fn ?? ""](...makeArgs(c, root, calls));
     // undefined is not JSON: report it instead of silently dropping it
     const actual = raw === undefined ? "<undefined>" : JSON.parse(JSON.stringify(raw));
-    if (isDeepStrictEqual(actual, c.expected)) {
-      report.passed++;
-      continue;
+    if (!isDeepStrictEqual(actual, c.expected)) {
+      failure.actual = actual;
+      ok = false;
     }
-    failure.actual = actual;
+    if (c.expected_files !== undefined) {
+      const tree = readTree(root);
+      if (!isDeepStrictEqual(tree, c.expected_files)) {
+        failure.expected_files = c.expected_files;
+        failure.actual_files = tree;
+        ok = false;
+      }
+    }
+    if (c.expected_calls !== undefined && !isDeepStrictEqual(calls, c.expected_calls)) {
+      failure.expected_calls = c.expected_calls;
+      failure.actual_calls = calls;
+      ok = false;
+    }
   } catch (err) {
     failure.error = String(err?.message ?? err);
+    ok = false;
   }
-  if (report.failures.length < MAX_FAILURES) report.failures.push(failure);
+  rmSync(root, { recursive: true, force: true });
+  if (ok) report.passed++;
+  else if (report.failures.length < MAX_FAILURES) report.failures.push(failure);
 }
 console.log(JSON.stringify(report));

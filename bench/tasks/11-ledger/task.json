@@ -1,0 +1,12 @@
+{
+  "title": "Transfer ledger",
+  "files": ["parse", "ledger"],
+  "functions": {
+    "run": { "module": "ledger", "python": "run_ledger", "typescript": "runLedger", "signature": {
+      "python": "def run_ledger(text: str, opening: dict[str, int]) -> LedgerResult",
+      "typescript": "export function runLedger(text: string, opening: Record<string, number>): LedgerResult" } },
+    "parse": { "module": "parse", "python": "parse_line", "typescript": "parseLine", "signature": {
+      "python": "def parse_line(line: str) -> Ok | Err  # value: Transfer; error: \"BAD_FIELD_COUNT\" | \"BAD_DATE\" | \"BAD_ACCOUNT\" | \"BAD_AMOUNT\"",
+      "typescript": "export function parseLine(line: string): Result<Transfer, \"BAD_FIELD_COUNT\" | \"BAD_DATE\" | \"BAD_ACCOUNT\" | \"BAD_AMOUNT\">" } }
+  }
+}

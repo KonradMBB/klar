@@ -46,7 +46,7 @@ Cel: zadania na tyle trudne, żeby model się mylił, bo przy 100% w pierwszej r
 | 29 | Wygasanie sesji: plik JSON + aktualny czas → plik wygasłych | pliki, czas |
 | 30 | Symulacja gry w kości z wypisywaniem przebiegu | losowość, konsola |
 
-## 4. Kalibracja
+## 4. Kalibracja (zaakceptowano: wersja tańsza, 10 zadań: 11, 13, 16, 17, 20, 22, 24, 25, 27, 30)
 
 Po napisaniu zadań puszczam darmowy przebieg przez subagentów: Haiku i Opus, Python i TS, 20 nowych zadań. To 80 prób, każda z kilkoma rundami poprawek.
 

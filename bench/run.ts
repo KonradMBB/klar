@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs"
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import Anthropic from "@anthropic-ai/sdk";
-import { allPassed, BENCH, evaluate, loadTasks, runTests, VARIANTS, type Task, type Variant } from "./lib/core.ts";
+import { allPassed, BENCH, evaluate, loadTasks, referenceFiles, runTests, VARIANTS, type Task, type Variant } from "./lib/core.ts";
 import { runLiveAttempt } from "./lib/model.ts";
 import { LEGEND, perTaskTable, summaryTable, type AttemptResult } from "./lib/table.ts";
 
@@ -32,8 +32,7 @@ if (tasks.length === 0 || variants.length === 0) {
 }
 
 async function referenceAttempt(variant: Variant, task: Task): Promise<AttemptResult> {
-  const code = readFileSync(join(task.dir, `ref${variant.ext}`), "utf8");
-  const ev = await evaluate(variant, task, code);
+  const ev = await evaluate(variant, task, referenceFiles(task, variant));
   const result: AttemptResult = {
     task: task.id, variant: variant.id, run: 1, model: "reference", rounds: 1, solved: false,
     compileFailRounds: 0, testFailRounds: 0, noCodeRounds: 0, hiddenPassed: 0, hiddenTotal: 0,

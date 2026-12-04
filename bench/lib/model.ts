@@ -2,7 +2,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { allPassed, BENCH, evaluate, runTests, type Task, type TestReport, type Variant } from "./core.ts";
+import { allPassed, BENCH, evaluate, requiredFiles, runTests, type Task, type TestReport, type Variant } from "./core.ts";
 import type { AttemptResult } from "./table.ts";
 
 export type LiveOptions = { model: string; effort: string; maxRounds: number };
@@ -10,31 +10,68 @@ export type LiveOptions = { model: string; effort: string; maxRounds: number };
 const FEEDBACK_LIMIT = 4000;
 
 export function taskPrompt(variant: Variant, task: Task): string {
-  const fn = task.fn[variant.lang];
+  const files = requiredFiles(task, variant);
+  const multi = task.modules !== null;
   const examples = task.publicCases
-    .map((c) => `- ${fn}(${c.args.map((a) => JSON.stringify(a)).join(", ")}) → ${JSON.stringify(c.expected)}`)
+    .map((c) => {
+      const f = task.functions[c.fn ?? Object.keys(task.functions)[0]!]!;
+      let line = `- ${f[variant.lang]}(${c.args.map((a) => JSON.stringify(a)).join(", ")}) → ${JSON.stringify(c.expected)}`;
+      if (c.files) line += `\n  files before: ${JSON.stringify(c.files)}`;
+      if (c.expected_files) line += `\n  files after: ${JSON.stringify(c.expected_files)}`;
+      if (c.expected_calls) line += `\n  calls: ${JSON.stringify(c.expected_calls)}`;
+      return line;
+    })
     .join("\n");
+  const signatures = Object.values(task.functions)
+    .map((f) => (multi ? `${variant.comment} in ${f.module}${variant.ext}\n` : "") + f.signature[variant.lang])
+    .join("\n\n");
+  const answer = multi
+    ? [
+      `Answer with one fenced code block tagged \`${variant.fence}\` per file. The first line of each block must be \`${variant.comment} file: <name>\`. Required files: ${files.join(", ")}. You may add more files.`,
+      variant.lang === "python"
+        ? "Import between your files with plain imports, for example `from " + task.modules![0] + " import name`."
+        : "Import between your files with relative imports that end in `.js`, for example `import { name } from \"./" + task.modules![0] + ".js\";`.",
+      "When you get compiler or test feedback, answer with all files again, complete.",
+    ].join(" ")
+    : "Answer with exactly one fenced code block tagged `" + variant.fence +
+      "` that contains the complete file. When you get compiler or test feedback, answer with the complete corrected file.";
+  const extras: string[] = [];
+  if (task.nodeModules && variant.lang === "typescript") {
+    extras.push("For this task you may import `node:fs` and `node:path` (and only those).");
+  }
   return [
     `# Task: ${task.title}`,
     task.description,
-    "## Signature",
-    "Implement exactly this public function. Define every type it uses yourself.",
-    "```" + variant.fence + "\n" + task.signature[variant.lang] + "\n```",
+    multi ? "## Public functions" : "## Signature",
+    "Implement exactly these public functions. Define every type they use yourself.",
+    "```" + variant.fence + "\n" + signatures + "\n```",
+    ...extras,
     "## Public tests",
     "Arguments and expected return values, as JSON. Hidden tests check more cases.",
     examples,
     "## Answer format",
-    "Answer with exactly one fenced code block tagged `" + variant.fence +
-      "` that contains the complete file. When you get compiler or test feedback, answer with the complete corrected file.",
+    answer,
   ].join("\n\n");
 }
 
-export function extractCode(text: string, variant: Variant): string | null {
+/** Pull the solution files out of a model answer. Returns null when it has no code block. */
+export function extractFiles(text: string, variant: Variant, task: Task): Record<string, string> | null {
   const blocks = [...text.matchAll(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g)];
-  const tags = variant.lang === "python" ? ["python", "py"] : ["ts", "typescript"];
-  const tagged = blocks.filter((b) => tags.includes((b[1] ?? "").toLowerCase()));
-  const pick = tagged.at(-1) ?? blocks.at(-1);
-  return pick?.[2] ?? null;
+  if (blocks.length === 0) return null;
+  if (task.modules === null) {
+    const tags = variant.lang === "python" ? ["python", "py"] : ["ts", "typescript"];
+    const tagged = blocks.filter((b) => tags.includes((b[1] ?? "").toLowerCase()));
+    return { [`solution${variant.ext}`]: (tagged.at(-1) ?? blocks.at(-1))![2] ?? "" };
+  }
+  const files: Record<string, string> = {};
+  const header = new RegExp(`^\\s*(?:#|//)\\s*file:\\s*([\\w./-]+)\\s*$`);
+  for (const b of blocks) {
+    const body = b[2] ?? "";
+    const firstLine = body.split("\n", 1)[0] ?? "";
+    const m = header.exec(firstLine);
+    if (m) files[m[1]!.replace(/^\.\//, "")] = body;
+  }
+  return files;
 }
 
 export function clip(text: string): string {
@@ -42,11 +79,14 @@ export function clip(text: string): string {
 }
 
 export function testFeedback(r: TestReport): string {
-  if (r.load_error !== undefined) return clip(`The file failed to load:\n${r.load_error}`);
+  if (r.load_error !== undefined) return clip(`The code failed to load:\n${r.load_error}`);
   const lines = [`Compilation passed. Public tests: ${r.passed}/${r.total} passed. Failures:`];
   for (const f of r.failures) {
-    const got = f.error !== undefined ? `error: ${f.error}` : `got ${JSON.stringify(f.actual)}`;
-    lines.push(`- args ${JSON.stringify(f.args)}: expected ${JSON.stringify(f.expected)}, ${got}`);
+    const call = `${f.fn ?? "call"} with args ${JSON.stringify(f.args)}`;
+    if (f.error !== undefined) lines.push(`- ${call}: error: ${f.error}`);
+    else if (f.actual !== undefined) lines.push(`- ${call}: expected ${JSON.stringify(f.expected)}, got ${JSON.stringify(f.actual)}`);
+    if (f.actual_files !== undefined) lines.push(`- ${call}: expected files ${JSON.stringify(f.expected_files)}, got ${JSON.stringify(f.actual_files)}`);
+    if (f.actual_calls !== undefined) lines.push(`- ${call}: expected calls ${JSON.stringify(f.expected_calls)}, got ${JSON.stringify(f.actual_calls)}`);
   }
   return clip(lines.join("\n"));
 }
@@ -90,7 +130,7 @@ export async function runLiveAttempt(
       messages.push({ role: "assistant", content: response.content });
 
       const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n");
-      const code = extractCode(text, variant);
+      const code = extractFiles(text, variant, task);
       if (code === null) {
         result.noCodeRounds++;
         messages.push({ role: "user", content: "Your answer contained no fenced code block. Send the complete file." });

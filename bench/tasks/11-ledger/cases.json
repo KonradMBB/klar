@@ -1,0 +1,481 @@
+{
+ "public": [
+  {
+   "fn": "parse",
+   "args": [
+    "2026-03-01;ACC1;ACC2;12.50"
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "date": "2026-03-01",
+     "from": "ACC1",
+     "to": "ACC2",
+     "amount_cents": 1250
+    }
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-02-30;A;B;1.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_DATE"
+   }
+  },
+  {
+   "args": [
+    "2026-01-05;A;B;30.00\n2026-01-04;B;A;1.00\n# note\n2026-01-06;B;C;99.00",
+    {
+     "A": 10000,
+     "B": 0,
+     "C": 0
+    }
+   ],
+   "expected": {
+    "balances": [
+     {
+      "account": "A",
+      "balance_cents": 7000
+     },
+     {
+      "account": "B",
+      "balance_cents": 3000
+     },
+     {
+      "account": "C",
+      "balance_cents": 0
+     }
+    ],
+    "rejected": [
+     {
+      "line": 2,
+      "error": "OUT_OF_ORDER"
+     },
+     {
+      "line": 4,
+      "error": "INSUFFICIENT_FUNDS"
+     }
+    ]
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "fn": "parse",
+   "args": [
+    "2024-02-29;A;B;0.05"
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "date": "2024-02-29",
+     "from": "A",
+     "to": "B",
+     "amount_cents": 5
+    }
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2023-02-29;A;B;0.05"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_DATE"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "1900-02-29;A;B;1.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_DATE"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2000-02-29;A;B;1.00"
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "date": "2000-02-29",
+     "from": "A",
+     "to": "B",
+     "amount_cents": 100
+    }
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-01-01;A;B"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_FIELD_COUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-01-01;A;B;1.00;"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_FIELD_COUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-1-01;A;B;1.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_DATE"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-13-01;acc;B;1.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_DATE"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;acc;B;1.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_ACCOUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;A;ABCDEFGHIJKLM;1.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_ACCOUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;ABCDEFGHIJKL;B;bad"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_AMOUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;A;B;0.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_AMOUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;A;B;00.50"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_AMOUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;A;B;012.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_AMOUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;A;B;12.5"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_AMOUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;A;B;-1.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_AMOUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;A;B; 1.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_AMOUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;A;B;1234567.89"
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "date": "2026-12-31",
+     "from": "A",
+     "to": "B",
+     "amount_cents": 123456789
+    }
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;A;;1.00"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_ACCOUNT"
+   }
+  },
+  {
+   "fn": "parse",
+   "args": [
+    "2026-12-31;A;B;1.0٠"
+   ],
+   "expected": {
+    "ok": false,
+    "error": "BAD_AMOUNT"
+   }
+  },
+  {
+   "args": [
+    "",
+    {
+     "A": 5
+    }
+   ],
+   "expected": {
+    "balances": [
+     {
+      "account": "A",
+      "balance_cents": 5
+     }
+    ],
+    "rejected": []
+   }
+  },
+  {
+   "args": [
+    "2026-01-01;A;A;1.00\n2026-01-01;A;X;1.00\n2026-01-01;A;B;5.01\n2026-01-01;A;B;5.00\n2026-01-01;B;A;5.00",
+    {
+     "B": 0,
+     "A": 500
+    }
+   ],
+   "expected": {
+    "balances": [
+     {
+      "account": "A",
+      "balance_cents": 500
+     },
+     {
+      "account": "B",
+      "balance_cents": 0
+     }
+    ],
+    "rejected": [
+     {
+      "line": 1,
+      "error": "SAME_ACCOUNT"
+     },
+     {
+      "line": 2,
+      "error": "UNKNOWN_ACCOUNT"
+     },
+     {
+      "line": 3,
+      "error": "INSUFFICIENT_FUNDS"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    "2026-01-01;A;B;1.00\r\n\r\n2025-12-31;B;A;1.00\r\n2026-01-01;B;A;1.00",
+    {
+     "A": 100,
+     "B": 0
+    }
+   ],
+   "expected": {
+    "balances": [
+     {
+      "account": "A",
+      "balance_cents": 100
+     },
+     {
+      "account": "B",
+      "balance_cents": 0
+     }
+    ],
+    "rejected": [
+     {
+      "line": 3,
+      "error": "OUT_OF_ORDER"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    "#2026-01-01;A;B;1.00\n 2026-01-01;A;B;1.00\n2026-01-01;A;B;1.00 ",
+    {
+     "A": 100,
+     "B": 0
+    }
+   ],
+   "expected": {
+    "balances": [
+     {
+      "account": "A",
+      "balance_cents": 100
+     },
+     {
+      "account": "B",
+      "balance_cents": 0
+     }
+    ],
+    "rejected": [
+     {
+      "line": 2,
+      "error": "BAD_DATE"
+     },
+     {
+      "line": 3,
+      "error": "BAD_AMOUNT"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    "2026-01-02;A;B;1.00\n2026-01-01;Q;B;1.00\n2026-01-01;A;A;1.00",
+    {
+     "A": 100,
+     "B": 0
+    }
+   ],
+   "expected": {
+    "balances": [
+     {
+      "account": "A",
+      "balance_cents": 0
+     },
+     {
+      "account": "B",
+      "balance_cents": 100
+     }
+    ],
+    "rejected": [
+     {
+      "line": 2,
+      "error": "OUT_OF_ORDER"
+     },
+     {
+      "line": 3,
+      "error": "OUT_OF_ORDER"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    "2026-01-02;A;B;9.00\n2026-01-01;A;B;9.00",
+    {
+     "A": 100,
+     "B": 0
+    }
+   ],
+   "expected": {
+    "balances": [
+     {
+      "account": "A",
+      "balance_cents": 100
+     },
+     {
+      "account": "B",
+      "balance_cents": 0
+     }
+    ],
+    "rejected": [
+     {
+      "line": 1,
+      "error": "INSUFFICIENT_FUNDS"
+     },
+     {
+      "line": 2,
+      "error": "INSUFFICIENT_FUNDS"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    "2026-05-01;A;B;1.00\n2026-05-01;A;B;1.00\n\n2026-05-03;B;A;2.00",
+    {
+     "A": 200,
+     "B": 0,
+     "Z": 7
+    }
+   ],
+   "expected": {
+    "balances": [
+     {
+      "account": "A",
+      "balance_cents": 200
+     },
+     {
+      "account": "B",
+      "balance_cents": 0
+     },
+     {
+      "account": "Z",
+      "balance_cents": 7
+     }
+    ],
+    "rejected": []
+   }
+  }
+ ]
+}

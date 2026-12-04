@@ -1,0 +1,12 @@
+{
+  "title": "Expression calculator",
+  "files": ["lexer", "parser", "calc"],
+  "functions": {
+    "evaluate": { "module": "calc", "python": "evaluate", "typescript": "evaluate", "signature": {
+      "python": "def evaluate(expr: str, vars: dict[str, int]) -> Ok | Err  # value: int; error: one of the codes in the task",
+      "typescript": "export function evaluate(expr: string, vars: Record<string, number>): Result<number, CalcError>" } },
+    "tokenize": { "module": "lexer", "python": "tokenize", "typescript": "tokenize", "signature": {
+      "python": "def tokenize(expr: str) -> Ok | Err  # value: list[Token]; error: \"INVALID_CHARACTER\" | \"INVALID_NUMBER\"",
+      "typescript": "export function tokenize(expr: string): Result<Token[], \"INVALID_CHARACTER\" | \"INVALID_NUMBER\">" } }
+  }
+}
