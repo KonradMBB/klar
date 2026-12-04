@@ -1,9 +1,18 @@
 {
   "title": "Rate limiter",
-  "files": ["ratelimit"],
+  "files": [
+    "ratelimit"
+  ],
   "functions": {
-    "allow": { "module": "ratelimit", "python": "allow_requests", "typescript": "allowRequests", "signature": {
-      "python": "def allow_requests(clients: list[str], capacity: int, refill_ms: int, clock: Callable[[], int]) -> Ok | Err  # value: list[bool]; error: \"INVALID_CONFIG\"",
-      "typescript": "export function allowRequests(clients: readonly string[], capacity: number, refill_ms: number, clock: () => number): Result<boolean[], \"INVALID_CONFIG\">" } }
-  }
+    "allow": {
+      "module": "ratelimit",
+      "python": "allow_requests",
+      "typescript": "allowRequests",
+      "signature": {
+        "python": "def allow_requests(clients: list[str], capacity: int, refill_ms: int, clock: Callable[[], int]) -> Ok | Err  # value: list[bool]; error: \"INVALID_CONFIG\"",
+        "typescript": "export function allowRequests(clients: readonly string[], capacity: number, refill_ms: number, clock: () => number): Result<boolean[], \"INVALID_CONFIG\">"
+      }
+    }
+  },
+  "effects": true
 }

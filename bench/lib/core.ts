@@ -55,6 +55,7 @@ export type Task = {
   modules: string[] | null; // required files (without extension); null = one file named "solution"
   functions: Record<string, PublicFunction>; // the first one is the default for cases without "fn"
   nodeModules: boolean; // TypeScript may import node:fs / node:path
+  effects: boolean; // the task reads files, a clock, randomness or prints (through its parameters)
   publicCases: Case[];
 };
 
@@ -79,6 +80,7 @@ export function loadTasks(): Task[] {
         modules: meta.files ?? null,
         functions,
         nodeModules: meta.node_modules === true,
+        effects: meta.effects === true,
         publicCases: cases.public,
       };
     });

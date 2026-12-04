@@ -1,10 +1,19 @@
 {
   "title": "Directory sync",
-  "files": ["syncdirs"],
+  "files": [
+    "syncdirs"
+  ],
   "node_modules": true,
   "functions": {
-    "sync": { "module": "syncdirs", "python": "sync_dirs", "typescript": "syncDirs", "signature": {
-      "python": "def sync_dirs(root: str) -> Ok | Err  # value: list[Action]; error: \"NO_SOURCE\"",
-      "typescript": "export function syncDirs(root: string): Result<Action[], \"NO_SOURCE\">" } }
-  }
+    "sync": {
+      "module": "syncdirs",
+      "python": "sync_dirs",
+      "typescript": "syncDirs",
+      "signature": {
+        "python": "def sync_dirs(root: str) -> Ok | Err  # value: list[Action]; error: \"NO_SOURCE\"",
+        "typescript": "export function syncDirs(root: string): Result<Action[], \"NO_SOURCE\">"
+      }
+    }
+  },
+  "effects": true
 }

@@ -1,10 +1,19 @@
 {
   "title": "CSV import",
-  "files": ["csvimport"],
+  "files": [
+    "csvimport"
+  ],
   "node_modules": true,
   "functions": {
-    "import": { "module": "csvimport", "python": "import_csv", "typescript": "importCsv", "signature": {
-      "python": "def import_csv(root: str) -> Ok | Err  # value: ImportStats; error: \"NO_INPUT\" | \"BAD_HEADER\"",
-      "typescript": "export function importCsv(root: string): Result<ImportStats, \"NO_INPUT\" | \"BAD_HEADER\">" } }
-  }
+    "import": {
+      "module": "csvimport",
+      "python": "import_csv",
+      "typescript": "importCsv",
+      "signature": {
+        "python": "def import_csv(root: str) -> Ok | Err  # value: ImportStats; error: \"NO_INPUT\" | \"BAD_HEADER\"",
+        "typescript": "export function importCsv(root: string): Result<ImportStats, \"NO_INPUT\" | \"BAD_HEADER\">"
+      }
+    }
+  },
+  "effects": true
 }

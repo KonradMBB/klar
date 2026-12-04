@@ -1,9 +1,18 @@
 {
   "title": "Weighted raffle",
-  "files": ["raffle"],
+  "files": [
+    "raffle"
+  ],
   "functions": {
-    "draw": { "module": "raffle", "python": "draw_winners", "typescript": "drawWinners", "signature": {
-      "python": "def draw_winners(entries: list[Entry], k: int, rng: Callable[[int, int], int]) -> Ok | Err  # value: list[str]; error: \"INVALID_TICKETS\" | \"DUPLICATE_NAME\" | \"INVALID_K\"",
-      "typescript": "export function drawWinners(entries: readonly Entry[], k: number, rng: (lo: number, hi: number) => number): Result<string[], \"INVALID_TICKETS\" | \"DUPLICATE_NAME\" | \"INVALID_K\">" } }
-  }
+    "draw": {
+      "module": "raffle",
+      "python": "draw_winners",
+      "typescript": "drawWinners",
+      "signature": {
+        "python": "def draw_winners(entries: list[Entry], k: int, rng: Callable[[int, int], int]) -> Ok | Err  # value: list[str]; error: \"INVALID_TICKETS\" | \"DUPLICATE_NAME\" | \"INVALID_K\"",
+        "typescript": "export function drawWinners(entries: readonly Entry[], k: number, rng: (lo: number, hi: number) => number): Result<string[], \"INVALID_TICKETS\" | \"DUPLICATE_NAME\" | \"INVALID_K\">"
+      }
+    }
+  },
+  "effects": true
 }

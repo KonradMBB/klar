@@ -35,9 +35,14 @@ export function taskPrompt(variant: Variant, task: Task): string {
     ].join(" ")
     : "Answer with exactly one fenced code block tagged `" + variant.fence +
       "` that contains the complete file. When you get compiler or test feedback, answer with the complete corrected file.";
+  // Explicit overrides of style-guide rules that a task cannot follow (every language gets the same).
   const extras: string[] = [];
+  if (multi) extras.push("This task is split into several files, as required above; this replaces the one-file rule of the style guide.");
+  if (task.effects) {
+    extras.push("This task has effects (files, time, randomness or printing). Use them only through the parameters and paths described above; this replaces the rule that the public function is pure.");
+  }
   if (task.nodeModules && variant.lang === "typescript") {
-    extras.push("For this task you may import `node:fs` and `node:path` (and only those).");
+    extras.push("For this task you may import `node:fs` and `node:path` (and only those); this replaces the no-imports rule.");
   }
   return [
     `# Task: ${task.title}`,

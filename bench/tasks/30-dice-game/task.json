@@ -1,9 +1,18 @@
 {
   "title": "Dice race",
-  "files": ["dicegame"],
+  "files": [
+    "dicegame"
+  ],
   "functions": {
-    "play": { "module": "dicegame", "python": "play", "typescript": "play", "signature": {
-      "python": "def play(players: list[str], target: int, rng: Callable[[int, int], int], out: Callable[[str], None]) -> Ok | Err  # value: str; error: \"INVALID_PLAYERS\" | \"INVALID_TARGET\"",
-      "typescript": "export function play(players: readonly string[], target: number, rng: (lo: number, hi: number) => number, out: (text: string) => void): Result<string, \"INVALID_PLAYERS\" | \"INVALID_TARGET\">" } }
-  }
+    "play": {
+      "module": "dicegame",
+      "python": "play",
+      "typescript": "play",
+      "signature": {
+        "python": "def play(players: list[str], target: int, rng: Callable[[int, int], int], out: Callable[[str], None]) -> Ok | Err  # value: str; error: \"INVALID_PLAYERS\" | \"INVALID_TARGET\"",
+        "typescript": "export function play(players: readonly string[], target: number, rng: (lo: number, hi: number) => number, out: (text: string) => void): Result<string, \"INVALID_PLAYERS\" | \"INVALID_TARGET\">"
+      }
+    }
+  },
+  "effects": true
 }
