@@ -1,0 +1,357 @@
+{
+ "public": [
+  {
+   "args": [
+    [
+     "ann",
+     "bob"
+    ],
+    5,
+    {
+     "$rng": [
+      3,
+      4,
+      2
+     ]
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": "ann"
+   },
+   "expected_calls": {
+    "print": [
+     "ann rolls 3, total 3",
+     "bob rolls 4, total 4",
+     "ann rolls 2, total 5",
+     "ann wins"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "ann"
+    ],
+    5,
+    {
+     "$rng": []
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_PLAYERS"
+   },
+   "expected_calls": {
+    "print": []
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    [
+     "a",
+     "a"
+    ],
+    5,
+    {
+     "$rng": []
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_PLAYERS"
+   },
+   "expected_calls": {
+    "print": []
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b"
+    ],
+    0,
+    {
+     "$rng": []
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_TARGET"
+   },
+   "expected_calls": {
+    "print": []
+   }
+  },
+  {
+   "args": [
+    [
+     "a"
+    ],
+    0,
+    {
+     "$rng": []
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_PLAYERS"
+   },
+   "expected_calls": {
+    "print": []
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    10,
+    {
+     "$rng": [
+      6,
+      4,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": "a"
+   },
+   "expected_calls": {
+    "print": [
+     "a rolls 6, total 6",
+     "a rolls 4, total 10",
+     "a wins"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b"
+    ],
+    10,
+    {
+     "$rng": [
+      6,
+      6,
+      2
+     ]
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": "a"
+   },
+   "expected_calls": {
+    "print": [
+     "a rolls 6, total 6",
+     "a rolls 6, bounces to 8",
+     "a rolls 2, total 10",
+     "a wins"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b"
+    ],
+    4,
+    {
+     "$rng": [
+      6,
+      1,
+      2,
+      1
+     ]
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": "a"
+   },
+   "expected_calls": {
+    "print": [
+     "a rolls 6, bounces to 2",
+     "a rolls 1, total 3",
+     "b rolls 2, total 2",
+     "a rolls 1, total 4",
+     "a wins"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b"
+    ],
+    3,
+    {
+     "$rng": [
+      2,
+      1,
+      6,
+      1,
+      2
+     ]
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": "b"
+   },
+   "expected_calls": {
+    "print": [
+     "a rolls 2, total 2",
+     "b rolls 1, total 1",
+     "a rolls 6, bounces to 0",
+     "a rolls 1, total 1",
+     "b rolls 2, total 3",
+     "b wins"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "a",
+     "b"
+    ],
+    1,
+    {
+     "$rng": [
+      6,
+      6,
+      1
+     ]
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": "a"
+   },
+   "expected_calls": {
+    "print": [
+     "a rolls 6, bounces to 0",
+     "a rolls 6, bounces to 0",
+     "a rolls 1, total 1",
+     "a wins"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "p",
+     "q"
+    ],
+    12,
+    {
+     "$rng": [
+      6,
+      5,
+      3,
+      1,
+      1
+     ]
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": "p"
+   },
+   "expected_calls": {
+    "print": [
+     "p rolls 6, total 6",
+     "p rolls 5, total 11",
+     "q rolls 3, total 3",
+     "p rolls 1, total 12",
+     "p wins"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "x",
+     "y"
+    ],
+    7,
+    {
+     "$rng": [
+      5,
+      5,
+      6,
+      3,
+      1,
+      1
+     ]
+    },
+    {
+     "$print": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": "x"
+   },
+   "expected_calls": {
+    "print": [
+     "x rolls 5, total 5",
+     "y rolls 5, total 5",
+     "x rolls 6, bounces to 3",
+     "x rolls 3, total 6",
+     "y rolls 1, total 6",
+     "x rolls 1, total 7",
+     "x wins"
+    ]
+   }
+  }
+ ]
+}

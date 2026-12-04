@@ -1,0 +1,10 @@
+{
+  "title": "Session expiry",
+  "files": ["sessions"],
+  "node_modules": true,
+  "functions": {
+    "expire": { "module": "sessions", "python": "expire_sessions", "typescript": "expireSessions", "signature": {
+      "python": "def expire_sessions(root: str, max_idle_ms: int, clock: Callable[[], int]) -> Ok | Err  # value: Counts; error: \"NO_FILE\" | \"BAD_FILE\"",
+      "typescript": "export function expireSessions(root: string, max_idle_ms: number, clock: () => number): Result<Counts, \"NO_FILE\" | \"BAD_FILE\">" } }
+  }
+}

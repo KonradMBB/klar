@@ -1,0 +1,393 @@
+{
+ "public": [
+  {
+   "args": [
+    [
+     "timeout",
+     "timeout",
+     "ok"
+    ],
+    5,
+    100,
+    1000,
+    10000,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 3
+   },
+   "expected_calls": {
+    "sleep": [
+     100,
+     200
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "timeout",
+     "error"
+    ],
+    5,
+    100,
+    1000,
+    10000,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "FATAL"
+   },
+   "expected_calls": {
+    "sleep": [
+     100
+    ]
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    [
+     "ok"
+    ],
+    1,
+    100,
+    100,
+    0,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 1
+   },
+   "expected_calls": {
+    "sleep": []
+   }
+  },
+  {
+   "args": [
+    [
+     "timeout"
+    ],
+    1,
+    100,
+    100,
+    1000,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "GAVE_UP"
+   },
+   "expected_calls": {
+    "sleep": []
+   }
+  },
+  {
+   "args": [
+    [],
+    3,
+    10,
+    100,
+    1000,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "GAVE_UP"
+   },
+   "expected_calls": {
+    "sleep": [
+     10,
+     20
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "timeout",
+     "timeout",
+     "timeout",
+     "timeout",
+     "timeout",
+     "timeout",
+     "ok"
+    ],
+    10,
+    100,
+    500,
+    100000,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 7
+   },
+   "expected_calls": {
+    "sleep": [
+     100,
+     200,
+     400,
+     500,
+     500,
+     500
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "timeout",
+     "timeout",
+     "timeout",
+     "timeout",
+     "timeout",
+     "ok"
+    ],
+    10,
+    100,
+    1000,
+    700,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "GAVE_UP"
+   },
+   "expected_calls": {
+    "sleep": [
+     100,
+     200,
+     400
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "timeout",
+     "timeout",
+     "ok"
+    ],
+    5,
+    100,
+    1000,
+    300,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 3
+   },
+   "expected_calls": {
+    "sleep": [
+     100,
+     200
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "timeout",
+     "timeout",
+     "ok"
+    ],
+    5,
+    100,
+    1000,
+    299,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "GAVE_UP"
+   },
+   "expected_calls": {
+    "sleep": [
+     100
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "ok"
+    ],
+    0,
+    1,
+    1,
+    1,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_CONFIG"
+   },
+   "expected_calls": {
+    "sleep": []
+   }
+  },
+  {
+   "args": [
+    [
+     "ok"
+    ],
+    3,
+    -1,
+    5,
+    1,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_CONFIG"
+   },
+   "expected_calls": {
+    "sleep": []
+   }
+  },
+  {
+   "args": [
+    [
+     "ok"
+    ],
+    3,
+    10,
+    5,
+    1,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_CONFIG"
+   },
+   "expected_calls": {
+    "sleep": []
+   }
+  },
+  {
+   "args": [
+    [
+     "ok"
+    ],
+    3,
+    0,
+    0,
+    -1,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_CONFIG"
+   },
+   "expected_calls": {
+    "sleep": []
+   }
+  },
+  {
+   "args": [
+    [
+     "timeout",
+     "timeout",
+     "timeout",
+     "ok"
+    ],
+    4,
+    0,
+    0,
+    0,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 4
+   },
+   "expected_calls": {
+    "sleep": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     "error"
+    ],
+    3,
+    1,
+    1,
+    1,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "FATAL"
+   },
+   "expected_calls": {
+    "sleep": []
+   }
+  },
+  {
+   "args": [
+    [
+     "timeout",
+     "ok",
+     "error"
+    ],
+    3,
+    7,
+    7,
+    7,
+    {
+     "$sleep": true
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": 2
+   },
+   "expected_calls": {
+    "sleep": [
+     7
+    ]
+   }
+  }
+ ]
+}

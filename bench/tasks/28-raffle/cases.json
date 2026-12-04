@@ -1,0 +1,407 @@
+{
+ "public": [
+  {
+   "args": [
+    [
+     {
+      "name": "ann",
+      "tickets": 3
+     },
+     {
+      "name": "bob",
+      "tickets": 1
+     },
+     {
+      "name": "cid",
+      "tickets": 6
+     }
+    ],
+    2,
+    {
+     "$rng": [
+      4,
+      3
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "bob",
+     "ann"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "ann",
+      "tickets": 3
+     },
+     {
+      "name": "bob",
+      "tickets": 1
+     },
+     {
+      "name": "cid",
+      "tickets": 6
+     }
+    ],
+    4,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_K"
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    [
+     {
+      "name": "ann",
+      "tickets": 3
+     },
+     {
+      "name": "bob",
+      "tickets": 1
+     },
+     {
+      "name": "cid",
+      "tickets": 6
+     }
+    ],
+    0,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": []
+   }
+  },
+  {
+   "args": [
+    [],
+    0,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": []
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "ann",
+      "tickets": 3
+     },
+     {
+      "name": "bob",
+      "tickets": 1
+     },
+     {
+      "name": "cid",
+      "tickets": 6
+     }
+    ],
+    -1,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_K"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "ann",
+      "tickets": 3
+     },
+     {
+      "name": "bob",
+      "tickets": 1
+     },
+     {
+      "name": "cid",
+      "tickets": 6
+     }
+    ],
+    1,
+    {
+     "$rng": [
+      1
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "ann"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "ann",
+      "tickets": 3
+     },
+     {
+      "name": "bob",
+      "tickets": 1
+     },
+     {
+      "name": "cid",
+      "tickets": 6
+     }
+    ],
+    1,
+    {
+     "$rng": [
+      3
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "ann"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "ann",
+      "tickets": 3
+     },
+     {
+      "name": "bob",
+      "tickets": 1
+     },
+     {
+      "name": "cid",
+      "tickets": 6
+     }
+    ],
+    1,
+    {
+     "$rng": [
+      10
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "cid"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "ann",
+      "tickets": 3
+     },
+     {
+      "name": "bob",
+      "tickets": 1
+     },
+     {
+      "name": "cid",
+      "tickets": 6
+     }
+    ],
+    3,
+    {
+     "$rng": [
+      10,
+      4,
+      1
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "cid",
+     "bob",
+     "ann"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "ann",
+      "tickets": 3
+     },
+     {
+      "name": "bob",
+      "tickets": 1
+     },
+     {
+      "name": "cid",
+      "tickets": 6
+     }
+    ],
+    3,
+    {
+     "$rng": [
+      7,
+      1,
+      1
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "cid",
+     "ann",
+     "bob"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "a",
+      "tickets": 1
+     },
+     {
+      "name": "b",
+      "tickets": 0
+     }
+    ],
+    9,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_TICKETS"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "a",
+      "tickets": 1
+     },
+     {
+      "name": "a",
+      "tickets": 2
+     }
+    ],
+    9,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "DUPLICATE_NAME"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "a",
+      "tickets": 0
+     },
+     {
+      "name": "a",
+      "tickets": 2
+     }
+    ],
+    1,
+    {
+     "$rng": []
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_TICKETS"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "x",
+      "tickets": 5
+     }
+    ],
+    1,
+    {
+     "$rng": [
+      5
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "x"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "name": "p",
+      "tickets": 2
+     },
+     {
+      "name": "q",
+      "tickets": 2
+     },
+     {
+      "name": "r",
+      "tickets": 2
+     }
+    ],
+    2,
+    {
+     "$rng": [
+      3,
+      4
+     ]
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "value": [
+     "q",
+     "r"
+    ]
+   }
+  }
+ ]
+}

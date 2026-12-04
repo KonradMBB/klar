@@ -1,0 +1,272 @@
+{
+ "public": [
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id,name,email,amount\n2,Bob,bob@x.org,12.50\n1,\"Smith, Ann\",ann@y.com,3\n3,,c@d.ee,1\n2,Dup,d@e.ff,1\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "imported": 2,
+     "rejected": 2
+    }
+   },
+   "expected_files": {
+    "clean.csv": "id,name,email,amount_cents\n1,\"Smith, Ann\",ann@y.com,300\n2,Bob,bob@x.org,1250\n",
+    "input.csv": "id,name,email,amount\n2,Bob,bob@x.org,12.50\n1,\"Smith, Ann\",ann@y.com,3\n3,,c@d.ee,1\n2,Dup,d@e.ff,1\n",
+    "errors.csv": "line,error\n4,BAD_NAME\n5,DUPLICATE_ID\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id;name;email;amount\n1,a,b@c.de,1\n"
+   },
+   "expected": {
+    "ok": false,
+    "error": "BAD_HEADER"
+   },
+   "expected_files": {
+    "input.csv": "id;name;email;amount\n1,a,b@c.de,1\n"
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "other.csv": "id,name,email,amount\n"
+   },
+   "expected": {
+    "ok": false,
+    "error": "NO_INPUT"
+   },
+   "expected_files": {
+    "other.csv": "id,name,email,amount\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": ""
+   },
+   "expected": {
+    "ok": false,
+    "error": "BAD_HEADER"
+   },
+   "expected_files": {
+    "input.csv": ""
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id,name,email,amount\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "imported": 0,
+     "rejected": 0
+    }
+   },
+   "expected_files": {
+    "clean.csv": "id,name,email,amount_cents\n",
+    "input.csv": "id,name,email,amount\n",
+    "errors.csv": "line,error\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id,name,email,amount"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "imported": 0,
+     "rejected": 0
+    }
+   },
+   "expected_files": {
+    "clean.csv": "id,name,email,amount_cents\n",
+    "input.csv": "id,name,email,amount",
+    "errors.csv": "line,error\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id,name,email,amount \n"
+   },
+   "expected": {
+    "ok": false,
+    "error": "BAD_HEADER"
+   },
+   "expected_files": {
+    "input.csv": "id,name,email,amount \n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id,name,email,amount\r\n10,\"Say \"\"hi\"\"\",s@h.io,0.05\r\n\r\n9,  Pad  ,p@a.dd,100\r\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "imported": 2,
+     "rejected": 0
+    }
+   },
+   "expected_files": {
+    "clean.csv": "id,name,email,amount_cents\n9,Pad,p@a.dd,10000\n10,\"Say \"\"hi\"\"\",s@h.io,5\n",
+    "input.csv": "id,name,email,amount\r\n10,\"Say \"\"hi\"\"\",s@h.io,0.05\r\n\r\n9,  Pad  ,p@a.dd,100\r\n",
+    "errors.csv": "line,error\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id,name,email,amount\n1,\"unclosed,a@b.cd,1\n2,\"x\"y,a@b.cd,1\n3,a,b@c.de\n4,a,b@c.de,1,extra\n5,\"ok\",a@b.cd,1\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "imported": 1,
+     "rejected": 4
+    }
+   },
+   "expected_files": {
+    "clean.csv": "id,name,email,amount_cents\n5,ok,a@b.cd,100\n",
+    "input.csv": "id,name,email,amount\n1,\"unclosed,a@b.cd,1\n2,\"x\"y,a@b.cd,1\n3,a,b@c.de\n4,a,b@c.de,1,extra\n5,\"ok\",a@b.cd,1\n",
+    "errors.csv": "line,error\n2,BAD_ROW\n3,BAD_ROW\n4,BAD_ROW\n5,BAD_ROW\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id,name,email,amount\n0,a,a@b.cd,1\n01,a,a@b.cd,1\n-1,a,a@b.cd,1\nx,a,a@b.cd,1\n7, ,a@b.cd,1\n8,n,@b.cd,1\n9,n,ab.cd,1\n11,n,a@@b.cd,1\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "imported": 0,
+     "rejected": 8
+    }
+   },
+   "expected_files": {
+    "clean.csv": "id,name,email,amount_cents\n",
+    "input.csv": "id,name,email,amount\n0,a,a@b.cd,1\n01,a,a@b.cd,1\n-1,a,a@b.cd,1\nx,a,a@b.cd,1\n7, ,a@b.cd,1\n8,n,@b.cd,1\n9,n,ab.cd,1\n11,n,a@@b.cd,1\n",
+    "errors.csv": "line,error\n2,BAD_ID\n3,BAD_ID\n4,BAD_ID\n5,BAD_ID\n6,BAD_NAME\n7,BAD_EMAIL\n8,BAD_EMAIL\n9,BAD_EMAIL\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id,name,email,amount\n12,n,a@.cd,1\n13,n,a@b.,1\n14,n,a@b,1\n15,n,a b@c.de,1\n16,n,a@b.c.d,1\n17,n,a@b.cd,01\n18,n,a@b.cd,1.5\n19,n,a@b.cd,+1\n20,n,a@b.cd,0.00\n21,n,a@b.cd,0\n22,n,a@b.cd,10.\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "imported": 3,
+     "rejected": 8
+    }
+   },
+   "expected_files": {
+    "clean.csv": "id,name,email,amount_cents\n16,n,a@b.c.d,100\n20,n,a@b.cd,0\n21,n,a@b.cd,0\n",
+    "input.csv": "id,name,email,amount\n12,n,a@.cd,1\n13,n,a@b.,1\n14,n,a@b,1\n15,n,a b@c.de,1\n16,n,a@b.c.d,1\n17,n,a@b.cd,01\n18,n,a@b.cd,1.5\n19,n,a@b.cd,+1\n20,n,a@b.cd,0.00\n21,n,a@b.cd,0\n22,n,a@b.cd,10.\n",
+    "errors.csv": "line,error\n2,BAD_EMAIL\n3,BAD_EMAIL\n4,BAD_EMAIL\n5,BAD_EMAIL\n7,BAD_AMOUNT\n8,BAD_AMOUNT\n9,BAD_AMOUNT\n12,BAD_AMOUNT\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id,name,email,amount\n100,z,z@z.zz,1\n20,y,y@y.yy,2\n3,\"q\"\"uote\",q@q.qq,3\n3,again,a@a.aa,4\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "imported": 3,
+     "rejected": 1
+    }
+   },
+   "expected_files": {
+    "clean.csv": "id,name,email,amount_cents\n3,\"q\"\"uote\",q@q.qq,300\n20,y,y@y.yy,200\n100,z,z@z.zz,100\n",
+    "input.csv": "id,name,email,amount\n100,z,z@z.zz,1\n20,y,y@y.yy,2\n3,\"q\"\"uote\",q@q.qq,3\n3,again,a@a.aa,4\n",
+    "errors.csv": "line,error\n5,DUPLICATE_ID\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "input.csv": "id,name,email,amount\nx,,bad,-1\n5,\"a,b\",a@b.cd,7\n6,\"\",a@b.cd,1\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "imported": 1,
+     "rejected": 2
+    }
+   },
+   "expected_files": {
+    "clean.csv": "id,name,email,amount_cents\n5,\"a,b\",a@b.cd,700\n",
+    "input.csv": "id,name,email,amount\nx,,bad,-1\n5,\"a,b\",a@b.cd,7\n6,\"\",a@b.cd,1\n",
+    "errors.csv": "line,error\n2,BAD_ID\n4,BAD_NAME\n"
+   }
+  }
+ ]
+}

@@ -1,0 +1,330 @@
+{
+ "public": [
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    5000,
+    {
+     "$clock": [
+      10000
+     ]
+    }
+   ],
+   "files": {
+    "sessions.json": "[{\"id\": \"s1\", \"user\": \"ann\", \"last_seen_ms\": 1000}, {\"id\": \"s2\", \"user\": \"bob\", \"last_seen_ms\": 9000}]"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "active": 1,
+     "expired": 1
+    }
+   },
+   "expected_files": {
+    "expired.log": "s1 ann\n",
+    "sessions.json": "[\n  {\n    \"id\": \"s2\",\n    \"user\": \"bob\",\n    \"last_seen_ms\": 9000\n  }\n]\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    5000,
+    {
+     "$clock": []
+    }
+   ],
+   "files": {},
+   "expected": {
+    "ok": false,
+    "error": "NO_FILE"
+   },
+   "expected_files": {}
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    1,
+    {
+     "$clock": [
+      5
+     ]
+    }
+   ],
+   "files": {
+    "sessions.json": "[]"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "active": 0,
+     "expired": 0
+    }
+   },
+   "expected_files": {
+    "sessions.json": "[]\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    1,
+    {
+     "$clock": []
+    }
+   ],
+   "files": {
+    "sessions.json": "not json"
+   },
+   "expected": {
+    "ok": false,
+    "error": "BAD_FILE"
+   },
+   "expected_files": {
+    "sessions.json": "not json"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    1,
+    {
+     "$clock": []
+    }
+   ],
+   "files": {
+    "sessions.json": "{\"id\": \"x\"}"
+   },
+   "expected": {
+    "ok": false,
+    "error": "BAD_FILE"
+   },
+   "expected_files": {
+    "sessions.json": "{\"id\": \"x\"}"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    1,
+    {
+     "$clock": []
+    }
+   ],
+   "files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u\", \"last_seen_ms\": 1}, {\"id\": \"b\", \"user\": \"u\"}]"
+   },
+   "expected": {
+    "ok": false,
+    "error": "BAD_FILE"
+   },
+   "expected_files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u\", \"last_seen_ms\": 1}, {\"id\": \"b\", \"user\": \"u\"}]"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    1,
+    {
+     "$clock": []
+    }
+   ],
+   "files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u\", \"last_seen_ms\": 1, \"extra\": 1}]"
+   },
+   "expected": {
+    "ok": false,
+    "error": "BAD_FILE"
+   },
+   "expected_files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u\", \"last_seen_ms\": 1, \"extra\": 1}]"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    1,
+    {
+     "$clock": []
+    }
+   ],
+   "files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u\", \"last_seen_ms\": 1.5}]"
+   },
+   "expected": {
+    "ok": false,
+    "error": "BAD_FILE"
+   },
+   "expected_files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u\", \"last_seen_ms\": 1.5}]"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    1,
+    {
+     "$clock": []
+    }
+   ],
+   "files": {
+    "sessions.json": "[{\"id\": 1, \"user\": \"u\", \"last_seen_ms\": 1}]"
+   },
+   "expected": {
+    "ok": false,
+    "error": "BAD_FILE"
+   },
+   "expected_files": {
+    "sessions.json": "[{\"id\": 1, \"user\": \"u\", \"last_seen_ms\": 1}]"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    1,
+    {
+     "$clock": []
+    }
+   ],
+   "files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u\", \"last_seen_ms\": true}]"
+   },
+   "expected": {
+    "ok": false,
+    "error": "BAD_FILE"
+   },
+   "expected_files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u\", \"last_seen_ms\": true}]"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    50,
+    {
+     "$clock": [
+      100
+     ]
+    }
+   ],
+   "files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u1\", \"last_seen_ms\": 100}, {\"id\": \"b\", \"user\": \"u2\", \"last_seen_ms\": 50}, {\"id\": \"c\", \"user\": \"u3\", \"last_seen_ms\": 49}]",
+    "expired.log": "old x\n"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "active": 2,
+     "expired": 1
+    }
+   },
+   "expected_files": {
+    "expired.log": "old x\nc u3\n",
+    "sessions.json": "[\n  {\n    \"id\": \"a\",\n    \"user\": \"u1\",\n    \"last_seen_ms\": 100\n  },\n  {\n    \"id\": \"b\",\n    \"user\": \"u2\",\n    \"last_seen_ms\": 50\n  }\n]\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    0,
+    {
+     "$clock": [
+      1
+     ]
+    }
+   ],
+   "files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u1\", \"last_seen_ms\": 0}, {\"id\": \"b\", \"user\": \"u2\", \"last_seen_ms\": 0}]"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "active": 0,
+     "expired": 2
+    }
+   },
+   "expected_files": {
+    "expired.log": "a u1\nb u2\n",
+    "sessions.json": "[]\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    10,
+    {
+     "$clock": [
+      7
+     ]
+    }
+   ],
+   "files": {
+    "sessions.json": "[\n  {\"last_seen_ms\": 7, \"user\": \"z\", \"id\": \"q\"}\n]"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "active": 1,
+     "expired": 0
+    }
+   },
+   "expected_files": {
+    "sessions.json": "[\n  {\n    \"id\": \"q\",\n    \"user\": \"z\",\n    \"last_seen_ms\": 7\n  }\n]\n"
+   }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    },
+    3,
+    {
+     "$clock": [
+      -2
+     ]
+    }
+   ],
+   "files": {
+    "sessions.json": "[{\"id\": \"a\", \"user\": \"u\", \"last_seen_ms\": -5}]"
+   },
+   "expected": {
+    "ok": true,
+    "value": {
+     "active": 1,
+     "expired": 0
+    }
+   },
+   "expected_files": {
+    "sessions.json": "[\n  {\n    \"id\": \"a\",\n    \"user\": \"u\",\n    \"last_seen_ms\": -5\n  }\n]\n"
+   }
+  }
+ ]
+}

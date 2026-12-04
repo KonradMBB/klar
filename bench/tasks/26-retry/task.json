@@ -1,0 +1,9 @@
+{
+  "title": "Retry with backoff",
+  "files": ["retry"],
+  "functions": {
+    "fetch": { "module": "retry", "python": "fetch_with_retry", "typescript": "fetchWithRetry", "signature": {
+      "python": "def fetch_with_retry(outcomes: list[str], max_attempts: int, base_ms: int, max_ms: int, budget_ms: int, sleep: Callable[[int], None]) -> Ok | Err  # value: int; error: \"INVALID_CONFIG\" | \"FATAL\" | \"GAVE_UP\"",
+      "typescript": "export function fetchWithRetry(outcomes: readonly string[], max_attempts: number, base_ms: number, max_ms: number, budget_ms: number, sleep: (ms: number) => void): Result<number, \"INVALID_CONFIG\" | \"FATAL\" | \"GAVE_UP\">" } }
+  }
+}
