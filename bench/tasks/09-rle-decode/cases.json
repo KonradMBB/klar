@@ -1,0 +1,25 @@
+{
+  "public": [
+    { "args": ["a3bc2"], "expected": {"ok": true, "value": "aaabcc"} },
+    { "args": [""], "expected": {"ok": true, "value": ""} },
+    { "args": ["a2a"], "expected": {"ok": false, "error": "INVALID_FORMAT"} }
+  ],
+  "hidden": [
+    { "args": ["abc"], "expected": {"ok": true, "value": "abc"} },
+    { "args": ["z12"], "expected": {"ok": true, "value": "zzzzzzzzzzzz"} },
+    { "args": ["a1"], "expected": {"ok": false, "error": "INVALID_FORMAT"} },
+    { "args": ["a0"], "expected": {"ok": false, "error": "INVALID_FORMAT"} },
+    { "args": ["a02"], "expected": {"ok": false, "error": "INVALID_FORMAT"} },
+    { "args": ["3a"], "expected": {"ok": false, "error": "INVALID_FORMAT"} },
+    { "args": ["A3"], "expected": {"ok": false, "error": "INVALID_FORMAT"} },
+    { "args": ["aa"], "expected": {"ok": false, "error": "INVALID_FORMAT"} },
+    { "args": ["ab2a"], "expected": {"ok": true, "value": "abba"} },
+    { "args": ["a b"], "expected": {"ok": false, "error": "INVALID_FORMAT"} },
+    { "args": ["a-2"], "expected": {"ok": false, "error": "INVALID_FORMAT"} },
+    { "args": ["x10y"], "expected": {"ok": true, "value": "xxxxxxxxxxy"} },
+    { "args": ["b2c"], "expected": {"ok": true, "value": "bbc"} },
+    { "args": ["a2²"], "expected": {"ok": false, "error": "INVALID_FORMAT"} },
+    { "args": ["q20"], "expected": {"ok": true, "value": "qqqqqqqqqqqqqqqqqqqq"} },
+    { "args": ["é"], "expected": {"ok": false, "error": "INVALID_FORMAT"} }
+  ]
+}

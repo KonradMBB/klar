@@ -1,0 +1,17 @@
+{
+  "name": "klar",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "bench": "node bench/run.ts",
+    "report": "node bench/report.ts",
+    "spec:check": "node bench/spec-check.ts"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "typescript": "^5.9.3"
+  }
+}

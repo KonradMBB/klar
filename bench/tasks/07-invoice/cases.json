@@ -1,0 +1,35 @@
+{
+  "public": [
+    { "args": [[{"name": "pen", "unit_price_cents": 250, "quantity": 4, "vat_percent": 23}]],
+      "expected": {"ok": true, "value": {"net_cents": 1000, "vat_cents": 230, "gross_cents": 1230}} },
+    { "args": [[]], "expected": {"ok": false, "error": "EMPTY_INVOICE"} },
+    { "args": [[{"name": "x", "unit_price_cents": 100, "quantity": 1, "vat_percent": 7}]],
+      "expected": {"ok": false, "error": "INVALID_VAT"} }
+  ],
+  "hidden": [
+    { "args": [[{"name": "a", "unit_price_cents": 50, "quantity": 1, "vat_percent": 5}]],
+      "expected": {"ok": true, "value": {"net_cents": 50, "vat_cents": 3, "gross_cents": 53}} },
+    { "args": [[{"name": "a", "unit_price_cents": 49, "quantity": 1, "vat_percent": 5}]],
+      "expected": {"ok": true, "value": {"net_cents": 49, "vat_cents": 2, "gross_cents": 51}} },
+    { "args": [[{"name": "a", "unit_price_cents": 10, "quantity": 1, "vat_percent": 5}, {"name": "b", "unit_price_cents": 10, "quantity": 1, "vat_percent": 5}]],
+      "expected": {"ok": true, "value": {"net_cents": 20, "vat_cents": 2, "gross_cents": 22}} },
+    { "args": [[{"name": "free", "unit_price_cents": 0, "quantity": 3, "vat_percent": 23}]],
+      "expected": {"ok": true, "value": {"net_cents": 0, "vat_cents": 0, "gross_cents": 0}} },
+    { "args": [[{"name": "a", "unit_price_cents": 100, "quantity": 0, "vat_percent": 23}]],
+      "expected": {"ok": false, "error": "INVALID_QUANTITY"} },
+    { "args": [[{"name": "a", "unit_price_cents": -1, "quantity": 0, "vat_percent": 9}]],
+      "expected": {"ok": false, "error": "INVALID_QUANTITY"} },
+    { "args": [[{"name": "a", "unit_price_cents": -1, "quantity": 1, "vat_percent": 9}]],
+      "expected": {"ok": false, "error": "INVALID_PRICE"} },
+    { "args": [[{"name": "a", "unit_price_cents": 100, "quantity": 1, "vat_percent": 9}, {"name": "b", "unit_price_cents": 100, "quantity": 0, "vat_percent": 23}]],
+      "expected": {"ok": false, "error": "INVALID_VAT"} },
+    { "args": [[{"name": "a", "unit_price_cents": 100, "quantity": 1, "vat_percent": 23}, {"name": "b", "unit_price_cents": -5, "quantity": 1, "vat_percent": 23}]],
+      "expected": {"ok": false, "error": "INVALID_PRICE"} },
+    { "args": [[{"name": "a", "unit_price_cents": 1999, "quantity": 3, "vat_percent": 8}, {"name": "b", "unit_price_cents": 333, "quantity": 7, "vat_percent": 23}, {"name": "c", "unit_price_cents": 1000, "quantity": 2, "vat_percent": 0}]],
+      "expected": {"ok": true, "value": {"net_cents": 10328, "vat_cents": 1016, "gross_cents": 11344}} },
+    { "args": [[{"name": "a", "unit_price_cents": 1, "quantity": 1, "vat_percent": -23}]],
+      "expected": {"ok": false, "error": "INVALID_VAT"} },
+    { "args": [[{"name": "a", "unit_price_cents": 15, "quantity": 2, "vat_percent": 5}]],
+      "expected": {"ok": true, "value": {"net_cents": 30, "vat_cents": 2, "gross_cents": 32}} }
+  ]
+}

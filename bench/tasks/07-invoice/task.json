@@ -1,0 +1,8 @@
+{
+  "title": "Invoice totals",
+  "function": { "python": "invoice_totals", "typescript": "invoiceTotals" },
+  "signature": {
+    "python": "def invoice_totals(lines: list[Line]) -> Ok | Err  # value: Totals; error: \"EMPTY_INVOICE\" | \"INVALID_QUANTITY\" | \"INVALID_PRICE\" | \"INVALID_VAT\"",
+    "typescript": "export function invoiceTotals(lines: readonly Line[]): Result<Totals, \"EMPTY_INVOICE\" | \"INVALID_QUANTITY\" | \"INVALID_PRICE\" | \"INVALID_VAT\">"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Merge intervals",
+  "function": { "python": "merge_intervals", "typescript": "mergeIntervals" },
+  "signature": {
+    "python": "def merge_intervals(intervals: list[list[int]]) -> Ok | Err  # value: list[list[int]]; error: \"INVALID_INTERVAL\"",
+    "typescript": "export function mergeIntervals(intervals: readonly (readonly [number, number])[]): Result<[number, number][], \"INVALID_INTERVAL\">"
+  }
+}

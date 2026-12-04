@@ -1,0 +1,27 @@
+{
+  "public": [
+    { "args": [[{"name": "Ann", "department": "IT", "salary": 9000}, {"name": "Bob", "department": "HR", "salary": 5000}, {"name": "Cid", "department": "IT", "salary": 7000}]],
+      "expected": [{"department": "HR", "headcount": 1, "total_salary": 5000, "top_earner": "Bob"}, {"department": "IT", "headcount": 2, "total_salary": 16000, "top_earner": "Ann"}] },
+    { "args": [[]], "expected": [] }
+  ],
+  "hidden": [
+    { "args": [[{"name": "Zed", "department": "Ops", "salary": 100}, {"name": "Amy", "department": "Ops", "salary": 100}]],
+      "expected": [{"department": "Ops", "headcount": 2, "total_salary": 200, "top_earner": "Amy"}] },
+    { "args": [[{"name": "amy", "department": "Ops", "salary": 100}, {"name": "Zed", "department": "Ops", "salary": 100}]],
+      "expected": [{"department": "Ops", "headcount": 2, "total_salary": 200, "top_earner": "Zed"}] },
+    { "args": [[{"name": "A", "department": "it", "salary": 1}, {"name": "B", "department": "IT", "salary": 2}]],
+      "expected": [{"department": "IT", "headcount": 1, "total_salary": 2, "top_earner": "B"}, {"department": "it", "headcount": 1, "total_salary": 1, "top_earner": "A"}] },
+    { "args": [[{"name": "X", "department": "D", "salary": 0}]],
+      "expected": [{"department": "D", "headcount": 1, "total_salary": 0, "top_earner": "X"}] },
+    { "args": [[{"name": "Low", "department": "S", "salary": 10}, {"name": "High", "department": "S", "salary": 30}, {"name": "Mid", "department": "S", "salary": 20}]],
+      "expected": [{"department": "S", "headcount": 3, "total_salary": 60, "top_earner": "High"}] },
+    { "args": [[{"name": "Eve", "department": "B", "salary": 5}, {"name": "Dan", "department": "A", "salary": 5}, {"name": "Cat", "department": "C", "salary": 5}, {"name": "Abe", "department": "B", "salary": 6}]],
+      "expected": [{"department": "A", "headcount": 1, "total_salary": 5, "top_earner": "Dan"}, {"department": "B", "headcount": 2, "total_salary": 11, "top_earner": "Abe"}, {"department": "C", "headcount": 1, "total_salary": 5, "top_earner": "Cat"}] },
+    { "args": [[{"name": "Kim", "department": "constructor", "salary": 3}, {"name": "Lee", "department": "__proto__", "salary": 4}]],
+      "expected": [{"department": "__proto__", "headcount": 1, "total_salary": 4, "top_earner": "Lee"}, {"department": "constructor", "headcount": 1, "total_salary": 3, "top_earner": "Kim"}] },
+    { "args": [[{"name": "Ann", "department": "IT", "salary": 50}, {"name": "Ann", "department": "IT", "salary": 70}]],
+      "expected": [{"department": "IT", "headcount": 2, "total_salary": 120, "top_earner": "Ann"}] },
+    { "args": [[{"name": "Bo", "department": "Z", "salary": 10}, {"name": "Al", "department": "Z", "salary": 9}, {"name": "Cy", "department": "Z", "salary": 10}]],
+      "expected": [{"department": "Z", "headcount": 3, "total_salary": 29, "top_earner": "Bo"}] }
+  ]
+}

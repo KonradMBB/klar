@@ -1,0 +1,8 @@
+{
+  "title": "Department summary",
+  "function": { "python": "department_summary", "typescript": "departmentSummary" },
+  "signature": {
+    "python": "def department_summary(employees: list[Employee]) -> list[DepartmentStats]",
+    "typescript": "export function departmentSummary(employees: readonly Employee[]): DepartmentStats[]"
+  }
+}

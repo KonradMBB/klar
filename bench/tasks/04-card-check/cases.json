@@ -1,0 +1,26 @@
+{
+  "public": [
+    { "args": ["4539 1488 0343 6467"], "expected": true },
+    { "args": ["4539 1488 0343 6468"], "expected": false },
+    { "args": ["1234-5678-9012"], "expected": false }
+  ],
+  "hidden": [
+    { "args": ["4539148803436467"], "expected": true },
+    { "args": ["  4539148803436467  "], "expected": true },
+    { "args": ["79927398713"], "expected": false },
+    { "args": ["000000000000"], "expected": true },
+    { "args": ["00000000000"], "expected": false },
+    { "args": ["0000000000000000000"], "expected": true },
+    { "args": ["00000000000000000000"], "expected": false },
+    { "args": ["4111111111111111"], "expected": true },
+    { "args": ["4111111111111112"], "expected": false },
+    { "args": ["4111\t1111 1111 1111"], "expected": false },
+    { "args": ["4111a111 1111 1111"], "expected": false },
+    { "args": [""], "expected": false },
+    { "args": ["     "], "expected": false },
+    { "args": ["+411111111111111"], "expected": false },
+    { "args": ["378282246310005"], "expected": true },
+    { "args": ["٤١١١١١١١١١١١١١١١"], "expected": false },
+    { "args": ["100000000008"], "expected": true }
+  ]
+}

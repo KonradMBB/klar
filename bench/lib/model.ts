@@ -1,0 +1,127 @@
+// The live loop: the model writes code, gets compiler and public-test feedback, fixes it.
+import Anthropic from "@anthropic-ai/sdk";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { allPassed, BENCH, evaluate, runTests, type Task, type TestReport, type Variant } from "./core.ts";
+import type { AttemptResult } from "./table.ts";
+
+export type LiveOptions = { model: string; effort: string; maxRounds: number };
+
+const FEEDBACK_LIMIT = 4000;
+
+export function taskPrompt(variant: Variant, task: Task): string {
+  const fn = task.fn[variant.lang];
+  const examples = task.publicCases
+    .map((c) => `- ${fn}(${c.args.map((a) => JSON.stringify(a)).join(", ")}) → ${JSON.stringify(c.expected)}`)
+    .join("\n");
+  return [
+    `# Task: ${task.title}`,
+    task.description,
+    "## Signature",
+    "Implement exactly this public function. Define every type it uses yourself.",
+    "```" + variant.fence + "\n" + task.signature[variant.lang] + "\n```",
+    "## Public tests",
+    "Arguments and expected return values, as JSON. Hidden tests check more cases.",
+    examples,
+    "## Answer format",
+    "Answer with exactly one fenced code block tagged `" + variant.fence +
+      "` that contains the complete file. When you get compiler or test feedback, answer with the complete corrected file.",
+  ].join("\n\n");
+}
+
+export function extractCode(text: string, variant: Variant): string | null {
+  const blocks = [...text.matchAll(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g)];
+  const tags = variant.lang === "python" ? ["python", "py"] : ["ts", "typescript"];
+  const tagged = blocks.filter((b) => tags.includes((b[1] ?? "").toLowerCase()));
+  const pick = tagged.at(-1) ?? blocks.at(-1);
+  return pick?.[2] ?? null;
+}
+
+function clip(text: string): string {
+  return text.length > FEEDBACK_LIMIT ? text.slice(0, FEEDBACK_LIMIT) + "\n[...truncated]" : text;
+}
+
+function testFeedback(r: TestReport): string {
+  if (r.load_error !== undefined) return clip(`The file failed to load:\n${r.load_error}`);
+  const lines = [`Compilation passed. Public tests: ${r.passed}/${r.total} passed. Failures:`];
+  for (const f of r.failures) {
+    const got = f.error !== undefined ? `error: ${f.error}` : `got ${JSON.stringify(f.actual)}`;
+    lines.push(`- args ${JSON.stringify(f.args)}: expected ${JSON.stringify(f.expected)}, ${got}`);
+  }
+  return clip(lines.join("\n"));
+}
+
+let client: Anthropic | null = null;
+
+export async function runLiveAttempt(
+  variant: Variant,
+  task: Task,
+  run: number,
+  opts: LiveOptions,
+): Promise<AttemptResult> {
+  client ??= new Anthropic();
+  const guide = readFileSync(join(BENCH, variant.guide), "utf8");
+  const result: AttemptResult = {
+    task: task.id, variant: variant.id, run, model: opts.model, rounds: 0, solved: false,
+    compileFailRounds: 0, testFailRounds: 0, noCodeRounds: 0, hiddenPassed: 0,
+    hiddenTotal: 0, inputTokens: 0, outputTokens: 0,
+  };
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: taskPrompt(variant, task) }];
+  let lastEntry: string | null = null;
+
+  try {
+    while (result.rounds < opts.maxRounds) {
+      result.rounds++;
+      // No server-side fallbacks on purpose: a different model would contaminate the measurement.
+      const response = await client.messages.create({
+        model: opts.model,
+        max_tokens: 16000,
+        system: [{ type: "text", text: guide, cache_control: { type: "ephemeral" } }],
+        messages,
+        output_config: { effort: opts.effort },
+      } as Anthropic.MessageCreateParamsNonStreaming);
+      const u = response.usage;
+      result.inputTokens += u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+      result.outputTokens += u.output_tokens;
+      if (response.stop_reason === "refusal") {
+        result.error = "refusal";
+        break;
+      }
+      messages.push({ role: "assistant", content: response.content });
+
+      const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n");
+      const code = extractCode(text, variant);
+      if (code === null) {
+        result.noCodeRounds++;
+        messages.push({ role: "user", content: "Your answer contained no fenced code block. Send the complete file." });
+        continue;
+      }
+      const ev = await evaluate(variant, task, code);
+      if (ev.stage === "compile") {
+        result.compileFailRounds++;
+        messages.push({ role: "user", content: clip(`Compilation failed:\n${ev.errors}`) });
+        continue;
+      }
+      lastEntry = ev.entry;
+      if (allPassed(ev.publicReport)) {
+        result.solved = true;
+        break;
+      }
+      result.testFailRounds++;
+      messages.push({ role: "user", content: testFeedback(ev.publicReport) });
+    }
+  } catch (err) {
+    result.error = err instanceof Error ? err.message : String(err);
+  }
+
+  // Hidden tests run once, on the last code that compiled.
+  if (lastEntry !== null) {
+    const hidden = await runTests(variant, task, lastEntry, "hidden");
+    result.hiddenPassed = hidden.passed;
+    result.hiddenTotal = hidden.total;
+  } else {
+    const cases = JSON.parse(readFileSync(join(task.dir, "cases.json"), "utf8"));
+    result.hiddenTotal = cases.hidden.length;
+  }
+  return result;
+}

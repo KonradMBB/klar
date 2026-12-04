@@ -1,0 +1,30 @@
+{
+  "public": [
+    { "args": ["XIV"], "expected": {"ok": true, "value": 14} },
+    { "args": ["MCMXCIV"], "expected": {"ok": true, "value": 1994} },
+    { "args": ["IIII"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} }
+  ],
+  "hidden": [
+    { "args": ["I"], "expected": {"ok": true, "value": 1} },
+    { "args": ["MMMCMXCIX"], "expected": {"ok": true, "value": 3999} },
+    { "args": ["MMMM"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": [""], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["iv"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["VX"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["IC"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["IL"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["VV"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["XIIII"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["IXI"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["IIX"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["XCX"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["CDC"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["XLIX"], "expected": {"ok": true, "value": 49} },
+    { "args": ["CDXLIV"], "expected": {"ok": true, "value": 444} },
+    { "args": ["MMXXVI"], "expected": {"ok": true, "value": 2026} },
+    { "args": [" X"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["XA"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["DM"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} },
+    { "args": ["LXL"], "expected": {"ok": false, "error": "INVALID_NUMERAL"} }
+  ]
+}

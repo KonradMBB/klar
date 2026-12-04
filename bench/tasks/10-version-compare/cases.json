@@ -1,0 +1,27 @@
+{
+  "public": [
+    { "args": ["1.2.10", "1.10"], "expected": {"ok": true, "value": -1} },
+    { "args": ["1.2", "1.2.0"], "expected": {"ok": true, "value": 0} },
+    { "args": ["1.02", "1.2"], "expected": {"ok": false, "error": "INVALID_VERSION"} }
+  ],
+  "hidden": [
+    { "args": ["2", "1.99.99"], "expected": {"ok": true, "value": 1} },
+    { "args": ["1.10", "1.9"], "expected": {"ok": true, "value": 1} },
+    { "args": ["0", "0.0.0"], "expected": {"ok": true, "value": 0} },
+    { "args": ["1.0.1", "1"], "expected": {"ok": true, "value": 1} },
+    { "args": ["1", "1.0.1"], "expected": {"ok": true, "value": -1} },
+    { "args": ["1..2", "1.2"], "expected": {"ok": false, "error": "INVALID_VERSION"} },
+    { "args": ["1.2", ".1"], "expected": {"ok": false, "error": "INVALID_VERSION"} },
+    { "args": ["1.", "1"], "expected": {"ok": false, "error": "INVALID_VERSION"} },
+    { "args": ["", "1"], "expected": {"ok": false, "error": "INVALID_VERSION"} },
+    { "args": ["v1.2", "1.2"], "expected": {"ok": false, "error": "INVALID_VERSION"} },
+    { "args": ["1.2", "1.2 "], "expected": {"ok": false, "error": "INVALID_VERSION"} },
+    { "args": ["-1", "1"], "expected": {"ok": false, "error": "INVALID_VERSION"} },
+    { "args": ["10.0", "9.999999999"], "expected": {"ok": true, "value": 1} },
+    { "args": ["3.4.5", "3.4.5"], "expected": {"ok": true, "value": 0} },
+    { "args": ["1.0.0.0.1", "1"], "expected": {"ok": true, "value": 1} },
+    { "args": ["00", "0"], "expected": {"ok": false, "error": "INVALID_VERSION"} },
+    { "args": ["1.2", "1.2a"], "expected": {"ok": false, "error": "INVALID_VERSION"} },
+    { "args": ["1.١", "1.1"], "expected": {"ok": false, "error": "INVALID_VERSION"} }
+  ]
+}

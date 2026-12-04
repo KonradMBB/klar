@@ -1,0 +1,20 @@
+{
+  "public": [
+    { "args": ["the cat and the hat", 2], "expected": [{"word": "the", "count": 2}, {"word": "and", "count": 1}] },
+    { "args": ["Go go GO! stop.", 5], "expected": [{"word": "go", "count": 3}, {"word": "stop", "count": 1}] },
+    { "args": ["", 3], "expected": [] }
+  ],
+  "hidden": [
+    { "args": ["a b c", 0], "expected": [] },
+    { "args": ["don't stop", 3], "expected": [{"word": "don", "count": 1}, {"word": "stop", "count": 1}, {"word": "t", "count": 1}] },
+    { "args": ["well-known well known", 2], "expected": [{"word": "known", "count": 2}, {"word": "well", "count": 2}] },
+    { "args": ["abc123abc 456", 5], "expected": [{"word": "abc", "count": 2}] },
+    { "args": ["zebra apple mango apple zebra", 3], "expected": [{"word": "apple", "count": 2}, {"word": "zebra", "count": 2}, {"word": "mango", "count": 1}] },
+    { "args": ["   ...   ", 2], "expected": [] },
+    { "args": ["café cafe", 3], "expected": [{"word": "caf", "count": 1}, {"word": "cafe", "count": 1}] },
+    { "args": ["b a B A c", 1], "expected": [{"word": "a", "count": 2}] },
+    { "args": ["Hello\nhello\thello", 1], "expected": [{"word": "hello", "count": 3}] },
+    { "args": ["x y z x y x", 10], "expected": [{"word": "x", "count": 3}, {"word": "y", "count": 2}, {"word": "z", "count": 1}] },
+    { "args": ["Constructor constructor __proto__ proto", 2], "expected": [{"word": "constructor", "count": 2}, {"word": "proto", "count": 2}] }
+  ]
+}

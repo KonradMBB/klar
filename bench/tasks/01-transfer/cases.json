@@ -1,0 +1,30 @@
+{
+  "public": [
+    { "args": [{"id": "a", "balance_cents": 100}, {"id": "b", "balance_cents": 0}, 30],
+      "expected": {"ok": true, "value": [{"id": "a", "balance_cents": 70}, {"id": "b", "balance_cents": 30}]} },
+    { "args": [{"id": "a", "balance_cents": 10}, {"id": "b", "balance_cents": 0}, 30],
+      "expected": {"ok": false, "error": "INSUFFICIENT_FUNDS"} },
+    { "args": [{"id": "a", "balance_cents": 10}, {"id": "a", "balance_cents": 10}, 5],
+      "expected": {"ok": false, "error": "SAME_ACCOUNT"} }
+  ],
+  "hidden": [
+    { "args": [{"id": "a", "balance_cents": 100}, {"id": "b", "balance_cents": 5}, 100],
+      "expected": {"ok": true, "value": [{"id": "a", "balance_cents": 0}, {"id": "b", "balance_cents": 105}]} },
+    { "args": [{"id": "a", "balance_cents": 100}, {"id": "b", "balance_cents": 0}, 0],
+      "expected": {"ok": false, "error": "INVALID_AMOUNT"} },
+    { "args": [{"id": "a", "balance_cents": 100}, {"id": "b", "balance_cents": 0}, -5],
+      "expected": {"ok": false, "error": "INVALID_AMOUNT"} },
+    { "args": [{"id": "a", "balance_cents": 0}, {"id": "a", "balance_cents": 0}, 0],
+      "expected": {"ok": false, "error": "INVALID_AMOUNT"} },
+    { "args": [{"id": "x", "balance_cents": 1}, {"id": "x", "balance_cents": 1}, 50],
+      "expected": {"ok": false, "error": "SAME_ACCOUNT"} },
+    { "args": [{"id": "a", "balance_cents": 99}, {"id": "b", "balance_cents": 0}, 100],
+      "expected": {"ok": false, "error": "INSUFFICIENT_FUNDS"} },
+    { "args": [{"id": "a", "balance_cents": -10}, {"id": "b", "balance_cents": -20}, 1],
+      "expected": {"ok": false, "error": "INSUFFICIENT_FUNDS"} },
+    { "args": [{"id": "A", "balance_cents": 50}, {"id": "a", "balance_cents": 50}, 50],
+      "expected": {"ok": true, "value": [{"id": "A", "balance_cents": 0}, {"id": "a", "balance_cents": 100}]} },
+    { "args": [{"id": "big", "balance_cents": 9000000000000}, {"id": "s", "balance_cents": 1}, 4500000000000],
+      "expected": {"ok": true, "value": [{"id": "big", "balance_cents": 4500000000000}, {"id": "s", "balance_cents": 4500000000001}]} }
+  ]
+}

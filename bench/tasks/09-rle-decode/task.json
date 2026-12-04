@@ -1,0 +1,8 @@
+{
+  "title": "Run-length decoding",
+  "function": { "python": "rle_decode", "typescript": "rleDecode" },
+  "signature": {
+    "python": "def rle_decode(text: str) -> Ok | Err  # value: str; error: \"INVALID_FORMAT\"",
+    "typescript": "export function rleDecode(text: string): Result<string, \"INVALID_FORMAT\">"
+  }
+}

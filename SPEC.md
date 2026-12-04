@@ -181,8 +181,8 @@ Najważniejsza kontrola: przewodniki stylu dla Pythona i TS mają długość zbl
 
 ## Plan pracy z Claude Code
 
-- [ ] **0. Repozytorium i SPEC.md.** Gotowe: rdzeń specyfikacji języka ma najwyżej 5 tys. tokenów.
-- [ ] **1. Benchmark.** Pierwsze 10 zadań z ukrytymi testami dla Pythona i TS. Gotowe: jedna komenda wypisuje tabelę wyników.
+- [x] **0. Repozytorium i SPEC.md.** Gotowe: rdzeń specyfikacji języka ma najwyżej 5 tys. tokenów.
+- [x] **1. Benchmark.** Pierwsze 10 zadań z ukrytymi testami dla Pythona i TS. Gotowe: jedna komenda wypisuje tabelę wyników.
 - [ ] **2. Ścieżka A.** TS strict, reguły lintera, przewodnik stylu. Gotowe: benchmark pokazuje A obok TS.
 - [ ] **3. Parser i sprawdzanie typów Klar.** Gotowe: przykłady z „Szkicu języka” się kompilują, błędny kod zwraca błąd w JSON.
 - [ ] **4. Transpiler Klar → TS.** Gotowe: `przelew` działa, bloki `examples` się uruchamiają.
@@ -195,6 +195,14 @@ Najważniejsza kontrola: przewodniki stylu dla Pythona i TS mają długość zbl
 - Cel kompilacji: TypeScript czy Python? Założenie robocze: TS.
 - Kontrakty: sprawdzane w działaniu programu czy dowodzone statycznie (SMT)? Założenie robocze: w działaniu, statycznie dopiero w C.
 - Nazwa „Klar” jest robocza.
+
+**Decyzje z etapu 0 (do weryfikacji benchmarkiem)**
+
+- Rdzeń specyfikacji dla modelu jest po angielsku: `spec/klar-core.md`. Ten plik zostaje dokumentem projektowym.
+- `if` i `match` są instrukcjami, nie wyrażeniami. Wartość zwraca tylko `return`. Jeden sposób zamiast dwóch; jeśli modele będą się o to potykać, benchmark to pokaże.
+- `Int` ma dowolną wielkość (bez przepełnień). Zmienne `var` istnieją tylko wewnątrz funkcji. Nie ma `while`, `break` ani `continue`.
+- Zasada nazwanych argumentów obowiązuje wszędzie: w funkcjach, konstruktorach wariantów, lambdach i bibliotece standardowej.
+- W benchmarku dane wejściowe i wyjściowe są w JSON, a `Result` ma postać `{ok, value}` / `{ok, error}`. Klar dostanie takie samo mapowanie w etapie 4.
 
 **Ryzyka**
 

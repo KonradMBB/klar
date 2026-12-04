@@ -1,0 +1,21 @@
+{
+  "public": [
+    { "args": [[[1, 3], [2, 6], [8, 10]]], "expected": {"ok": true, "value": [[1, 6], [8, 10]]} },
+    { "args": [[[1, 3], [3, 5]]], "expected": {"ok": true, "value": [[1, 5]]} },
+    { "args": [[[5, 1]]], "expected": {"ok": false, "error": "INVALID_INTERVAL"} }
+  ],
+  "hidden": [
+    { "args": [[]], "expected": {"ok": true, "value": []} },
+    { "args": [[[1, 3], [4, 5]]], "expected": {"ok": true, "value": [[1, 3], [4, 5]]} },
+    { "args": [[[8, 10], [1, 3], [2, 6]]], "expected": {"ok": true, "value": [[1, 6], [8, 10]]} },
+    { "args": [[[1, 10], [2, 3], [4, 5]]], "expected": {"ok": true, "value": [[1, 10]]} },
+    { "args": [[[2, 2]]], "expected": {"ok": true, "value": [[2, 2]]} },
+    { "args": [[[2, 2], [2, 2]]], "expected": {"ok": true, "value": [[2, 2]]} },
+    { "args": [[[-5, -1], [-1, 0], [3, 4]]], "expected": {"ok": true, "value": [[-5, 0], [3, 4]]} },
+    { "args": [[[1, 2], [3, 1]]], "expected": {"ok": false, "error": "INVALID_INTERVAL"} },
+    { "args": [[[1, 4], [0, 0]]], "expected": {"ok": true, "value": [[0, 0], [1, 4]]} },
+    { "args": [[[1, 4], [0, 1]]], "expected": {"ok": true, "value": [[0, 4]]} },
+    { "args": [[[6, 8], [1, 9], [2, 4], [4, 7]]], "expected": {"ok": true, "value": [[1, 9]]} },
+    { "args": [[[1, 5], [2, 3], [6, 7]]], "expected": {"ok": true, "value": [[1, 5], [6, 7]]} }
+  ]
+}

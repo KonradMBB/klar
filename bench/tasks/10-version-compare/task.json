@@ -1,0 +1,8 @@
+{
+  "title": "Version comparison",
+  "function": { "python": "compare_versions", "typescript": "compareVersions" },
+  "signature": {
+    "python": "def compare_versions(a: str, b: str) -> Ok | Err  # value: int (-1, 0 or 1); error: \"INVALID_VERSION\"",
+    "typescript": "export function compareVersions(a: string, b: string): Result<-1 | 0 | 1, \"INVALID_VERSION\">"
+  }
+}
