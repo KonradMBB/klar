@@ -1,0 +1,9 @@
+{
+  "title": "Schema validation",
+  "files": ["rules", "validate"],
+  "functions": {
+    "validate": { "module": "validate", "python": "validate", "typescript": "validate", "signature": {
+      "python": "def validate(value: object, schema: Schema) -> list[ValidationError]",
+      "typescript": "export function validate(value: unknown, schema: Schema): ValidationError[]" } }
+  }
+}

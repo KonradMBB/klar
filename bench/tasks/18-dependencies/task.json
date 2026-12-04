@@ -1,0 +1,9 @@
+{
+  "title": "Task dependencies",
+  "files": ["graph", "schedule"],
+  "functions": {
+    "plan": { "module": "schedule", "python": "plan", "typescript": "plan", "signature": {
+      "python": "def plan(tasks: list[TaskSpec]) -> Ok | Err  # value: Plan; error: \"DUPLICATE_TASK\" | \"INVALID_DURATION\" | \"UNKNOWN_DEPENDENCY\" | \"CYCLE\"",
+      "typescript": "export function plan(tasks: readonly TaskSpec[]): Result<Plan, PlanError>" } }
+  }
+}

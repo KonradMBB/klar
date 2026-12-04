@@ -1,0 +1,873 @@
+{
+ "public": [
+  {
+   "args": [
+    {
+     "name": "Ann",
+     "age": 30
+    },
+    {
+     "type": "object",
+     "required": [
+      "name",
+      "age"
+     ],
+     "fields": {
+      "name": {
+       "type": "str",
+       "min_length": 1,
+       "max_length": 10
+      },
+      "age": {
+       "type": "int",
+       "min": 0,
+       "max": 150
+      },
+      "role": {
+       "type": "str",
+       "enum": [
+        "admin",
+        "user"
+       ]
+      },
+      "active": {
+       "type": "bool"
+      },
+      "tags": {
+       "type": "list",
+       "items": {
+        "type": "str",
+        "max_length": 3
+       },
+       "max_items": 3
+      }
+     }
+    }
+   ],
+   "expected": []
+  },
+  {
+   "args": [
+    {
+     "name": "",
+     "age": 200,
+     "x": 1
+    },
+    {
+     "type": "object",
+     "required": [
+      "name",
+      "age"
+     ],
+     "fields": {
+      "name": {
+       "type": "str",
+       "min_length": 1,
+       "max_length": 10
+      },
+      "age": {
+       "type": "int",
+       "min": 0,
+       "max": 150
+      },
+      "role": {
+       "type": "str",
+       "enum": [
+        "admin",
+        "user"
+       ]
+      },
+      "active": {
+       "type": "bool"
+      },
+      "tags": {
+       "type": "list",
+       "items": {
+        "type": "str",
+        "max_length": 3
+       },
+       "max_items": 3
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$.age",
+     "error": "TOO_LARGE"
+    },
+    {
+     "path": "$.name",
+     "error": "TOO_SHORT"
+    },
+    {
+     "path": "$.x",
+     "error": "UNKNOWN_FIELD"
+    }
+   ]
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    null,
+    {
+     "type": "object",
+     "required": [
+      "name",
+      "age"
+     ],
+     "fields": {
+      "name": {
+       "type": "str",
+       "min_length": 1,
+       "max_length": 10
+      },
+      "age": {
+       "type": "int",
+       "min": 0,
+       "max": 150
+      },
+      "role": {
+       "type": "str",
+       "enum": [
+        "admin",
+        "user"
+       ]
+      },
+      "active": {
+       "type": "bool"
+      },
+      "tags": {
+       "type": "list",
+       "items": {
+        "type": "str",
+        "max_length": 3
+       },
+       "max_items": 3
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$",
+     "error": "TYPE"
+    }
+   ]
+  },
+  {
+   "args": [
+    [],
+    {
+     "type": "object",
+     "required": [
+      "name",
+      "age"
+     ],
+     "fields": {
+      "name": {
+       "type": "str",
+       "min_length": 1,
+       "max_length": 10
+      },
+      "age": {
+       "type": "int",
+       "min": 0,
+       "max": 150
+      },
+      "role": {
+       "type": "str",
+       "enum": [
+        "admin",
+        "user"
+       ]
+      },
+      "active": {
+       "type": "bool"
+      },
+      "tags": {
+       "type": "list",
+       "items": {
+        "type": "str",
+        "max_length": 3
+       },
+       "max_items": 3
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$",
+     "error": "TYPE"
+    }
+   ]
+  },
+  {
+   "args": [
+    {
+     "name": "Bob",
+     "age": true
+    },
+    {
+     "type": "object",
+     "required": [
+      "name",
+      "age"
+     ],
+     "fields": {
+      "name": {
+       "type": "str",
+       "min_length": 1,
+       "max_length": 10
+      },
+      "age": {
+       "type": "int",
+       "min": 0,
+       "max": 150
+      },
+      "role": {
+       "type": "str",
+       "enum": [
+        "admin",
+        "user"
+       ]
+      },
+      "active": {
+       "type": "bool"
+      },
+      "tags": {
+       "type": "list",
+       "items": {
+        "type": "str",
+        "max_length": 3
+       },
+       "max_items": 3
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$.age",
+     "error": "TYPE"
+    }
+   ]
+  },
+  {
+   "args": [
+    {
+     "name": "Bob",
+     "age": 1.5
+    },
+    {
+     "type": "object",
+     "required": [
+      "name",
+      "age"
+     ],
+     "fields": {
+      "name": {
+       "type": "str",
+       "min_length": 1,
+       "max_length": 10
+      },
+      "age": {
+       "type": "int",
+       "min": 0,
+       "max": 150
+      },
+      "role": {
+       "type": "str",
+       "enum": [
+        "admin",
+        "user"
+       ]
+      },
+      "active": {
+       "type": "bool"
+      },
+      "tags": {
+       "type": "list",
+       "items": {
+        "type": "str",
+        "max_length": 3
+       },
+       "max_items": 3
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$.age",
+     "error": "TYPE"
+    }
+   ]
+  },
+  {
+   "args": [
+    {
+     "name": "Bob",
+     "age": 0,
+     "role": "root",
+     "active": 1,
+     "tags": [
+      "a",
+      "abcd",
+      5,
+      null
+     ]
+    },
+    {
+     "type": "object",
+     "required": [
+      "name",
+      "age"
+     ],
+     "fields": {
+      "name": {
+       "type": "str",
+       "min_length": 1,
+       "max_length": 10
+      },
+      "age": {
+       "type": "int",
+       "min": 0,
+       "max": 150
+      },
+      "role": {
+       "type": "str",
+       "enum": [
+        "admin",
+        "user"
+       ]
+      },
+      "active": {
+       "type": "bool"
+      },
+      "tags": {
+       "type": "list",
+       "items": {
+        "type": "str",
+        "max_length": 3
+       },
+       "max_items": 3
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$.active",
+     "error": "TYPE"
+    },
+    {
+     "path": "$.role",
+     "error": "NOT_IN_ENUM"
+    },
+    {
+     "path": "$.tags",
+     "error": "TOO_LONG"
+    },
+    {
+     "path": "$.tags[1]",
+     "error": "TOO_LONG"
+    },
+    {
+     "path": "$.tags[2]",
+     "error": "TYPE"
+    },
+    {
+     "path": "$.tags[3]",
+     "error": "TYPE"
+    }
+   ]
+  },
+  {
+   "args": [
+    {
+     "age": -1,
+     "tags": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ]
+    },
+    {
+     "type": "object",
+     "required": [
+      "name",
+      "age"
+     ],
+     "fields": {
+      "name": {
+       "type": "str",
+       "min_length": 1,
+       "max_length": 10
+      },
+      "age": {
+       "type": "int",
+       "min": 0,
+       "max": 150
+      },
+      "role": {
+       "type": "str",
+       "enum": [
+        "admin",
+        "user"
+       ]
+      },
+      "active": {
+       "type": "bool"
+      },
+      "tags": {
+       "type": "list",
+       "items": {
+        "type": "str",
+        "max_length": 3
+       },
+       "max_items": 3
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$.age",
+     "error": "TOO_SMALL"
+    },
+    {
+     "path": "$.name",
+     "error": "REQUIRED"
+    },
+    {
+     "path": "$.tags",
+     "error": "TOO_LONG"
+    }
+   ]
+  },
+  {
+   "args": [
+    {
+     "members": []
+    },
+    {
+     "type": "object",
+     "required": [
+      "members"
+     ],
+     "fields": {
+      "members": {
+       "type": "list",
+       "min_items": 1,
+       "items": {
+        "type": "object",
+        "required": [
+         "name",
+         "age"
+        ],
+        "fields": {
+         "name": {
+          "type": "str",
+          "min_length": 1,
+          "max_length": 10
+         },
+         "age": {
+          "type": "int",
+          "min": 0,
+          "max": 150
+         },
+         "role": {
+          "type": "str",
+          "enum": [
+           "admin",
+           "user"
+          ]
+         },
+         "active": {
+          "type": "bool"
+         },
+         "tags": {
+          "type": "list",
+          "items": {
+           "type": "str",
+           "max_length": 3
+          },
+          "max_items": 3
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$.members",
+     "error": "TOO_SHORT"
+    }
+   ]
+  },
+  {
+   "args": [
+    {},
+    {
+     "type": "object",
+     "required": [
+      "members"
+     ],
+     "fields": {
+      "members": {
+       "type": "list",
+       "min_items": 1,
+       "items": {
+        "type": "object",
+        "required": [
+         "name",
+         "age"
+        ],
+        "fields": {
+         "name": {
+          "type": "str",
+          "min_length": 1,
+          "max_length": 10
+         },
+         "age": {
+          "type": "int",
+          "min": 0,
+          "max": 150
+         },
+         "role": {
+          "type": "str",
+          "enum": [
+           "admin",
+           "user"
+          ]
+         },
+         "active": {
+          "type": "bool"
+         },
+         "tags": {
+          "type": "list",
+          "items": {
+           "type": "str",
+           "max_length": 3
+          },
+          "max_items": 3
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$.members",
+     "error": "REQUIRED"
+    }
+   ]
+  },
+  {
+   "args": [
+    {
+     "members": [
+      {
+       "name": "A",
+       "age": 1
+      },
+      {
+       "name": "A",
+       "age": 1
+      },
+      {
+       "name": "B"
+      },
+      {
+       "name": "B"
+      },
+      {
+       "name": "B"
+      },
+      {
+       "name": "B"
+      },
+      {
+       "name": "B"
+      },
+      {
+       "name": "B"
+      },
+      {
+       "name": "B"
+      },
+      {
+       "name": "B"
+      },
+      {
+       "name": "B"
+      },
+      {
+       "age": "x",
+       "name": "C"
+      }
+     ]
+    },
+    {
+     "type": "object",
+     "required": [
+      "members"
+     ],
+     "fields": {
+      "members": {
+       "type": "list",
+       "min_items": 1,
+       "items": {
+        "type": "object",
+        "required": [
+         "name",
+         "age"
+        ],
+        "fields": {
+         "name": {
+          "type": "str",
+          "min_length": 1,
+          "max_length": 10
+         },
+         "age": {
+          "type": "int",
+          "min": 0,
+          "max": 150
+         },
+         "role": {
+          "type": "str",
+          "enum": [
+           "admin",
+           "user"
+          ]
+         },
+         "active": {
+          "type": "bool"
+         },
+         "tags": {
+          "type": "list",
+          "items": {
+           "type": "str",
+           "max_length": 3
+          },
+          "max_items": 3
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$.members[10].age",
+     "error": "REQUIRED"
+    },
+    {
+     "path": "$.members[11].age",
+     "error": "TYPE"
+    },
+    {
+     "path": "$.members[2].age",
+     "error": "REQUIRED"
+    },
+    {
+     "path": "$.members[3].age",
+     "error": "REQUIRED"
+    },
+    {
+     "path": "$.members[4].age",
+     "error": "REQUIRED"
+    },
+    {
+     "path": "$.members[5].age",
+     "error": "REQUIRED"
+    },
+    {
+     "path": "$.members[6].age",
+     "error": "REQUIRED"
+    },
+    {
+     "path": "$.members[7].age",
+     "error": "REQUIRED"
+    },
+    {
+     "path": "$.members[8].age",
+     "error": "REQUIRED"
+    },
+    {
+     "path": "$.members[9].age",
+     "error": "REQUIRED"
+    }
+   ]
+  },
+  {
+   "args": [
+    5,
+    {
+     "type": "int"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "args": [
+    -3,
+    {
+     "type": "int",
+     "min": -2
+    }
+   ],
+   "expected": [
+    {
+     "path": "$",
+     "error": "TOO_SMALL"
+    }
+   ]
+  },
+  {
+   "args": [
+    "",
+    {
+     "type": "str",
+     "min_length": 2,
+     "max_length": 0,
+     "enum": [
+      "x"
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "path": "$",
+     "error": "NOT_IN_ENUM"
+    },
+    {
+     "path": "$",
+     "error": "TOO_SHORT"
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     1,
+     [
+      2,
+      "a"
+     ],
+     3
+    ],
+    {
+     "type": "list",
+     "items": {
+      "type": "list",
+      "items": {
+       "type": "int"
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$[0]",
+     "error": "TYPE"
+    },
+    {
+     "path": "$[1][1]",
+     "error": "TYPE"
+    },
+    {
+     "path": "$[2]",
+     "error": "TYPE"
+    }
+   ]
+  },
+  {
+   "args": [
+    {
+     "a": null
+    },
+    {
+     "type": "object",
+     "fields": {
+      "a": {
+       "type": "bool"
+      }
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "$.a",
+     "error": "TYPE"
+    }
+   ]
+  },
+  {
+   "args": [
+    {
+     "b": 1,
+     "a": 2,
+     "c": 3
+    },
+    {
+     "type": "object",
+     "fields": {},
+     "required": [
+      "z"
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "path": "$.a",
+     "error": "UNKNOWN_FIELD"
+    },
+    {
+     "path": "$.b",
+     "error": "UNKNOWN_FIELD"
+    },
+    {
+     "path": "$.c",
+     "error": "UNKNOWN_FIELD"
+    },
+    {
+     "path": "$.z",
+     "error": "REQUIRED"
+    }
+   ]
+  },
+  {
+   "args": [
+    false,
+    {
+     "type": "bool"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "args": [
+    0,
+    {
+     "type": "bool"
+    }
+   ],
+   "expected": [
+    {
+     "path": "$",
+     "error": "TYPE"
+    }
+   ]
+  }
+ ]
+}

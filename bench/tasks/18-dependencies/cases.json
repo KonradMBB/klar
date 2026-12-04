@@ -1,0 +1,524 @@
+{
+ "public": [
+  {
+   "args": [
+    [
+     {
+      "id": "design",
+      "duration": 3,
+      "deps": []
+     },
+     {
+      "id": "build",
+      "duration": 5,
+      "deps": [
+       "design"
+      ]
+     },
+     {
+      "id": "docs",
+      "duration": 2,
+      "deps": [
+       "design"
+      ]
+     },
+     {
+      "id": "ship",
+      "duration": 1,
+      "deps": [
+       "build",
+       "docs"
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "order": [
+      "design",
+      "build",
+      "docs",
+      "ship"
+     ],
+     "start": {
+      "design": 0,
+      "build": 3,
+      "docs": 3,
+      "ship": 8
+     },
+     "total": 9,
+     "critical_path": [
+      "design",
+      "build",
+      "ship"
+     ]
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "a",
+      "duration": 1,
+      "deps": [
+       "b"
+      ]
+     },
+     {
+      "id": "b",
+      "duration": 1,
+      "deps": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "ok": false,
+    "error": "CYCLE"
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    []
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "order": [],
+     "start": {},
+     "total": 0,
+     "critical_path": []
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "x",
+      "duration": 0,
+      "deps": []
+     }
+    ]
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "order": [
+      "x"
+     ],
+     "start": {
+      "x": 0
+     },
+     "total": 0,
+     "critical_path": [
+      "x"
+     ]
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "a",
+      "duration": 1,
+      "deps": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "ok": false,
+    "error": "CYCLE"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "a",
+      "duration": 1,
+      "deps": []
+     },
+     {
+      "id": "a",
+      "duration": 2,
+      "deps": []
+     }
+    ]
+   ],
+   "expected": {
+    "ok": false,
+    "error": "DUPLICATE_TASK"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "a",
+      "duration": -1,
+      "deps": []
+     },
+     {
+      "id": "a",
+      "duration": 1,
+      "deps": []
+     }
+    ]
+   ],
+   "expected": {
+    "ok": false,
+    "error": "DUPLICATE_TASK"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "a",
+      "duration": -1,
+      "deps": [
+       "zz"
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "ok": false,
+    "error": "INVALID_DURATION"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "a",
+      "duration": 1,
+      "deps": [
+       "zz"
+      ]
+     },
+     {
+      "id": "b",
+      "duration": 1,
+      "deps": [
+       "b"
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "ok": false,
+    "error": "UNKNOWN_DEPENDENCY"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "c",
+      "duration": 2,
+      "deps": []
+     },
+     {
+      "id": "b",
+      "duration": 2,
+      "deps": []
+     },
+     {
+      "id": "a",
+      "duration": 2,
+      "deps": []
+     },
+     {
+      "id": "d",
+      "duration": 1,
+      "deps": [
+       "c",
+       "b",
+       "c"
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "order": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ],
+     "start": {
+      "a": 0,
+      "b": 0,
+      "c": 0,
+      "d": 2
+     },
+     "total": 3,
+     "critical_path": [
+      "b",
+      "d"
+     ]
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "z",
+      "duration": 4,
+      "deps": []
+     },
+     {
+      "id": "y",
+      "duration": 1,
+      "deps": [
+       "z"
+      ]
+     },
+     {
+      "id": "x",
+      "duration": 3,
+      "deps": []
+     },
+     {
+      "id": "w",
+      "duration": 0,
+      "deps": [
+       "y",
+       "x"
+      ]
+     },
+     {
+      "id": "v",
+      "duration": 6,
+      "deps": []
+     }
+    ]
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "order": [
+      "v",
+      "x",
+      "z",
+      "y",
+      "w"
+     ],
+     "start": {
+      "v": 0,
+      "x": 0,
+      "z": 0,
+      "y": 4,
+      "w": 5
+     },
+     "total": 6,
+     "critical_path": [
+      "v"
+     ]
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "b",
+      "duration": 1,
+      "deps": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "duration": 1,
+      "deps": []
+     },
+     {
+      "id": "c",
+      "duration": 1,
+      "deps": [
+       "b"
+      ]
+     },
+     {
+      "id": "d",
+      "duration": 5,
+      "deps": [
+       "a"
+      ]
+     },
+     {
+      "id": "e",
+      "duration": 0,
+      "deps": [
+       "c",
+       "d"
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "order": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+     ],
+     "start": {
+      "a": 0,
+      "b": 1,
+      "c": 2,
+      "d": 1,
+      "e": 6
+     },
+     "total": 6,
+     "critical_path": [
+      "a",
+      "d"
+     ]
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "a",
+      "duration": 1,
+      "deps": []
+     },
+     {
+      "id": "b",
+      "duration": 1,
+      "deps": [
+       "a"
+      ]
+     },
+     {
+      "id": "c",
+      "duration": 1,
+      "deps": [
+       "b",
+       "d"
+      ]
+     },
+     {
+      "id": "d",
+      "duration": 1,
+      "deps": [
+       "c"
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "ok": false,
+    "error": "CYCLE"
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "m",
+      "duration": 0,
+      "deps": []
+     },
+     {
+      "id": "n",
+      "duration": 0,
+      "deps": [
+       "m"
+      ]
+     },
+     {
+      "id": "o",
+      "duration": 0,
+      "deps": [
+       "n"
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "order": [
+      "m",
+      "n",
+      "o"
+     ],
+     "start": {
+      "m": 0,
+      "n": 0,
+      "o": 0
+     },
+     "total": 0,
+     "critical_path": [
+      "m"
+     ]
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "B",
+      "duration": 2,
+      "deps": []
+     },
+     {
+      "id": "a",
+      "duration": 2,
+      "deps": []
+     },
+     {
+      "id": "C",
+      "duration": 1,
+      "deps": [
+       "a",
+       "B"
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "ok": true,
+    "value": {
+     "order": [
+      "B",
+      "a",
+      "C"
+     ],
+     "start": {
+      "B": 0,
+      "a": 0,
+      "C": 2
+     },
+     "total": 3,
+     "critical_path": [
+      "B",
+      "C"
+     ]
+    }
+   }
+  }
+ ]
+}

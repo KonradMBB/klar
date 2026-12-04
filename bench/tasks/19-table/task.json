@@ -1,0 +1,12 @@
+{
+  "title": "Text table",
+  "files": ["columns", "render"],
+  "functions": {
+    "render": { "module": "render", "python": "render_table", "typescript": "renderTable", "signature": {
+      "python": "def render_table(columns: list[Column], rows: list[list[str | int | None]]) -> str",
+      "typescript": "export function renderTable(columns: readonly Column[], rows: readonly (readonly (string | number | null)[])[]): string" } },
+    "money": { "module": "columns", "python": "format_money", "typescript": "formatMoney", "signature": {
+      "python": "def format_money(cents: int) -> str",
+      "typescript": "export function formatMoney(cents: number): string" } }
+  }
+}

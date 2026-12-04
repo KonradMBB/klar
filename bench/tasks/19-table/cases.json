@@ -1,0 +1,278 @@
+{
+ "public": [
+  {
+   "fn": "render",
+   "args": [
+    [
+     {
+      "name": "item",
+      "type": "text"
+     },
+     {
+      "name": "price",
+      "type": "money"
+     }
+    ],
+    [
+     [
+      "tea",
+      450
+     ],
+     [
+      "cheese",
+      123456
+     ]
+    ]
+   ],
+   "expected": "item   |    price\n-------+---------\ntea    |     4.50\ncheese | 1,234.56"
+  },
+  {
+   "fn": "money",
+   "args": [
+    -5
+   ],
+   "expected": "-0.05"
+  }
+ ],
+ "hidden": [
+  {
+   "fn": "money",
+   "args": [
+    0
+   ],
+   "expected": "0.00"
+  },
+  {
+   "fn": "money",
+   "args": [
+    5
+   ],
+   "expected": "0.05"
+  },
+  {
+   "fn": "money",
+   "args": [
+    99
+   ],
+   "expected": "0.99"
+  },
+  {
+   "fn": "money",
+   "args": [
+    100
+   ],
+   "expected": "1.00"
+  },
+  {
+   "fn": "money",
+   "args": [
+    100000
+   ],
+   "expected": "1,000.00"
+  },
+  {
+   "fn": "money",
+   "args": [
+    -100000
+   ],
+   "expected": "-1,000.00"
+  },
+  {
+   "fn": "money",
+   "args": [
+    123456789
+   ],
+   "expected": "1,234,567.89"
+  },
+  {
+   "fn": "money",
+   "args": [
+    -99999999
+   ],
+   "expected": "-999,999.99"
+  },
+  {
+   "fn": "money",
+   "args": [
+    1000
+   ],
+   "expected": "10.00"
+  },
+  {
+   "fn": "render",
+   "args": [
+    [
+     {
+      "name": "item",
+      "type": "text"
+     },
+     {
+      "name": "price",
+      "type": "money"
+     }
+    ],
+    []
+   ],
+   "expected": "item | price\n-----+------"
+  },
+  {
+   "fn": "render",
+   "args": [
+    [
+     {
+      "name": "n",
+      "type": "int"
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "max_width": 6
+     }
+    ],
+    [
+     [
+      1,
+      "short"
+     ],
+     [
+      -20,
+      "a much longer text"
+     ],
+     [
+      300,
+      null
+     ],
+     [
+      null,
+      "exactly"
+     ]
+    ]
+   ],
+   "expected": "  n | descr~\n----+-------\n  1 | short\n-20 | a muc~\n300 |\n    | exact~"
+  },
+  {
+   "fn": "render",
+   "args": [
+    [
+     {
+      "name": "id",
+      "type": "int",
+      "max_width": 3
+     },
+     {
+      "name": "x",
+      "type": "text"
+     }
+    ],
+    [
+     [
+      12345,
+      ""
+     ],
+     [
+      7,
+      "y"
+     ]
+    ]
+   ],
+   "expected": " id | x\n----+--\n12~ |\n  7 | y"
+  },
+  {
+   "fn": "render",
+   "args": [
+    [
+     {
+      "name": "a",
+      "type": "text"
+     },
+     {
+      "name": "b",
+      "type": "text"
+     }
+    ],
+    [
+     [
+      "",
+      ""
+     ],
+     [
+      "x",
+      null
+     ]
+    ]
+   ],
+   "expected": "a | b\n--+--\n  |\nx |"
+  },
+  {
+   "fn": "render",
+   "args": [
+    [
+     {
+      "name": "total",
+      "type": "money",
+      "max_width": 5
+     }
+    ],
+    [
+     [
+      -123456
+     ],
+     [
+      5
+     ]
+    ]
+   ],
+   "expected": "total\n-----\n-1,2~\n 0.05"
+  },
+  {
+   "fn": "render",
+   "args": [
+    [
+     {
+      "name": "left",
+      "type": "text"
+     },
+     {
+      "name": "v",
+      "type": "int"
+     }
+    ],
+    [
+     [
+      "  sp  ",
+      0
+     ],
+     [
+      "x",
+      -1
+     ]
+    ]
+   ],
+   "expected": "left   |  v\n-------+---\n  sp   |  0\nx      | -1"
+  },
+  {
+   "fn": "render",
+   "args": [
+    [
+     {
+      "name": "name",
+      "type": "text",
+      "max_width": 2
+     }
+    ],
+    [
+     [
+      "abc"
+     ],
+     [
+      "ab"
+     ],
+     [
+      "a"
+     ]
+    ]
+   ],
+   "expected": "n~\n--\na~\nab\na"
+  }
+ ]
+}
