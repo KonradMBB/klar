@@ -43,6 +43,8 @@ const BAD: [string, string, string, number][] = [
   ["while loop", `fn f() -> Int {\n  var i = 0\n  while i < 3 {\n    i = i + 1\n  }\n  return i\n}`, "E-SYNTAX-01", 3],
   ["lambda assigns to outer var", `fn f(xs: List<Int>) -> Int {\n  var s = 0\n  let g = fn(x: Int) {\n    s = s + x\n  }\n  return s\n}`, "E-ASSIGN-02", 4],
   ["if as an expression", `fn f(x: Int) -> Int {\n  let y = if x > 0 { 1 } else { 2 }\n  return y\n}`, "E-SYNTAX-01", 2],
+  ["named single argument", `fn f(xs: List<Int>) -> Int {\n  return List.len(list: xs)\n}`, "E-CALL-05", 2],
+  ["named single-field pattern", `type T = | A(n: Int) | B\nfn f(t: T) -> Int {\n  match t {\n    A(n: x) => { return x }\n    B => { return 0 }\n  }\n}`, "E-PATTERN-01", 4],
   ["variant missing fields", `type T = | A(n: Int) | B\nfn f() -> T {\n  return A\n}`, "E-CALL-03", 3],
 ];
 for (const [i, [desc, src, code, line]] of BAD.entries()) {

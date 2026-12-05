@@ -93,7 +93,7 @@ fn przelew(od: Konto, na: Konto, kwota: Dec) -> Result<(Konto, Konto), BladPrzel
   ensures ok(r) => r.0.saldo + r.1.saldo == od.saldo + na.saldo
 {
   if od.id == na.id { return Err(TaSamaOsoba) }
-  if od.saldo < kwota { return Err(BrakSrodkow(brakuje: kwota - od.saldo)) }
+  if od.saldo < kwota { return Err(BrakSrodkow(kwota - od.saldo)) }
   return Ok(({ ...od, saldo: od.saldo - kwota }, { ...na, saldo: na.saldo + kwota }))
 }
 
@@ -101,11 +101,11 @@ examples przelew {
   przelew(od: {id: "a", saldo: 100}, na: {id: "b", saldo: 0}, kwota: 30)
     == Ok(({id: "a", saldo: 70}, {id: "b", saldo: 30}))
   przelew(od: {id: "a", saldo: 10}, na: {id: "b", saldo: 0}, kwota: 30)
-    == Err(BrakSrodkow(brakuje: 20))
+    == Err(BrakSrodkow(20))
 }
 ```
 
-Przy wywołaniu z 2+ parametrami nazwy argumentów są obowiązkowe.
+Przy wywołaniu z 2+ parametrami nazwy argumentów są obowiązkowe. Pojedynczy argument podaje się zawsze bez nazwy (`BrakSrodkow(20)`).
 
 ### Efekty i uprawnienia
 

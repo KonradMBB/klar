@@ -10,7 +10,7 @@ type Pair<A, B> = { first: A, second: B }
 
 fn area(shape: Shape) -> Dec {
   match shape {
-    Circle(radius: r) => { return 3.14159 * r * r }
+    Circle(r) => { return 3.14159 * r * r }
     Rect(width: w, height: h) => { return w * h }
     Empty => { return 0 }
   }
@@ -23,7 +23,7 @@ fn moveX(p: Point, dx: Int) -> Point {
 examples area {
   area(Rect(width: 2, height: 3)) == 6
   area(Empty) == 0
-  area(Circle(radius: 1)) == 3.14159
+  area(Circle(1)) == 3.14159
 }
 
 examples moveX {

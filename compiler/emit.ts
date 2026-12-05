@@ -149,8 +149,8 @@ export function emit(items: Item[], runtimeUrl: string): { js: string; errors: K
     }
     if (params.length === 1) {
       const a = args[0]!;
-      if (a.name !== null && a.name !== params[0]) {
-        err("E-CALL-02", a, `${what} has no parameter '${a.name}': ${sig}`, { replace_at: `${a.line}:${a.col}`, text: params[0]! });
+      if (a.name !== null) {
+        err("E-CALL-05", a, `a call with one argument does not name it: write ${what}(...) without '${a.name}:'`, { delete_at: `${a.line}:${a.col}`, text: `${a.name}: ` });
         return null;
       }
       return [a.value];
@@ -357,7 +357,7 @@ export function emit(items: Item[], runtimeUrl: string): { js: string; errors: K
         if (info.fields.length === 1) {
           if (p.args.length !== 1) { err("E-PATTERN-01", p, `${p.name} has one field: ${p.name}(${info.fields[0]})`); return; }
           const a = p.args[0]!;
-          if (a.name !== null && a.name !== info.fields[0]) err("E-PATTERN-01", a, `${p.name} has no field '${a.name}' (fields: ${info.fields[0]})`);
+          if (a.name !== null) err("E-PATTERN-01", a, `a variant with one field is matched without the field name: ${p.name}(x), not ${p.name}(${a.name}: x)`, { delete_at: `${a.line}:${a.col}`, text: `${a.name}: ` });
           pattern(a.pattern, access(info.fields[0]!), conds, binds);
           return;
         }

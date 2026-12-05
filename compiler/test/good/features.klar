@@ -68,7 +68,7 @@ examples sign {
 
 examples sumOk {
   sumOk([Ok(1), Ok(2)]) == Ok(3)
-  sumOk([Ok(1), Err(Overdrawn(missing: 5)), Ok(2)]) == Err(5)
+  sumOk([Ok(1), Err(Overdrawn(5)), Ok(2)]) == Err(5)
 }
 
 examples parsePair {

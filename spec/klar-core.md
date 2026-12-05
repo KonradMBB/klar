@@ -45,7 +45,7 @@ type Shape =
 - Record literal: `{ x: 1, y: 2 }`. Its type comes from the expected type; every field must be given.
 - Copy with changes: `{ ...p, x: 5 }`. The original is unchanged.
 - Field access: `p.x`.
-- Variants are constructed like function calls: `Circle(radius: 2.5)`, `Empty`.
+- Variants are constructed like function calls, following the call rule (section 4): `Circle(2.5)`, `Rect(width: 2, height: 3)`, `Empty`.
 - Generic types: `type Pair<A, B> = { first: A, second: B }`.
 - Every value is immutable. `==` and `!=` compare any two values of the same type structurally.
 
@@ -54,7 +54,7 @@ type Shape =
 ```rust
 fn area(shape: Shape) -> Dec {
   match shape {
-    Circle(radius: r) => { return 3.14159 * r * r }
+    Circle(r) => { return 3.14159 * r * r }
     Rect(width: w, height: h) => { return w * h }
     Empty => { return 0 }
   }
@@ -68,7 +68,7 @@ fn area(shape: Shape) -> Dec {
 
 ### Named arguments (the call rule)
 
-A call with one argument is positional: `area(s)`. A call with two or more arguments names every argument and may list them in any order: `move(point: p, dx: 1, dy: 0)`. This rule applies to every call: your functions, variant constructors, lambdas and the standard library.
+A call with one argument is positional and never names it: `area(s)`, not `area(shape: s)`. A call with two or more arguments names every argument and may list them in any order: `move(point: p, dx: 1, dy: 0)`. This rule applies to every call: your functions, variant constructors, lambdas and the standard library.
 
 ### Lambdas
 
@@ -112,7 +112,7 @@ match result {
 
 - Each arm is `pattern => { statements }`. Braces are always required.
 - `match` must be exhaustive: every variant must be covered, or the last arm must be `_`. The compiler rejects a missing case.
-- Patterns: literal (`0`, `"a"`, `true`), name binding (`x`), wildcard (`_`), variant (`Some(x)`, `None`, `Rect(width: w, height: h)`), tuple (`(a, b)`). A variant pattern follows the call rule: one field is positional, two or more fields are named.
+- Patterns: literal (`0`, `"a"`, `true`), name binding (`x`), wildcard (`_`), variant (`Some(x)`, `None`, `Rect(width: w, height: h)`), tuple (`(a, b)`). A variant pattern follows the call rule: one field is positional (`Circle(r)`), two or more fields are named.
 - There are no guards; use `if` inside the arm.
 
 ## 7. Operators
