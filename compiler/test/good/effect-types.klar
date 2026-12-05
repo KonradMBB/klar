@@ -1,0 +1,24 @@
+// effects in function types: a function with effects fits only a type that lists them
+fn twice(f: fn() -> Int uses [Clock]) -> Int
+  uses [Clock]
+{
+  return f() + f()
+}
+
+fn apply(f: fn(Int) -> Int, x: Int) -> Int {
+  return f(x)
+}
+
+fn stamps(xs: List<Int>) -> List<Int>
+  uses [Clock]
+{
+  // the standard library passes the lambda's effects on to the caller
+  return List.map(list: xs, f: fn(x: Int) -> Int { return x + Clock.now() })
+}
+
+fn both() -> Int
+  uses [Clock]
+{
+  let t = twice(fn() -> Int { return Clock.now() })
+  return apply(f: fn(x: Int) -> Int { return x * 2 }, x: t)
+}

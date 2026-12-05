@@ -72,7 +72,7 @@ A call with one argument is positional and never names it: `area(s)`, not `area(
 
 ### Lambdas
 
-A lambda is a function without a name, written with the same syntax: `fn(x: Int) -> Int { return x * 2 }`. Lambdas can read variables from the enclosing scope but cannot assign to them. Function types are written `fn(Int) -> Int`.
+A lambda is a function without a name, written with the same syntax: `fn(x: Int) -> Int { return x * 2 }`. Lambdas can read variables from the enclosing scope but cannot assign to them. Function types are written `fn(Int) -> Int`. A function type lists the effects its functions may have, on the same line: `fn(Str) -> () uses [Console]` (section 9).
 
 ## 5. Statements
 
@@ -187,7 +187,8 @@ fn main() -> Result<(), Str>
 - A function that calls a function with effects must list the same effects, or wider ones (`Fs.read("data/")` covers `Fs.read("data/2026/")`).
 - The program starts with no permissions. Only `main` grants them, by listing them in its own `uses`.
 - Paths are relative to the working directory and use `/`; `..` and absolute paths are not allowed. A path ending in `/` covers that directory and everything under it, `"./"` covers the whole working directory, any other path covers exactly one file.
-- A lambda may use the effects of the function it is written in. `examples` and contracts may call only pure functions.
+- A lambda may use the effects of the function it is written in. A function value with effects fits only a function type that lists them; calling a parameter of such a type needs those effects. `List.map`, `filter`, `fold` and `sortBy` pass the effects of their function on to the caller.
+- `examples` and contracts may call only pure functions.
 
 ## 10. Modules
 

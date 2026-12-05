@@ -115,7 +115,7 @@ export function lex(src: string): Tok[] {
 export type Type =
   | { kind: "name"; name: string; args: Type[] }
   | { kind: "tuple"; items: Type[] }
-  | { kind: "fn"; params: Type[]; ret: Type };
+  | { kind: "fn"; params: Type[]; ret: Type; uses?: Expr[] };
 
 export type Pos = { line: number; col: number };
 export type Field = { name: string; type: Type } & Pos;
@@ -235,6 +235,12 @@ export function parse(src: string): Item[] {
       const params = commaList(")", parseType);
       let ret: Type = { kind: "tuple", items: [] };
       if (is("->")) { next(); ret = parseType(); }
+      // effects of a function type are written on the same line: fn(Str) -> () uses [Console]
+      if (is("uses") && !peek().nl) {
+        next();
+        expect("[");
+        return { kind: "fn", params, ret, uses: commaList("]", () => parseExpr(false)) };
+      }
       return { kind: "fn", params, ret };
     }
     const t = peek();

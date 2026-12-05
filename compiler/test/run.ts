@@ -86,6 +86,11 @@ const BAD: [string, string, string, number][] = [
   ["unknown effect", `fn f() -> Int\n  uses [Disk]\n{\n  return 1\n}`, "E-EFFECT-04", 2],
   ["absolute path in uses", `fn f() -> Int\n  uses [Fs.read("/etc/")]\n{\n  return 1\n}`, "E-EFFECT-04", 2],
   ["unhandled write result", `fn f()\n  uses [Fs.write("./")]\n{\n  Fs.writeText(path: "a.txt", text: "x")\n}`, "E-TYPE-08", 4],
+  ["effectful lambda passed to a pure function type", `fn apply(f: fn() -> Int) -> Int {\n  return f()\n}\nfn g() -> Int\n  uses [Clock]\n{\n  return apply(fn() -> Int { return Clock.now() })\n}`, "E-EFFECT-05", 7],
+  ["named effectful function passed to a pure function type", `fn now() -> Int\n  uses [Clock]\n{\n  return Clock.now()\n}\nfn apply(f: fn() -> Int) -> Int {\n  return f()\n}\nfn g() -> Int\n  uses [Clock]\n{\n  return apply(now)\n}`, "E-EFFECT-05", 12],
+  ["let-bound effectful lambda passed to a pure function type", `fn apply(f: fn() -> Int) -> Int {\n  return f()\n}\nfn g() -> Int\n  uses [Random]\n{\n  let roll = fn() -> Int { return Random.int(from: 1, to: 6) }\n  return apply(roll)\n}`, "E-EFFECT-05", 8],
+  ["calling an effectful parameter without the effect", `fn twice(f: fn() -> Int uses [Clock]) -> Int {\n  return f() + f()\n}`, "E-EFFECT-01", 2],
+  ["returning an effectful lambda as a pure function", `fn make() -> fn() -> Int\n  uses [Clock]\n{\n  return fn() -> Int { return Clock.now() }\n}`, "E-EFFECT-05", 4],
   ["effectful function passed as a value", `fn now() -> Int\n  uses [Clock]\n{\n  return Clock.now()\n}\nfn f(xs: List<Int>) -> List<Int> {\n  return List.map(list: xs, f: fn(x: Int) -> Int { return x + now() })\n}`, "E-EFFECT-01", 7],
 ];
 for (const [i, [desc, src, code, line]] of BAD.entries()) {
