@@ -66,6 +66,12 @@ function makeArgs(c, root, calls) {
 function readTree(root) {
   const out = {};
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      const dir = join(entry.parentPath, entry.name);
+      // an empty directory is listed as "path/" (same convention as the case files)
+      if (readdirSync(dir).length === 0) out[relative(root, dir).split(sep).join("/") + "/"] = "";
+      continue;
+    }
     if (!entry.isFile()) continue;
     const path = join(entry.parentPath, entry.name);
     out[relative(root, path).split(sep).join("/")] = readFileSync(path, "utf8");
@@ -81,6 +87,10 @@ for (const c of cases) {
   let ok = true;
   try {
     for (const [rel, text] of Object.entries(c.files ?? {})) {
+      if (rel.endsWith("/")) {
+        mkdirSync(join(root, rel), { recursive: true });
+        continue;
+      }
       mkdirSync(dirname(join(root, rel)), { recursive: true });
       writeFileSync(join(root, rel), text);
     }

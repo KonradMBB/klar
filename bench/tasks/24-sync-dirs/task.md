@@ -7,7 +7,7 @@ Make a destination directory an exact copy of a source directory, and report wha
   - missing in the destination → copy it (create directories as needed): action `copy`;
   - present with different content → overwrite it: action `update`;
   - present with the same content → nothing.
-- For every file in the destination whose relative path does not exist in the source → delete it: action `delete`. Then remove every directory inside `root/dst` that has become empty (not `root/dst` itself).
+- For every file in the destination whose relative path does not exist in the source → delete it: action `delete`. Then remove every directory inside `root/dst` that is empty at that point, including directories that were already empty before the sync (but not `root/dst` itself). Empty directories in the source are not copied.
 - A path can be a directory on one side and a file on the other (e.g. `src/n.txt` is a file, but `dst/n.txt` is a directory with files inside). The destination side gives way: its files are deleted as above (action `delete` for each), the leftover directory or file is removed, and then the source file is copied (action `copy`).
 - Files and directories outside `root/src` and `root/dst` must not be touched.
 

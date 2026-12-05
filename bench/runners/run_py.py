@@ -2,7 +2,8 @@
 
 Usage: python3 -I run_py.py <solution-dir> <cases.json> <public|hidden> <function-map-json>
 
-Argument markers in cases: {"$root": true} a fresh temp directory with the case's "files";
+Argument markers in cases: {"$root": true} a fresh temp directory with the case's "files"
+(a key ending in "/" is an empty directory; "expected_files" lists empty directories the same way);
 {"$clock": [t...]} clock() returning the values in order; {"$rng": [v...]} rng(lo, hi)
 returning the values in order; {"$sleep": true} / {"$print": true} recorders checked
 against "expected_calls".
@@ -67,7 +68,9 @@ def make_args(case, root, calls):
 
 def read_tree(root):
     out = {}
-    for base, _, names in os.walk(root):
+    for base, dirs, names in os.walk(root):
+        if base != root and not dirs and not names:
+            out[os.path.relpath(base, root).replace(os.sep, "/") + "/"] = ""
         for n in names:
             path = os.path.join(base, n)
             rel = os.path.relpath(path, root).replace(os.sep, "/")
@@ -102,6 +105,9 @@ def main():
         try:
             for rel, text in case.get("files", {}).items():
                 path = os.path.join(root, rel)
+                if rel.endswith("/"):
+                    os.makedirs(path, exist_ok=True)
+                    continue
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "w", encoding="utf-8", newline="") as f:
                     f.write(text)

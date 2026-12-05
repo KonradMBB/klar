@@ -268,6 +268,41 @@
     "other/dst/x": "outside",
     "dst/k": "k"
    }
+  },
+  {
+   "args": [
+    {
+     "$root": true
+    }
+   ],
+   "files": {
+    "src/a": "1",
+    "src/k/b": "2",
+    "src/srcempty/": "",
+    "dst/empty/": "",
+    "dst/gone/sub/old": "o",
+    "dst/k/b": "2"
+   },
+   "expected": {
+    "ok": true,
+    "value": [
+     {
+      "action": "copy",
+      "path": "a"
+     },
+     {
+      "action": "delete",
+      "path": "gone/sub/old"
+     }
+    ]
+   },
+   "expected_files": {
+    "src/a": "1",
+    "src/k/b": "2",
+    "src/srcempty/": "",
+    "dst/a": "1",
+    "dst/k/b": "2"
+   }
   }
  ]
 }
