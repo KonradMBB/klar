@@ -33,6 +33,7 @@ export const CLASSES: Record<string, string> = {
   return: "brak return na ścieżce",
   arity: "zła liczba argumentów",
   effect: "ukryty efekt",
+  "effect-declared": "ukryty efekt z dopisanym uses (tylko Klar)",
 };
 
 type Edit = [string, string];
@@ -75,7 +76,7 @@ async function staticCheck(col: Column, task: Task, code: string): Promise<{ err
     if (col === "python") errors = await run("python3", [...mypy, file]);
     else if (col === "python-a") {
       errors = await run("python3", [...mypy, "--warn-unreachable", "--extra-checks", file]);
-      if (!errors) errors = await run("ruff", ["check", "--config", join(LINT, "ruff.toml"), "--output-format", "concise", "--no-cache", file]);
+      errors = [errors, await run("ruff", ["check", "--config", join(LINT, "ruff.toml"), "--output-format", "concise", "--no-cache", file])].filter(Boolean).join("\n");
     } else if (col === "typescript") {
       writeFileSync(join(dir, "package.json"), '{ "type": "module" }\n');
       errors = await run(process.execPath, [join(ROOT, "node_modules", "typescript", "bin", "tsc"), "--strict", "--noEmit", "--target", "es2023",
@@ -86,7 +87,7 @@ async function staticCheck(col: Column, task: Task, code: string): Promise<{ err
         extends: join(LINT, "tsconfig.base.json"), compilerOptions: { typeRoots: [join(ROOT, "node_modules", "@types")] }, files: [name],
       }));
       errors = await run(process.execPath, [join(ROOT, "node_modules", "typescript", "bin", "tsc"), "-p", "tsconfig.json", "--pretty", "false"], dir);
-      if (!errors) errors = await run(process.execPath, [join(ROOT, "node_modules", "eslint", "bin", "eslint.js"), "--config", join(LINT, "eslint.config.mjs"), name], dir);
+      errors = [errors, await run(process.execPath, [join(ROOT, "node_modules", "eslint", "bin", "eslint.js"), "--config", join(LINT, "eslint.config.mjs"), name], dir)].filter(Boolean).join("\n");
     } else {
       errors = await run(process.execPath, [join(ROOT, "compiler", "klarc.ts"), "check", file]);
     }
@@ -97,6 +98,35 @@ async function staticCheck(col: Column, task: Task, code: string): Promise<{ err
   const lines = errors.split("\n").filter((x) => x.trim());
   const examplesOnly = col === "klar" && lines.length > 0 && lines.every((x) => x.includes('"E-EXAMPLE-'));
   return { errors, examplesOnly };
+}
+
+/** One key per diagnostic, without file name, line and column, so a mutant's new diagnostics can be told apart. */
+function diagnosticKeys(col: Column, errors: string): string[] {
+  const keys: string[] = [];
+  for (const raw of errors.split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (col === "klar") {
+      try { const e = JSON.parse(line) as { code: string; problem: string }; keys.push(`${e.code} ${e.problem}`); } catch { keys.push(line); }
+      continue;
+    }
+    // mypy "f.py:12: error: msg [code]", ruff "f.py:12:5: CODE msg", tsc "f.ts(12,5): error TS1: msg", ESLint "  12:5  error  msg  rule"
+    const m = /^(?:\S+?:\d+(?::\d+)?:|\S+?\(\d+,\d+\):|\d+:\d+)\s+(.*)$/.exec(line);
+    if (m) keys.push(m[1]!.replace(/\s+/g, " "));
+  }
+  return keys;
+}
+/** Diagnostics in `mutant` that `base` does not have (as many times as they are extra). */
+function newDiagnostics(base: string[], mutant: string[]): string[] {
+  const left = new Map<string, number>();
+  for (const k of base) left.set(k, (left.get(k) ?? 0) + 1);
+  const out: string[] = [];
+  for (const k of mutant) {
+    const n = left.get(k) ?? 0;
+    if (n > 0) left.set(k, n - 1);
+    else out.push(k);
+  }
+  return out;
 }
 
 const testCache = new Map<string, boolean>();
@@ -123,19 +153,22 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const setName = args[args.indexOf("--set") + 1] && args.includes("--set") ? args[args.indexOf("--set") + 1]! : "mine";
 
-  // 1. every base must be clean for every checker and pass the tests, or the measurement means nothing
+  // 1. every base must pass the tests; its diagnostics are recorded, and a mutant counts as caught
+  //    before running only when a checker reports something the base does not have
   let baseOk = true;
+  const baseDiag = new Map<string, string[]>();
   for (const id of baseTasks()) {
     const task = taskOf(id);
     for (const col of COLUMNS) {
-      const code = baseCode(id, langOf(col));
-      const s = await staticCheck(col, task, code);
-      if (s.errors) { baseOk = false; console.error(`BASE ${id} ${col}: ${s.errors.split("\n").slice(0, 4).join(" | ")}`); }
+      const s = await staticCheck(col, task, baseCode(id, langOf(col)));
+      const keys = diagnosticKeys(col, s.errors);
+      baseDiag.set(`${id}:${col}`, keys);
+      if (keys.length > 0) console.error(`base ${id} ${col}: ${keys.length} diagnostic(s) already present (ignored for mutants)`);
     }
     for (const l of LANGS) if (await testsCatch(l, task, baseCode(id, l))) { baseOk = false; console.error(`BASE ${id} ${l}: tests fail`); }
   }
   if (!baseOk) process.exit(1);
-  console.error("base solutions: clean for every checker and correct");
+  console.error("base solutions: correct");
   if (args.includes("--base")) return;
 
   // 2. mutants
@@ -154,12 +187,13 @@ async function main(): Promise<void> {
       const code = apply(baseCode(m.task, l), edits);
       if (code === null) { results.push({ id: m.id, task: m.task, class: m.class, column: col, outcome: "invalid", detail: "a find text does not occur exactly once" }); continue; }
       const s = await staticCheck(col, task, code);
+      const fresh = newDiagnostics(baseDiag.get(`${m.task}:${col}`) ?? [], diagnosticKeys(col, s.errors));
+      const examplesOnly = col === "klar" && fresh.length > 0 && fresh.every((k) => k.startsWith("E-EXAMPLE-"));
       let outcome: Outcome;
-      if (s.errors && !s.examplesOnly) outcome = "compiler";
-      else if (s.errors) outcome = "examples";
+      if (fresh.length > 0 && !examplesOnly) outcome = "compiler";
+      else if (fresh.length > 0) outcome = "examples";
       else outcome = (await testsCatch(l, task, code)) ? "tests" : "missed";
-      // the first line that says something (ESLint starts with a line holding only the file path)
-      const first = s.errors.split("\n").map((x) => x.trim()).find((x) => x && !/^[\w./-]+\.(py|ts|klar)$/.test(x)) ?? "";
+      const first = fresh[0] ?? "";
       results.push({ id: m.id, task: m.task, class: m.class, column: col, outcome, detail: first.slice(0, 200) });
       console.error(`  ${m.id} ${col}: ${outcome}${first ? " — " + first.slice(0, 110) : ""}`);
     }

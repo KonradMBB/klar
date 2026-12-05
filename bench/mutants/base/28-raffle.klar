@@ -1,0 +1,50 @@
+type Entry = { name: Str, tickets: Int }
+
+type RaffleError =
+  | InvalidTickets
+  | DuplicateName
+  | InvalidK
+
+fn drawWinners(entries: List<Entry>, k: Int) -> Result<List<Str>, RaffleError>
+  uses [Random]
+{
+  for e in entries {
+    if e.tickets < 1 { return Err(InvalidTickets) }
+  }
+  var names: List<Str> = []
+  for e in entries {
+    if List.contains(list: names, item: e.name) { return Err(DuplicateName) }
+    names = List.push(list: names, item: e.name)
+  }
+  if k < 0 || k > List.len(entries) { return Err(InvalidK) }
+  var remaining: List<Entry> = entries
+  var winners: List<Str> = []
+  for d in List.range(from: 0, to: k) {
+    var total = 0
+    for e in remaining {
+      total = total + e.tickets
+    }
+    let r = Random.int(from: 1, to: total)
+    var running = 0
+    var pos = 0
+    var winnerPos = -1
+    var winnerName = ""
+    for e in remaining {
+      running = running + e.tickets
+      if winnerPos < 0 && running >= r {
+        winnerPos = pos
+        winnerName = e.name
+      }
+      pos = pos + 1
+    }
+    var kept: List<Entry> = []
+    var idx = 0
+    for e in remaining {
+      if idx != winnerPos { kept = List.push(list: kept, item: e) }
+      idx = idx + 1
+    }
+    remaining = kept
+    winners = List.push(list: winners, item: winnerName)
+  }
+  return Ok(winners)
+}

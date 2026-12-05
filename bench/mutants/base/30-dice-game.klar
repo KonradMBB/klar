@@ -1,0 +1,55 @@
+type GameError =
+  | InvalidPlayers
+  | InvalidTarget
+
+fn hasDuplicate(players: List<Str>) -> Bool {
+  for p in players {
+    let same = List.filter(list: players, keep: fn(q: Str) -> Bool { return q == p })
+    if List.len(same) > 1 { return true }
+  }
+  return false
+}
+
+fn turn(name: Str, total: Int, target: Int) -> (Int, Bool)
+  uses [Random, Console]
+{
+  let roll = Random.int(from: 1, to: 6)
+  let raw = total + roll
+  var next = raw
+  if raw > target {
+    next = target - (raw - target)
+    if next < 0 { next = 0 }
+    Console.print(name + " rolls " + Int.toStr(roll) + ", bounces to " + Int.toStr(next))
+  } else {
+    Console.print(name + " rolls " + Int.toStr(roll) + ", total " + Int.toStr(next))
+  }
+  if next == target {
+    Console.print(name + " wins")
+    return (next, true)
+  }
+  if roll == 6 {
+    return turn(name: name, total: next, target: target)
+  }
+  return (next, false)
+}
+
+fn playRound(players: List<Str>, totals: Map<Str, Int>, index: Int, target: Int) -> Result<Str, GameError>
+  uses [Random, Console]
+{
+  let name = Option.unwrapOr(option: List.get(list: players, index: index % List.len(players)), fallback: "")
+  let total = Option.unwrapOr(option: Map.get(map: totals, key: name), fallback: 0)
+  let result = turn(name: name, total: total, target: target)
+  if result.1 { return Ok(name) }
+  let updated = Map.set(map: totals, key: name, value: result.0)
+  return playRound(players: players, totals: updated, index: index + 1, target: target)
+}
+
+fn play(players: List<Str>, target: Int) -> Result<Str, GameError>
+  uses [Random, Console]
+{
+  if List.len(players) < 2 { return Err(InvalidPlayers) }
+  if hasDuplicate(players) { return Err(InvalidPlayers) }
+  if target < 1 { return Err(InvalidTarget) }
+  let totals: Map<Str, Int> = Map.empty()
+  return playRound(players: players, totals: totals, index: 0, target: target)
+}

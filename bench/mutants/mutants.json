@@ -1262,5 +1262,303 @@
     ]
    ]
   }
+ },
+ {
+  "id": "22-effect-print",
+  "task": "22-rate-limit",
+  "class": "effect",
+  "note": "debug print of the time left in the request loop",
+  "edits": {
+   "python": [
+    [
+     "        t = clock()\n",
+     "        t = clock()\n        print(\"now\", t)\n"
+    ]
+   ],
+   "typescript": [
+    [
+     "    const t = clock();\n",
+     "    const t = clock();\n    console.log(\"now\", t);\n"
+    ]
+   ],
+   "klar": [
+    [
+     "    let now = Clock.now()\n",
+     "    let now = Clock.now()\n    Console.print(\"now \" + Int.toStr(now))\n"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "22-effect-print-declared",
+  "task": "22-rate-limit",
+  "class": "effect-declared",
+  "note": "as 22-effect-print, and Console added to uses",
+  "edits": {
+   "python": null,
+   "typescript": null,
+   "klar": [
+    [
+     "    let now = Clock.now()\n",
+     "    let now = Clock.now()\n    Console.print(\"now \" + Int.toStr(now))\n"
+    ],
+    [
+     "  uses [Clock]\n",
+     "  uses [Clock, Console]\n"
+    ]
+   ]
+  },
+  "why": {
+   "python": "Python has no effect declarations: this variant is the same bug as the plain one",
+   "typescript": "TypeScript has no effect declarations: this variant is the same bug as the plain one"
+  }
+ },
+ {
+  "id": "22-effect-realclock",
+  "task": "22-rate-limit",
+  "class": "effect",
+  "note": "the real clock read instead of the clock the function is given",
+  "edits": {
+   "python": [
+    [
+     "def allow_requests(",
+     "import time\n\n\ndef allow_requests("
+    ],
+    [
+     "        t = clock()\n",
+     "        t = int(time.time() * 1000)\n"
+    ]
+   ],
+   "typescript": [
+    [
+     "    const t = clock();\n",
+     "    const t = Date.now();\n"
+    ]
+   ],
+   "klar": null
+  },
+  "why": {
+   "klar": "Klar has one clock, the one the program is given: bypassing it cannot be written"
+  }
+ },
+ {
+  "id": "25-effect-realrandom",
+  "task": "25-sample",
+  "class": "effect",
+  "note": "real randomness used instead of the random source the function is given",
+  "edits": {
+   "python": [
+    [
+     "def sample(",
+     "import random\n\n\ndef sample("
+    ],
+    [
+     "        j = rng(0, i)\n",
+     "        j = random.randint(0, i)\n"
+    ]
+   ],
+   "typescript": [
+    [
+     "    const j = rng(0, i);\n",
+     "    const j = Math.floor(Math.random() * (i + 1));\n"
+    ]
+   ],
+   "klar": null
+  },
+  "why": {
+   "klar": "Klar has one random source, the one the program is given: bypassing it cannot be written"
+  }
+ },
+ {
+  "id": "23-effect-clock-again",
+  "task": "23-ttl-cache",
+  "class": "effect",
+  "note": "expiry reads the clock again instead of using the time read at the start of the operation",
+  "edits": {
+   "python": [
+    [
+     "if now - e[1] >= ttl_ms]",
+     "if clock() - e[1] >= ttl_ms]"
+    ]
+   ],
+   "typescript": [
+    [
+     "if (now - e.stored >= ttl_ms)",
+     "if (clock() - e.stored >= ttl_ms)"
+    ]
+   ],
+   "klar": [
+    [
+     "{ return now - e.storedAt < ttlMs }",
+     "{ return Clock.now() - e.storedAt < ttlMs }"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "23-effect-clock-again-declared",
+  "task": "23-ttl-cache",
+  "class": "effect-declared",
+  "note": "as 23-effect-clock-again, and Clock added to the helper's uses",
+  "edits": {
+   "python": null,
+   "typescript": null,
+   "klar": [
+    [
+     "{ return now - e.storedAt < ttlMs }",
+     "{ return Clock.now() - e.storedAt < ttlMs }"
+    ],
+    [
+     "fn expire(entries: List<Entry>, now: Int, ttlMs: Int) -> List<Entry> {",
+     "fn expire(entries: List<Entry>, now: Int, ttlMs: Int) -> List<Entry>\n  uses [Clock]\n{"
+    ]
+   ]
+  },
+  "why": {
+   "python": "Python has no effect declarations: this variant is the same bug as the plain one",
+   "typescript": "TypeScript has no effect declarations: this variant is the same bug as the plain one"
+  }
+ },
+ {
+  "id": "21-effect-extra-file",
+  "task": "21-log-summary",
+  "class": "effect",
+  "note": "a debug file written next to the report",
+  "edits": {
+   "python": [
+    [
+     "    with open(os.path.join(root, \"report.txt\"), \"w\", encoding=\"utf-8\", newline=\"\") as f:\n",
+     "    with open(os.path.join(root, \"debug.txt\"), \"w\", encoding=\"utf-8\") as dbg:\n        dbg.write(str(hours))\n    with open(os.path.join(root, \"report.txt\"), \"w\", encoding=\"utf-8\", newline=\"\") as f:\n"
+    ]
+   ],
+   "typescript": [
+    [
+     "  writeFileSync(join(root, \"report.txt\"), text);\n",
+     "  writeFileSync(join(root, \"debug.txt\"), JSON.stringify([...hours]));\n  writeFileSync(join(root, \"report.txt\"), text);\n"
+    ]
+   ],
+   "klar": [
+    [
+     "  match Fs.writeText(path: \"report.txt\", text: out) {\n",
+     "  let _ = Fs.writeText(path: \"debug.txt\", text: out)\n  match Fs.writeText(path: \"report.txt\", text: out) {\n"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "21-effect-extra-file-declared",
+  "task": "21-log-summary",
+  "class": "effect-declared",
+  "note": "as 21-effect-extra-file, and the file added to uses",
+  "edits": {
+   "python": null,
+   "typescript": null,
+   "klar": [
+    [
+     "  match Fs.writeText(path: \"report.txt\", text: out) {\n",
+     "  let _ = Fs.writeText(path: \"debug.txt\", text: out)\n  match Fs.writeText(path: \"report.txt\", text: out) {\n"
+    ],
+    [
+     "  uses [Fs.read(\"logs/\"), Fs.write(\"report.txt\")]\n",
+     "  uses [Fs.read(\"logs/\"), Fs.write(\"report.txt\"), Fs.write(\"debug.txt\")]\n"
+    ]
+   ]
+  },
+  "why": {
+   "python": "Python has no effect declarations: this variant is the same bug as the plain one",
+   "typescript": "TypeScript has no effect declarations: this variant is the same bug as the plain one"
+  }
+ },
+ {
+  "id": "24-effect-log-outside",
+  "task": "24-sync-dirs",
+  "class": "effect",
+  "note": "a log file written outside the destination directory",
+  "edits": {
+   "python": [
+    [
+     "    return {\"ok\": True, \"value\": sorted(actions, key=lambda a: a[\"path\"])}",
+     "    with open(os.path.join(root, \"sync.log\"), \"w\", encoding=\"utf-8\") as log:\n        log.write(str(len(actions)))\n    return {\"ok\": True, \"value\": sorted(actions, key=lambda a: a[\"path\"])}"
+    ]
+   ],
+   "typescript": [
+    [
+     "unlinkSync } from \"node:fs\";",
+     "unlinkSync, writeFileSync } from \"node:fs\";"
+    ],
+    [
+     "  return { ok: true, value: actions.sort(",
+     "  writeFileSync(join(root, \"sync.log\"), String(actions.length));\n  return { ok: true, value: actions.sort("
+    ]
+   ],
+   "klar": [
+    [
+     "  return Ok(List.sortBy(list: actions, key: fn(a: Action) -> Str { return a.path }))",
+     "  let _ = Fs.writeText(path: \"sync.log\", text: Int.toStr(List.len(actions)))\n  return Ok(List.sortBy(list: actions, key: fn(a: Action) -> Str { return a.path }))"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "24-effect-log-outside-declared",
+  "task": "24-sync-dirs",
+  "class": "effect-declared",
+  "note": "as 24-effect-log-outside, and the file added to uses",
+  "edits": {
+   "python": null,
+   "typescript": null,
+   "klar": [
+    [
+     "  return Ok(List.sortBy(list: actions, key: fn(a: Action) -> Str { return a.path }))",
+     "  let _ = Fs.writeText(path: \"sync.log\", text: Int.toStr(List.len(actions)))\n  return Ok(List.sortBy(list: actions, key: fn(a: Action) -> Str { return a.path }))"
+    ],
+    [
+     "fn syncDirs() -> Result<List<Action>, SyncError>\n  uses [Fs.read(\"src/\"), Fs.read(\"dst/\"), Fs.write(\"dst/\")]",
+     "fn syncDirs() -> Result<List<Action>, SyncError>\n  uses [Fs.read(\"src/\"), Fs.read(\"dst/\"), Fs.write(\"dst/\"), Fs.write(\"sync.log\")]"
+    ]
+   ]
+  },
+  "why": {
+   "python": "Python has no effect declarations: this variant is the same bug as the plain one",
+   "typescript": "TypeScript has no effect declarations: this variant is the same bug as the plain one"
+  }
+ },
+ {
+  "id": "29-effect-clock-early",
+  "task": "29-sessions",
+  "class": "effect",
+  "note": "the clock read before the file is validated (the task forbids it on error paths)",
+  "edits": {
+   "python": [
+    [
+     "    path = os.path.join(root, \"sessions.json\")\n",
+     "    now = clock()\n    path = os.path.join(root, \"sessions.json\")\n"
+    ],
+    [
+     "    now = clock()\n    active = [",
+     "    active = ["
+    ]
+   ],
+   "typescript": [
+    [
+     "  const path = join(root, \"sessions.json\");\n",
+     "  const now = clock();\n  const path = join(root, \"sessions.json\");\n"
+    ],
+    [
+     "  const now = clock();\n  const active",
+     "  const active"
+    ]
+   ],
+   "klar": [
+    [
+     "  var sessions: List<Session> = []\n  match loadSessions() {",
+     "  let now = Clock.now()\n  var sessions: List<Session> = []\n  match loadSessions() {"
+    ],
+    [
+     "  let now = Clock.now()\n  var kept",
+     "  var kept"
+    ]
+   ]
+  }
  }
 ]

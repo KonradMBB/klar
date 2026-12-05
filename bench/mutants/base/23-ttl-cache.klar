@@ -1,0 +1,74 @@
+type Op = { op: Str, key: Option<Str>, value: Json }
+
+type Entry = { key: Str, value: Json, storedAt: Int }
+
+// Removes entries whose age is at least ttlMs.
+fn expire(entries: List<Entry>, now: Int, ttlMs: Int) -> List<Entry> {
+  return List.filter(list: entries, keep: fn(e: Entry) -> Bool { return now - e.storedAt < ttlMs })
+}
+
+// Returns the entry for key, if any.
+fn lookup(entries: List<Entry>, key: Str) -> Option<Entry> {
+  for e in entries {
+    if e.key == key { return Some(e) }
+  }
+  return None
+}
+
+// Returns the entries without the given key.
+fn without(entries: List<Entry>, key: Str) -> List<Entry> {
+  return List.filter(list: entries, keep: fn(e: Entry) -> Bool { return e.key != key })
+}
+
+// The list is ordered from least to most recently used, so index 0 is the LRU entry.
+fn evictOldest(entries: List<Entry>) -> List<Entry> {
+  var rest = entries
+  match List.get(list: entries, index: 0) {
+    Some(oldest) => { rest = without(entries: entries, key: oldest.key) }
+    None => { rest = entries }
+  }
+  return rest
+}
+
+fn putEntry(entries: List<Entry>, key: Str, value: Json, now: Int, maxSize: Int) -> List<Entry> {
+  var rest = entries
+  match lookup(entries: entries, key: key) {
+    Some(_) => { rest = without(entries: entries, key: key) }
+    None => {
+      if List.len(entries) >= maxSize {
+        rest = evictOldest(entries)
+      }
+    }
+  }
+  let fresh: Entry = { key: key, value: value, storedAt: now }
+  return List.push(list: rest, item: fresh)
+}
+
+fn runCache(ops: List<Op>, ttlMs: Int, maxSize: Int) -> List<Json>
+  uses [Clock]
+{
+  var entries: List<Entry> = []
+  var results: List<Json> = []
+  for op in ops {
+    let now = Clock.now()
+    entries = expire(entries: entries, now: now, ttlMs: ttlMs)
+    let key = Option.unwrapOr(option: op.key, fallback: "")
+    if op.op == "put" {
+      entries = putEntry(entries: entries, key: key, value: op.value, now: now, maxSize: maxSize)
+      results = List.push(list: results, item: JNull)
+    } else if op.op == "get" {
+      match lookup(entries: entries, key: key) {
+        Some(e) => {
+          entries = List.push(list: without(entries: entries, key: key), item: e)
+          results = List.push(list: results, item: e.value)
+        }
+        None => {
+          results = List.push(list: results, item: JNull)
+        }
+      }
+    } else {
+      results = List.push(list: results, item: JInt(List.len(entries)))
+    }
+  }
+  return results
+}

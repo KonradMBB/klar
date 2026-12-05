@@ -1,0 +1,87 @@
+type Action = { action: Str, path: Str }
+
+type SyncError = | NoSource
+
+fn readOf(path: Str) -> Str
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  match Fs.readText(path) {
+    Ok(text) => { return text }
+    Err(_) => { return "" }
+  }
+}
+
+fn walkOf(path: Str) -> List<Str>
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  match Fs.walk(path) {
+    Ok(files) => { return files }
+    Err(_) => { return [] }
+  }
+}
+
+fn listOf(path: Str) -> List<Str>
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  match Fs.list(path) {
+    Ok(names) => { return names }
+    Err(_) => { return [] }
+  }
+}
+
+// Removes every empty directory under dir (dir ends with "/"), bottom-up.
+// dir itself is never removed.
+fn pruneDirs(dir: Str)
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  for name in listOf(dir) {
+    let child = dir + name
+    if Fs.isDir(child) {
+      pruneDirs(child + "/")
+      if List.len(listOf(child + "/")) == 0 {
+        let _ = Fs.remove(child)
+      }
+    }
+  }
+}
+
+fn syncDirs() -> Result<List<Action>, SyncError>
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  if !Fs.isDir("src/") { return Err(NoSource) }
+  if !Fs.isDir("dst/") {
+    let _ = Fs.makeDir("dst/")
+  }
+
+  var actions: List<Action> = []
+  let srcFiles = walkOf("src/")
+  let dstFiles = walkOf("dst/")
+
+  // Delete destination files that have no source counterpart.
+  for p in dstFiles {
+    if !List.contains(list: srcFiles, item: p) {
+      let _ = Fs.remove("dst/" + p)
+      actions = List.push(list: actions, item: { action: "delete", path: p })
+    }
+  }
+
+  // Remove directories left empty (including ones that were already empty),
+  // so that source files can take their place.
+  pruneDirs("dst/")
+
+  // Copy new files and overwrite files whose content differs.
+  for p in srcFiles {
+    let content = readOf("src/" + p)
+    if List.contains(list: dstFiles, item: p) {
+      if readOf("dst/" + p) != content {
+        let _ = Fs.writeText(path: "dst/" + p, text: content)
+        actions = List.push(list: actions, item: { action: "update", path: p })
+      }
+    } else {
+      let _ = Fs.writeText(path: "dst/" + p, text: content)
+      actions = List.push(list: actions, item: { action: "copy", path: p })
+    }
+  }
+
+  return Ok(List.sortBy(list: actions, key: fn(a: Action) -> Str { return a.path }))
+}
