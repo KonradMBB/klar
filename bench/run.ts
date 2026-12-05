@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs"
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import Anthropic from "@anthropic-ai/sdk";
-import { allPassed, BENCH, evaluate, loadTasks, referenceFiles, runTests, VARIANTS, type Task, type Variant } from "./lib/core.ts";
+import { allPassed, BENCH, changedLineCount, evaluate, finalTests, loadProjects, loadTasks, referenceFiles, VARIANTS, type Task, type Variant } from "./lib/core.ts";
 import { runLiveAttempt } from "./lib/model.ts";
 import { LEGEND, perTaskTable, summaryTable, type AttemptResult } from "./lib/table.ts";
 
@@ -49,10 +49,16 @@ async function referenceAttempt(variant: Variant, task: Task): Promise<AttemptRe
     result.testFailRounds = 1;
     result.error = JSON.stringify(ev.publicReport);
   }
-  const hidden = await runTests(variant, task, ev.entry, "hidden");
+  const { hidden, regression } = await finalTests(variant, task, ev.entry);
   result.hiddenPassed = hidden.passed;
   result.hiddenTotal = hidden.total;
   if (hidden.passed < hidden.total) result.error = (result.error ?? "") + JSON.stringify(hidden);
+  if (regression !== undefined) {
+    result.regressionPassed = regression.passed;
+    result.regressionTotal = regression.total;
+    result.changedLines = changedLineCount(task, variant, referenceFiles(task, variant));
+    if (regression.passed < regression.total) result.error = (result.error ?? "") + JSON.stringify(regression);
+  }
   return result;
 }
 
@@ -67,6 +73,22 @@ async function pool<T>(jobs: (() => Promise<T>)[], size: number): Promise<T[]> {
   }
   await Promise.all(Array.from({ length: Math.max(1, size) }, worker));
   return out;
+}
+
+// Offline: every base project must pass its own tests before tasks that change it mean anything.
+let projectFailures = 0;
+if (!opt.live) {
+  for (const { task, files } of loadProjects()) {
+    for (const v of variants) {
+      const ev = await evaluate(v, task, files(v));
+      const pub = ev.stage === "tests" ? ev.publicReport : null;
+      const hidden = ev.stage === "tests" ? await finalTests(v, task, ev.entry) : null;
+      const ok = pub !== null && hidden !== null && allPassed(pub) && allPassed(hidden.hidden);
+      if (!ok) projectFailures++;
+      const detail = ev.stage === "compile" ? `does not compile: ${ev.errors}` : `public ${pub!.passed}/${pub!.total}, hidden ${hidden!.hidden.passed}/${hidden!.hidden.total}`;
+      console.error(`  ${task.id} ${v.id}: ${ok ? "ok" : "FAILED"}, ${detail}`);
+    }
+  }
 }
 
 const runs = opt.live ? Number(opt.runs) : 1;
@@ -114,7 +136,11 @@ console.log(summaryTable(results));
 console.log(`\n${perTaskTable(results)}\n\n${LEGEND}`);
 if (resultsFile) console.log(`\nSaved: ${resultsFile}`);
 
-const broken = results.filter((r) => !r.solved || r.hiddenPassed < r.hiddenTotal);
+const broken = results.filter((r) => !r.solved || r.hiddenPassed < r.hiddenTotal || (r.regressionPassed ?? 0) < (r.regressionTotal ?? 0));
+if (!opt.live && projectFailures > 0) {
+  console.error(`\n${projectFailures} base project check(s) failed.`);
+  process.exit(1);
+}
 if (!opt.live && broken.length > 0) {
   console.error(`\n${broken.length} reference solution(s) failed; the tasks or tests need fixing.`);
   process.exit(1);

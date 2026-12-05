@@ -9,12 +9,12 @@
 // reports for the subagent's round N; check-all adds it to the attempt (columns "Solver tokens/time").
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { allPassed, BENCH, evaluate, loadTasks, runTests, VARIANTS } from "./lib/core.ts";
+import { allPassed, BENCH, changedLineCount, evaluate, finalTests, loadTasks, VARIANTS } from "./lib/core.ts";
 import { clip, codeTokens, estTokens, extractFiles, taskPrompt, testFeedback } from "./lib/model.ts";
 import type { AttemptResult } from "./lib/table.ts";
 
 const MAX_ROUNDS = 5;
-type Attempt = AttemptResult & { entry: string | null; chars: number; done: boolean };
+type Attempt = AttemptResult & { entry: string | null; files: Record<string, string> | null; chars: number; done: boolean };
 type State = { resultsFile: string; attempts: Record<string, Attempt> };
 
 const [cmd, label, dir, ...rest] = process.argv.slice(2);
@@ -39,7 +39,7 @@ if (cmd === "prepare") {
         task: task.id, variant: v.id, run: 1, model: `manual: ${label}`, rounds: 0, solved: false,
         compileFailRounds: 0, testFailRounds: 0, noCodeRounds: 0, hiddenPassed: 0, hiddenTotal: 0,
         inputTokens: 0, outputTokens: 0, promptTokens: estTokens(text), codeTokens: 0, fixTokens: 0,
-        entry: null, chars: text.length, done: false,
+        entry: null, files: null, chars: text.length, done: false,
       };
     }
   }
@@ -81,6 +81,7 @@ if (cmd === "prepare") {
         feedback = clip(`Compilation failed:\n${ev.errors}`);
       } else {
         a.entry = ev.entry;
+        a.files = files;
         if (allPassed(ev.publicReport)) a.solved = true;
         else {
           a.testFailRounds++;
@@ -91,15 +92,23 @@ if (cmd === "prepare") {
     if (feedback !== null) a.chars += feedback.length;
     if (a.solved || a.rounds >= MAX_ROUNDS) {
       a.done = true;
-      a.hiddenTotal = JSON.parse(readFileSync(join(task.dir, "cases.json"), "utf8")).hidden.length;
+      const cases = JSON.parse(readFileSync(join(task.dir, "cases.json"), "utf8"));
+      a.hiddenTotal = cases.hidden.length;
+      if (task.hasRegression) {
+        a.regressionPassed = 0;
+        a.regressionTotal = cases.regression.length;
+      }
       if (a.entry !== null) {
-        const hidden = await runTests(variant, task, a.entry, "hidden");
+        const { hidden, regression } = await finalTests(variant, task, a.entry);
         a.hiddenPassed = hidden.passed;
         a.hiddenFailures = hidden.failures;
+        if (regression !== undefined) a.regressionPassed = regression.passed;
       }
-      const { entry, chars, done, ...result } = a;
+      if (task.base !== null && a.files !== null) a.changedLines = changedLineCount(task, variant, a.files);
+      const { entry, files: _files, chars, done, ...result } = a;
       appendFileSync(state.resultsFile, JSON.stringify(result) + "\n");
-      console.log(`DONE ${key}: ${a.solved ? "solved" : "NOT solved"} in ${a.rounds} round(s), hidden ${a.hiddenPassed}/${a.hiddenTotal}`);
+      const reg = a.regressionTotal !== undefined ? `, regression ${a.regressionPassed}/${a.regressionTotal}` : "";
+      console.log(`DONE ${key}: ${a.solved ? "solved" : "NOT solved"} in ${a.rounds} round(s), hidden ${a.hiddenPassed}/${a.hiddenTotal}${reg}`);
     } else {
       writeFileSync(join(dir, `${key}-r${a.rounds}.feedback.txt`), feedback ?? "");
       console.log(`FEEDBACK ${key} r${a.rounds}: ${(feedback ?? "").split("\n")[0]}`);

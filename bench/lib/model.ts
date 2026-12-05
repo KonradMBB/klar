@@ -2,7 +2,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { allPassed, BENCH, evaluate, requiredFiles, runTests, type Task, type TestReport, type Variant } from "./core.ts";
+import { allPassed, baseFiles, BENCH, changedLineCount, evaluate, finalTests, projectReadme, requiredFiles, type Task, type TestReport, type Variant } from "./core.ts";
 import type { AttemptResult } from "./table.ts";
 
 export type LiveOptions = { model: string; effort: string; maxRounds: number };
@@ -25,7 +25,13 @@ export function taskPrompt(variant: Variant, task: Task): string {
   const signatures = Object.values(task.functions)
     .map((f) => (multi ? `${variant.comment} in ${f.module}${variant.ext}\n` : "") + f.signature[variant.lang])
     .join("\n\n");
-  const answer = multi
+  const project = task.base !== null;
+  const answer = project
+    ? [
+      `Answer with one fenced code block tagged \`${variant.fence}\` per file you change or add. The first line of each block must be \`${variant.comment} file: <name>\`. Send every such file complete. Files you do not send stay exactly as they are in the project above.`,
+      "When you get compiler or test feedback, answer again with every file you change compared with the original project, complete.",
+    ].join(" ")
+    : multi
     ? [
       `Answer with one fenced code block tagged \`${variant.fence}\` per file. The first line of each block must be \`${variant.comment} file: <name>\`. Required files: ${files.join(", ")}. You may add more files.`,
       variant.lang === "python"
@@ -37,22 +43,36 @@ export function taskPrompt(variant: Variant, task: Task): string {
       "` that contains the complete file. When you get compiler or test feedback, answer with the complete corrected file.";
   // Explicit overrides of style-guide rules that a task cannot follow (every language gets the same).
   const extras: string[] = [];
-  if (multi) extras.push("This task is split into several files, as required above; this replaces the one-file rule of the style guide.");
+  if (project) extras.push("Keep the existing project's file structure, conventions and style; where they differ from the style guide above (one file, result types, ...), the project wins.");
+  else if (multi) extras.push("This task is split into several files, as required above; this replaces the one-file rule of the style guide.");
   if (task.effects) {
     extras.push("This task has effects (files, time, randomness or printing). Use them only through the parameters and paths described above; this replaces the rule that the public function is pure.");
   }
   if (task.nodeModules && variant.lang === "typescript") {
     extras.push("For this task you may import `node:fs` and `node:path` (and only those); this replaces the no-imports rule.");
   }
+  const existing = project
+    ? [
+      "## Existing project",
+      `You are changing an existing project. Its documentation and every source file (${variant.lang === "python" ? "Python" : "TypeScript"}) follow.`,
+      projectReadme(task).replace(/^#/gm, "###"),
+      ...Object.entries(baseFiles(task, variant)).map(([name, code]) =>
+        "```" + variant.fence + "\n" + `${variant.comment} file: ${name}\n` + code.replace(/\n$/, "") + "\n```"),
+      "## Change to make",
+    ]
+    : [];
   return [
     `# Task: ${task.title}`,
+    ...existing,
     task.description,
-    multi ? "## Public functions" : "## Signature",
-    "Implement exactly these public functions. Define every type they use yourself.",
+    project ? "## Public functions after the change" : multi ? "## Public functions" : "## Signature",
+    project ? "These public functions must exist after the change." : "Implement exactly these public functions. Define every type they use yourself.",
     "```" + variant.fence + "\n" + signatures + "\n```",
     ...extras,
     "## Public tests",
-    "Arguments and expected return values, as JSON. Hidden tests check more cases.",
+    project
+      ? "Arguments and expected return values, as JSON, for the new behaviour. Hidden tests check more cases, and everything the project did before must keep working."
+      : "Arguments and expected return values, as JSON. Hidden tests check more cases.",
     examples,
     "## Answer format",
     answer,
@@ -118,6 +138,7 @@ export async function runLiveAttempt(
   };
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: taskPrompt(variant, task) }];
   let lastEntry: string | null = null;
+  let lastFiles: Record<string, string> | null = null;
   result.promptTokens = 0;
   result.codeTokens = 0;
   result.fixTokens = 0;
@@ -160,6 +181,7 @@ export async function runLiveAttempt(
         continue;
       }
       lastEntry = ev.entry;
+      lastFiles = code;
       if (allPassed(ev.publicReport)) {
         result.solved = true;
         break;
@@ -173,12 +195,21 @@ export async function runLiveAttempt(
 
   // Hidden tests run once, on the last code that compiled.
   if (lastEntry !== null) {
-    const hidden = await runTests(variant, task, lastEntry, "hidden");
+    const { hidden, regression } = await finalTests(variant, task, lastEntry);
     result.hiddenPassed = hidden.passed;
     result.hiddenTotal = hidden.total;
+    if (regression !== undefined) {
+      result.regressionPassed = regression.passed;
+      result.regressionTotal = regression.total;
+    }
   } else {
     const cases = JSON.parse(readFileSync(join(task.dir, "cases.json"), "utf8"));
     result.hiddenTotal = cases.hidden.length;
+    if (task.hasRegression) {
+      result.regressionPassed = 0;
+      result.regressionTotal = cases.regression.length;
+    }
   }
+  if (task.base !== null && lastFiles !== null) result.changedLines = changedLineCount(task, variant, lastFiles);
   return result;
 }

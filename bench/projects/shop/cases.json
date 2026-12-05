@@ -1,0 +1,2495 @@
+{
+ "public": [
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "ann": 10000,
+      "bob": 2500,
+      "cy": 0
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "A1",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "TEA",
+        "qty": 3
+       },
+       {
+        "sku": "MUG",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "A1",
+      "amount_cents": 1000
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-02",
+      "id": "A1",
+      "amount_cents": 1007
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-02",
+      "id": "A1",
+      "amount_cents": 872
+     },
+     {
+      "type": "ship",
+      "date": "2026-03-02",
+      "id": "A1"
+     },
+     {
+      "type": "deliver",
+      "date": "2026-03-03",
+      "id": "A1"
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-04",
+      "id": "A1",
+      "amount_cents": 7
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-04",
+      "id": "A1",
+      "amount_cents": 2000
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-04",
+      "id": "A1",
+      "amount_cents": 1865
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "A1",
+      "customer": "ann",
+      "state": "refunded",
+      "subtotal_cents": 2600,
+      "discounts": [
+       {
+        "type": "bulk",
+        "target": "TEA",
+        "amount": 450
+       },
+       {
+        "type": "category",
+        "target": "drinks",
+        "amount": 90
+       },
+       {
+        "type": "category",
+        "target": "kitchen",
+        "amount": 188
+       }
+      ],
+      "total_cents": 1872,
+      "paid_cents": 1872,
+      "refunded_cents": 1872
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 0
+     },
+     {
+      "account": "ann",
+      "balance_cents": 10000
+     },
+     {
+      "account": "bob",
+      "balance_cents": 2500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 2,
+      "error": "OVERPAYMENT"
+     },
+     {
+      "index": 7,
+      "error": "REFUND_TOO_LARGE"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "ann": 10000,
+      "bob": 2500,
+      "cy": 0
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "E1",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "TEA",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "E1",
+      "customer": "nobody",
+      "items": [
+       {
+        "sku": "TEA",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "E2",
+      "customer": "nobody",
+      "items": [
+       {
+        "sku": "NOPE",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "E3",
+      "customer": "SHOP",
+      "items": [
+       {
+        "sku": "TEA",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "E4",
+      "customer": "ann",
+      "items": []
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "E5",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "TEA",
+        "qty": 0
+       },
+       {
+        "sku": "NOPE",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "E6",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "TEA",
+        "qty": 1
+       },
+       {
+        "sku": "NOPE",
+        "qty": 0
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "E7",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "TEA",
+        "qty": -1
+       }
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "E1",
+      "customer": "ann",
+      "state": "created",
+      "subtotal_cents": 450,
+      "discounts": [
+       {
+        "type": "category",
+        "target": "drinks",
+        "amount": 45
+       }
+      ],
+      "total_cents": 405,
+      "paid_cents": 0,
+      "refunded_cents": 0
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 0
+     },
+     {
+      "account": "ann",
+      "balance_cents": 10000
+     },
+     {
+      "account": "bob",
+      "balance_cents": 2500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 1,
+      "error": "DUPLICATE_ORDER"
+     },
+     {
+      "index": 2,
+      "error": "UNKNOWN_CUSTOMER"
+     },
+     {
+      "index": 3,
+      "error": "UNKNOWN_CUSTOMER"
+     },
+     {
+      "index": 4,
+      "error": "EMPTY_ORDER"
+     },
+     {
+      "index": 5,
+      "error": "INVALID_QTY"
+     },
+     {
+      "index": 6,
+      "error": "UNKNOWN_SKU"
+     },
+     {
+      "index": 7,
+      "error": "INVALID_QTY"
+     }
+    ]
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "ann": 10000,
+      "bob": 2500,
+      "cy": 0
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "P1",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "SPOON",
+        "qty": 4
+       },
+       {
+        "sku": "SPOON",
+        "qty": 1
+       },
+       {
+        "sku": "MUG",
+        "qty": 2
+       },
+       {
+        "sku": "COFFEE",
+        "qty": 1
+       },
+       {
+        "sku": "TEA",
+        "qty": 1
+       },
+       {
+        "sku": "BOOK",
+        "qty": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "P1",
+      "customer": "ann",
+      "state": "created",
+      "subtotal_cents": 7743,
+      "discounts": [
+       {
+        "type": "bulk",
+        "target": "SPOON",
+        "amount": 398
+       },
+       {
+        "type": "category",
+        "target": "drinks",
+        "amount": 125
+       },
+       {
+        "type": "category",
+        "target": "kitchen",
+        "amount": 465
+       }
+      ],
+      "total_cents": 6755,
+      "paid_cents": 0,
+      "refunded_cents": 0
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 0
+     },
+     {
+      "account": "ann",
+      "balance_cents": 10000
+     },
+     {
+      "account": "bob",
+      "balance_cents": 2500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "category",
+       "category": "office",
+       "percent": 50
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "ann": 10000,
+      "bob": 2500,
+      "cy": 0
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "P2",
+      "customer": "bob",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "P3",
+      "customer": "bob",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 3
+       }
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "P2",
+      "customer": "bob",
+      "state": "created",
+      "subtotal_cents": 99,
+      "discounts": [
+       {
+        "type": "category",
+        "target": "office",
+        "amount": 50
+       }
+      ],
+      "total_cents": 49,
+      "paid_cents": 0,
+      "refunded_cents": 0
+     },
+     {
+      "id": "P3",
+      "customer": "bob",
+      "state": "created",
+      "subtotal_cents": 297,
+      "discounts": [
+       {
+        "type": "category",
+        "target": "office",
+        "amount": 149
+       }
+      ],
+      "total_cents": 148,
+      "paid_cents": 0,
+      "refunded_cents": 0
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 0
+     },
+     {
+      "account": "ann",
+      "balance_cents": 10000
+     },
+     {
+      "account": "bob",
+      "balance_cents": 2500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "ann": 10000,
+      "bob": 2500,
+      "cy": 0
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-02-29",
+      "id": "D1",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2024-02-29",
+      "id": "D2",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2000-02-29",
+      "id": "D3",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "1900-02-29",
+      "id": "D4",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-3-01",
+      "id": "D5",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-13-01",
+      "id": "D6",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-04-31",
+      "id": "D7",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-05",
+      "id": "D8",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 2
+       }
+      ]
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-04",
+      "id": "D8",
+      "amount_cents": 1
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-05",
+      "id": "D8",
+      "amount_cents": 1
+     },
+     {
+      "type": "cancel",
+      "date": "2026-03-0x",
+      "id": "D8"
+     },
+     {
+      "type": "cancel",
+      "date": "2026-03-05",
+      "id": "D9"
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "D2",
+      "customer": "ann",
+      "state": "created",
+      "subtotal_cents": 99,
+      "discounts": [],
+      "total_cents": 99,
+      "paid_cents": 0,
+      "refunded_cents": 0
+     },
+     {
+      "id": "D8",
+      "customer": "ann",
+      "state": "created",
+      "subtotal_cents": 198,
+      "discounts": [],
+      "total_cents": 198,
+      "paid_cents": 1,
+      "refunded_cents": 0
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 1
+     },
+     {
+      "account": "ann",
+      "balance_cents": 9999
+     },
+     {
+      "account": "bob",
+      "balance_cents": 2500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 0,
+      "error": "BAD_DATE"
+     },
+     {
+      "index": 2,
+      "error": "OUT_OF_ORDER"
+     },
+     {
+      "index": 3,
+      "error": "BAD_DATE"
+     },
+     {
+      "index": 4,
+      "error": "BAD_DATE"
+     },
+     {
+      "index": 5,
+      "error": "BAD_DATE"
+     },
+     {
+      "index": 6,
+      "error": "BAD_DATE"
+     },
+     {
+      "index": 8,
+      "error": "OUT_OF_ORDER"
+     },
+     {
+      "index": 10,
+      "error": "BAD_DATE"
+     },
+     {
+      "index": 11,
+      "error": "UNKNOWN_ORDER"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "ann": 10000,
+      "bob": 2500,
+      "cy": 0
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "M1",
+      "customer": "bob",
+      "items": [
+       {
+        "sku": "BOOK",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "M1",
+      "amount_cents": 0
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "M1",
+      "amount_cents": -5
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "M1",
+      "amount_cents": 3000
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "M1",
+      "amount_cents": 2999
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "M1",
+      "amount_cents": 2000
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "M1",
+      "amount_cents": 2500
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-01",
+      "id": "M1",
+      "amount_cents": 1
+     },
+     {
+      "type": "cancel",
+      "date": "2026-03-02",
+      "id": "M1"
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-02",
+      "id": "M1",
+      "amount_cents": 2501
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-02",
+      "id": "M1",
+      "amount_cents": 0
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-02",
+      "id": "M1",
+      "amount_cents": 2000
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-02",
+      "id": "M1",
+      "amount_cents": 1
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "M1",
+      "customer": "bob",
+      "state": "refunded",
+      "subtotal_cents": 2999,
+      "discounts": [],
+      "total_cents": 2999,
+      "paid_cents": 2000,
+      "refunded_cents": 2000
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 0
+     },
+     {
+      "account": "ann",
+      "balance_cents": 10000
+     },
+     {
+      "account": "bob",
+      "balance_cents": 2500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 1,
+      "error": "INVALID_AMOUNT"
+     },
+     {
+      "index": 2,
+      "error": "INVALID_AMOUNT"
+     },
+     {
+      "index": 3,
+      "error": "OVERPAYMENT"
+     },
+     {
+      "index": 4,
+      "error": "INSUFFICIENT_FUNDS"
+     },
+     {
+      "index": 6,
+      "error": "OVERPAYMENT"
+     },
+     {
+      "index": 7,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 9,
+      "error": "REFUND_TOO_LARGE"
+     },
+     {
+      "index": 10,
+      "error": "INVALID_AMOUNT"
+     },
+     {
+      "index": 12,
+      "error": "INVALID_TRANSITION"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "ann": 10000,
+      "bob": 2500,
+      "cy": 0
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "T1",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "MUG",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "ship",
+      "date": "2026-03-01",
+      "id": "T1"
+     },
+     {
+      "type": "deliver",
+      "date": "2026-03-01",
+      "id": "T1"
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "T1",
+      "amount_cents": 1063
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "T1",
+      "amount_cents": 1062
+     },
+     {
+      "type": "deliver",
+      "date": "2026-03-01",
+      "id": "T1"
+     },
+     {
+      "type": "ship",
+      "date": "2026-03-01",
+      "id": "T1"
+     },
+     {
+      "type": "cancel",
+      "date": "2026-03-01",
+      "id": "T1"
+     },
+     {
+      "type": "deliver",
+      "date": "2026-03-01",
+      "id": "T1"
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-01",
+      "id": "T1",
+      "amount_cents": 1062
+     },
+     {
+      "type": "cancel",
+      "date": "2026-03-01",
+      "id": "T1"
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-01",
+      "id": "T1",
+      "amount_cents": 1
+     },
+     {
+      "type": "ship",
+      "date": "2026-03-01",
+      "id": "ZZ"
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "T1",
+      "customer": "ann",
+      "state": "refunded",
+      "subtotal_cents": 1250,
+      "discounts": [
+       {
+        "type": "category",
+        "target": "kitchen",
+        "amount": 188
+       }
+      ],
+      "total_cents": 1062,
+      "paid_cents": 1062,
+      "refunded_cents": 1062
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 0
+     },
+     {
+      "account": "ann",
+      "balance_cents": 10000
+     },
+     {
+      "account": "bob",
+      "balance_cents": 2500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 1,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 2,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 3,
+      "error": "OVERPAYMENT"
+     },
+     {
+      "index": 5,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 7,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 10,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 11,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 12,
+      "error": "UNKNOWN_ORDER"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "category",
+       "category": "office",
+       "percent": 100
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "ann": 10000,
+      "bob": 2500,
+      "cy": 0
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "Z1",
+      "customer": "cy",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 2
+       }
+      ]
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "Z1",
+      "amount_cents": 1
+     },
+     {
+      "type": "ship",
+      "date": "2026-03-01",
+      "id": "Z1"
+     },
+     {
+      "type": "deliver",
+      "date": "2026-03-02",
+      "id": "Z1"
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-02",
+      "id": "Z1",
+      "amount_cents": 1
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "Z1",
+      "customer": "cy",
+      "state": "delivered",
+      "subtotal_cents": 198,
+      "discounts": [
+       {
+        "type": "category",
+        "target": "office",
+        "amount": 198
+       }
+      ],
+      "total_cents": 0,
+      "paid_cents": 0,
+      "refunded_cents": 0
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 0
+     },
+     {
+      "account": "ann",
+      "balance_cents": 10000
+     },
+     {
+      "account": "bob",
+      "balance_cents": 2500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 1,
+      "error": "INVALID_TRANSITION"
+     },
+     {
+      "index": 4,
+      "error": "REFUND_TOO_LARGE"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": -3000,
+      "ann": 5000,
+      "bob": 0
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "S1",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "BOOK",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "S1",
+      "amount_cents": 2999
+     },
+     {
+      "type": "cancel",
+      "date": "2026-03-02",
+      "id": "S1"
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-02",
+      "id": "S1",
+      "amount_cents": 2999
+     },
+     {
+      "type": "order",
+      "date": "2026-03-02",
+      "id": "S2",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "TEA",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-02",
+      "id": "S2",
+      "amount_cents": 405
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-03",
+      "id": "S1",
+      "amount_cents": 404
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-03",
+      "id": "S1",
+      "amount_cents": 1
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-03",
+      "id": "S1",
+      "amount_cents": 2595
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "S1",
+      "customer": "ann",
+      "state": "cancelled",
+      "subtotal_cents": 2999,
+      "discounts": [],
+      "total_cents": 2999,
+      "paid_cents": 2999,
+      "refunded_cents": 404
+     },
+     {
+      "id": "S2",
+      "customer": "ann",
+      "state": "paid",
+      "subtotal_cents": 450,
+      "discounts": [
+       {
+        "type": "category",
+        "target": "drinks",
+        "amount": 45
+       }
+      ],
+      "total_cents": 405,
+      "paid_cents": 405,
+      "refunded_cents": 0
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 0
+     },
+     {
+      "account": "ann",
+      "balance_cents": 2000
+     },
+     {
+      "account": "bob",
+      "balance_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 3,
+      "error": "INSUFFICIENT_FUNDS"
+     },
+     {
+      "index": 7,
+      "error": "INSUFFICIENT_FUNDS"
+     },
+     {
+      "index": 8,
+      "error": "INSUFFICIENT_FUNDS"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "zed": 9000,
+      "Amy": 9000,
+      "bob": 9000
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "b2",
+      "customer": "zed",
+      "items": [
+       {
+        "sku": "COFFEE",
+        "qty": 2
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "B10",
+      "customer": "Amy",
+      "items": [
+       {
+        "sku": "SPOON",
+        "qty": 5
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "a",
+      "customer": "bob",
+      "items": [
+       {
+        "sku": "TEA",
+        "qty": 6
+       }
+      ]
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "B10",
+      "amount_cents": 507
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "b2",
+      "amount_cents": 1438
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "a",
+      "amount_cents": 1620
+     },
+     {
+      "type": "ship",
+      "date": "2026-03-02",
+      "id": "a"
+     },
+     {
+      "type": "cancel",
+      "date": "2026-03-02",
+      "id": "b2"
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-03",
+      "id": "b2",
+      "amount_cents": 438
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "B10",
+      "customer": "Amy",
+      "state": "paid",
+      "subtotal_cents": 995,
+      "discounts": [
+       {
+        "type": "bulk",
+        "target": "SPOON",
+        "amount": 398
+       },
+       {
+        "type": "category",
+        "target": "kitchen",
+        "amount": 90
+       }
+      ],
+      "total_cents": 507,
+      "paid_cents": 507,
+      "refunded_cents": 0
+     },
+     {
+      "id": "a",
+      "customer": "bob",
+      "state": "shipped",
+      "subtotal_cents": 2700,
+      "discounts": [
+       {
+        "type": "bulk",
+        "target": "TEA",
+        "amount": 900
+       },
+       {
+        "type": "category",
+        "target": "drinks",
+        "amount": 180
+       }
+      ],
+      "total_cents": 1620,
+      "paid_cents": 1620,
+      "refunded_cents": 0
+     },
+     {
+      "id": "b2",
+      "customer": "zed",
+      "state": "cancelled",
+      "subtotal_cents": 1598,
+      "discounts": [
+       {
+        "type": "category",
+        "target": "drinks",
+        "amount": 160
+       }
+      ],
+      "total_cents": 1438,
+      "paid_cents": 1438,
+      "refunded_cents": 438
+     }
+    ],
+    "balances": [
+     {
+      "account": "Amy",
+      "balance_cents": 8493
+     },
+     {
+      "account": "SHOP",
+      "balance_cents": 3127
+     },
+     {
+      "account": "bob",
+      "balance_cents": 7380
+     },
+     {
+      "account": "zed",
+      "balance_cents": 8000
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "ann": 10000,
+      "bob": 2500,
+      "cy": 0
+     }
+    },
+    []
+   ],
+   "expected": {
+    "orders": [],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 0
+     },
+     {
+      "account": "ann",
+      "balance_cents": 10000
+     },
+     {
+      "account": "bob",
+      "balance_cents": 2500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "ann": 10000,
+      "bob": 2500,
+      "cy": 0
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-05",
+      "id": "L1",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-09",
+      "id": "L2",
+      "customer": "nobody",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-07",
+      "id": "L3",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-04",
+      "id": "L4",
+      "customer": "ann",
+      "items": [
+       {
+        "sku": "PEN",
+        "qty": 1
+       }
+      ]
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "L1",
+      "customer": "ann",
+      "state": "created",
+      "subtotal_cents": 99,
+      "discounts": [],
+      "total_cents": 99,
+      "paid_cents": 0,
+      "refunded_cents": 0
+     },
+     {
+      "id": "L3",
+      "customer": "ann",
+      "state": "created",
+      "subtotal_cents": 99,
+      "discounts": [],
+      "total_cents": 99,
+      "paid_cents": 0,
+      "refunded_cents": 0
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 0
+     },
+     {
+      "account": "ann",
+      "balance_cents": 10000
+     },
+     {
+      "account": "bob",
+      "balance_cents": 2500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 1,
+      "error": "UNKNOWN_CUSTOMER"
+     },
+     {
+      "index": 3,
+      "error": "OUT_OF_ORDER"
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    {
+     "catalog": {
+      "TEA": {
+       "price_cents": 450,
+       "category": "drinks"
+      },
+      "COFFEE": {
+       "price_cents": 799,
+       "category": "drinks"
+      },
+      "MUG": {
+       "price_cents": 1250,
+       "category": "kitchen"
+      },
+      "SPOON": {
+       "price_cents": 199,
+       "category": "kitchen"
+      },
+      "BOOK": {
+       "price_cents": 2999,
+       "category": "books"
+      },
+      "PEN": {
+       "price_cents": 99,
+       "category": "office"
+      }
+     },
+     "promotions": [
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 2,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 15
+      },
+      {
+       "type": "bulk",
+       "sku": "TEA",
+       "buy": 1,
+       "free": 1
+      },
+      {
+       "type": "category",
+       "category": "kitchen",
+       "percent": 50
+      },
+      {
+       "type": "bulk",
+       "sku": "SPOON",
+       "buy": 3,
+       "free": 2
+      },
+      {
+       "type": "category",
+       "category": "drinks",
+       "percent": 10
+      }
+     ],
+     "accounts": {
+      "SHOP": 0,
+      "cy": 500
+     }
+    },
+    [
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "F1",
+      "customer": "cy",
+      "items": [
+       {
+        "sku": "MUG",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "order",
+      "date": "2026-03-01",
+      "id": "F2",
+      "customer": "cy",
+      "items": [
+       {
+        "sku": "TEA",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "F1",
+      "amount_cents": 600
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "F2",
+      "amount_cents": 450
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "F2",
+      "amount_cents": 405
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "F1",
+      "amount_cents": 50
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-01",
+      "id": "F1",
+      "amount_cents": 51
+     },
+     {
+      "type": "cancel",
+      "date": "2026-03-02",
+      "id": "F2"
+     },
+     {
+      "type": "refund",
+      "date": "2026-03-02",
+      "id": "F2",
+      "amount_cents": 405
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-02",
+      "id": "F1",
+      "amount_cents": 450
+     },
+     {
+      "type": "pay",
+      "date": "2026-03-02",
+      "id": "F1",
+      "amount_cents": 13
+     },
+     {
+      "type": "ship",
+      "date": "2026-03-03",
+      "id": "F1"
+     }
+    ]
+   ],
+   "expected": {
+    "orders": [
+     {
+      "id": "F1",
+      "customer": "cy",
+      "state": "created",
+      "subtotal_cents": 1250,
+      "discounts": [
+       {
+        "type": "category",
+        "target": "kitchen",
+        "amount": 188
+       }
+      ],
+      "total_cents": 1062,
+      "paid_cents": 500,
+      "refunded_cents": 0
+     },
+     {
+      "id": "F2",
+      "customer": "cy",
+      "state": "refunded",
+      "subtotal_cents": 450,
+      "discounts": [
+       {
+        "type": "category",
+        "target": "drinks",
+        "amount": 45
+       }
+      ],
+      "total_cents": 405,
+      "paid_cents": 405,
+      "refunded_cents": 405
+     }
+    ],
+    "balances": [
+     {
+      "account": "SHOP",
+      "balance_cents": 500
+     },
+     {
+      "account": "cy",
+      "balance_cents": 0
+     }
+    ],
+    "errors": [
+     {
+      "index": 2,
+      "error": "INSUFFICIENT_FUNDS"
+     },
+     {
+      "index": 3,
+      "error": "OVERPAYMENT"
+     },
+     {
+      "index": 6,
+      "error": "INSUFFICIENT_FUNDS"
+     },
+     {
+      "index": 10,
+      "error": "INSUFFICIENT_FUNDS"
+     },
+     {
+      "index": 11,
+      "error": "INVALID_TRANSITION"
+     }
+    ]
+   }
+  }
+ ]
+}

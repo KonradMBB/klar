@@ -1,6 +1,7 @@
 """Fill in expected values of test cases from the Python reference solution.
 
-Usage: python3 bench/tools/fill_expected.py bench/tasks/<id>
+Usage: python3 bench/tools/fill_expected.py bench/tasks/<id>   (or bench/projects/<name>)
+A task with "base" in task.json runs its ref/python files on top of bench/projects/<base>/python.
 A case gets "expected" when it has none; "expected_files" when it has "check_files": true;
 "expected_calls" when it uses $sleep/$print. The TypeScript reference, written separately,
 must then pass the same cases: that is the cross-check.
@@ -19,14 +20,17 @@ import run_py  # noqa: E402
 
 task_dir = sys.argv[1]
 meta = json.load(open(os.path.join(task_dir, "task.json"), encoding="utf-8"))
-sys.path.insert(0, os.path.join(task_dir, "ref", "python"))
+if "base" in meta:
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "projects", meta["base"], "python"))
+ref_dir = os.path.join(task_dir, "ref", "python")
+sys.path.insert(0, ref_dir if os.path.isdir(ref_dir) else os.path.join(task_dir, "python"))
 functions = {k: getattr(importlib.import_module(f["module"]), f["python"]) for k, f in meta["functions"].items()}
 default = next(iter(functions))
 path = os.path.join(task_dir, "cases.json")
 cases = json.load(open(path, encoding="utf-8"))
 filled = 0
-for group in ("public", "hidden"):
-    for case in cases[group]:
+for group in ("public", "hidden", "regression"):
+    for case in cases.get(group, []):
         root = tempfile.mkdtemp()
         for rel, text in case.get("files", {}).items():
             p = os.path.join(root, rel)

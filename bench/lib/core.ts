@@ -56,7 +56,9 @@ export type Task = {
   functions: Record<string, PublicFunction>; // the first one is the default for cases without "fn"
   nodeModules: boolean; // TypeScript may import node:fs / node:path
   effects: boolean; // the task reads files, a clock, randomness or prints (through its parameters)
+  base: string | null; // existing project (bench/projects/<base>) the task changes; null = write from scratch
   publicCases: Case[];
+  hasRegression: boolean; // cases.json has a "regression" group (old behaviour that must keep working)
 };
 
 export function loadTasks(): Task[] {
@@ -81,9 +83,32 @@ export function loadTasks(): Task[] {
         functions,
         nodeModules: meta.node_modules === true,
         effects: meta.effects === true,
+        base: meta.base ?? null,
         publicCases: cases.public,
+        hasRegression: Array.isArray(cases.regression),
       };
     });
+}
+
+/** Base projects (bench/projects/<name>) as tasks whose reference is the project itself, for the offline check. */
+export function loadProjects(): { task: Task; files: (v: Variant) => Record<string, string> }[] {
+  const dir = join(BENCH, "projects");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).sort().map((name) => {
+    const pdir = join(dir, name);
+    const meta = JSON.parse(readFileSync(join(pdir, "task.json"), "utf8"));
+    const cases = JSON.parse(readFileSync(join(pdir, "cases.json"), "utf8"));
+    const task: Task = {
+      id: `project:${name}`, dir: pdir, title: meta.title, description: "", modules: [], functions: meta.functions,
+      nodeModules: false, effects: false, base: null, publicCases: cases.public, hasRegression: false,
+    };
+    const files = (v: Variant): Record<string, string> => {
+      const out: Record<string, string> = {};
+      for (const f of readdirSync(join(pdir, v.lang))) if (f.endsWith(v.ext)) out[f] = readFileSync(join(pdir, v.lang, f), "utf8");
+      return out;
+    };
+    return { task, files };
+  });
 }
 
 /** Map of case "fn" keys to the module and function name for one language. */
@@ -92,6 +117,41 @@ function functionMap(task: Task, lang: Lang): Record<string, { module: string; f
   for (const [key, f] of Object.entries(task.functions)) map[key] = { module: f.module, function: f[lang] };
   map[""] = map[Object.keys(task.functions)[0]!]!;
   return map;
+}
+
+/** The project a task changes, as it is before the change (README.md plus the code of one language). */
+export function baseFiles(task: Task, variant: Variant): Record<string, string> {
+  if (task.base === null) return {};
+  const dir = join(BENCH, "projects", task.base, variant.lang);
+  const out: Record<string, string> = {};
+  for (const name of readdirSync(dir).sort()) if (name.endsWith(variant.ext)) out[name] = readFileSync(join(dir, name), "utf8");
+  return out;
+}
+
+export function projectReadme(task: Task): string {
+  return task.base === null ? "" : readFileSync(join(BENCH, "projects", task.base, "README.md"), "utf8").trim();
+}
+
+/** Lines of `files` that are not in the base project (added or changed), via a longest common subsequence. */
+export function changedLineCount(task: Task, variant: Variant, files: Record<string, string>): number {
+  const base = baseFiles(task, variant);
+  let n = 0;
+  for (const [name, code] of Object.entries(files)) {
+    const a = (base[name] ?? "").split("\n");
+    const b = code.split("\n");
+    if (base[name] === undefined) { n += b.length; continue; }
+    const dp: number[] = new Array(b.length + 1).fill(0);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = 0;
+      for (let j = 1; j <= b.length; j++) {
+        const tmp = dp[j]!;
+        dp[j] = a[i - 1] === b[j - 1] ? prev + 1 : Math.max(dp[j]!, dp[j - 1]!);
+        prev = tmp;
+      }
+    }
+    n += b.length - dp[b.length]!;
+  }
+  return n;
 }
 
 export function requiredFiles(task: Task, variant: Variant): string[] {
@@ -122,7 +182,9 @@ function output(err: unknown): string {
 }
 
 /** Compile (or syntax-check) the files, then run the public tests. Keys of `files` are file names. */
-export async function evaluate(variant: Variant, task: Task, files: Record<string, string>): Promise<Evaluation> {
+export async function evaluate(variant: Variant, task: Task, answer: Record<string, string>): Promise<Evaluation> {
+  // A change to an existing project: the answer holds only the files it changes or adds.
+  const files = { ...baseFiles(task, variant), ...answer };
   const missing = requiredFiles(task, variant).filter((f) => !(f in files));
   if (missing.length > 0) {
     return { stage: "compile", errors: `Missing file(s): ${missing.join(", ")}`, errorCount: missing.length };
@@ -163,7 +225,7 @@ export async function runTests(
   variant: Variant,
   task: Task,
   entry: string,
-  which: "public" | "hidden",
+  which: "public" | "hidden" | "regression",
 ): Promise<TestReport> {
   const cases = join(task.dir, "cases.json");
   const fnMap = JSON.stringify(functionMap(task, variant.lang));
@@ -177,6 +239,14 @@ export async function runTests(
     const total = (JSON.parse(readFileSync(cases, "utf8"))[which] as unknown[]).length;
     return { passed: 0, total, failures: [], load_error: output(err).slice(0, 2000) };
   }
+}
+
+/** Hidden tests, and the regression group when the task has one, on the final code. */
+export async function finalTests(variant: Variant, task: Task, entry: string) {
+  const hidden = await runTests(variant, task, entry, "hidden");
+  const out: { hidden: TestReport; regression?: TestReport } = { hidden };
+  if (task.hasRegression) out.regression = await runTests(variant, task, entry, "regression");
+  return out;
 }
 
 export function allPassed(r: TestReport): boolean {

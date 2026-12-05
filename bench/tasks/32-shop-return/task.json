@@ -1,0 +1,16 @@
+{
+  "title": "Shop: returns",
+  "base": "shop",
+  "files": [],
+  "functions": {
+    "shop": {
+      "module": "shop",
+      "python": "run_shop",
+      "typescript": "runShop",
+      "signature": {
+        "python": "def run_shop(config: dict, events: list[dict]) -> dict",
+        "typescript": "export function runShop(config: Config, events: readonly ShopEvent[])"
+      }
+    }
+  }
+}
