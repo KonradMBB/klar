@@ -10,8 +10,10 @@
       "typescript": "play",
       "signature": {
         "python": "def play(players: list[str], target: int, rng: Callable[[int, int], int], out: Callable[[str], None]) -> Ok | Err  # value: str; error: \"INVALID_PLAYERS\" | \"INVALID_TARGET\"",
-        "typescript": "export function play(players: readonly string[], target: number, rng: (lo: number, hi: number) => number, out: (text: string) => void): Result<string, \"INVALID_PLAYERS\" | \"INVALID_TARGET\">"
-      }
+        "typescript": "export function play(players: readonly string[], target: number, rng: (lo: number, hi: number) => number, out: (text: string) => void): Result<string, \"INVALID_PLAYERS\" | \"INVALID_TARGET\">",
+        "klar": "type GameError =\n  | InvalidPlayers\n  | InvalidTarget\n\nfn play(players: List<Str>, target: Int) -> Result<Str, GameError>\n  uses [Random, Console]"
+      },
+      "klar": "play"
     }
   },
   "effects": true

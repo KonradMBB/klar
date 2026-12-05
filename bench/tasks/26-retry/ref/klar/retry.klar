@@ -1,0 +1,26 @@
+type RetryError =
+  | InvalidConfig
+  | Fatal
+  | GaveUp
+
+fn fetchWithRetry(outcomes: List<Str>, maxAttempts: Int, baseMs: Int, maxMs: Int, budgetMs: Int) -> Result<Int, RetryError>
+  uses [Clock]
+{
+  if maxAttempts < 1 || baseMs < 0 || maxMs < baseMs || budgetMs < 0 { return Err(InvalidConfig) }
+  var slept = 0
+  var delay = baseMs
+  for index in List.range(from: 0, to: maxAttempts) {
+    let attempt = index + 1
+    let outcome = Option.unwrapOr(option: List.get(list: outcomes, index: index), fallback: "timeout")
+    if outcome == "ok" { return Ok(attempt) }
+    if outcome == "error" { return Err(Fatal) }
+    if attempt == maxAttempts { return Err(GaveUp) }
+    let wait = Int.min(a: maxMs, b: delay)
+    if slept + wait > budgetMs { return Err(GaveUp) }
+    Clock.sleep(wait)
+    slept = slept + wait
+    // capped before doubling, so it never grows past 2 * maxMs
+    delay = wait * 2
+  }
+  return Err(GaveUp)
+}

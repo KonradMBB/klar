@@ -1,0 +1,75 @@
+type Counts = { active: Int, expired: Int }
+
+type SessionError =
+  | NoFile
+  | BadFile
+
+type Session = { id: Str, user: Str, lastSeen: Int }
+
+fn field(fields: List<(Str, Json)>, name: Str) -> Option<Json> {
+  var found: Option<Json> = None
+  var count = 0
+  for f in fields {
+    if f.0 == name {
+      found = Some(f.1)
+      count = count + 1
+    }
+  }
+  if count != 1 { return None }
+  return found
+}
+
+// a session object has exactly the keys id (string), user (string) and last_seen_ms (integer)
+fn toSession(value: Json) -> Option<Session> {
+  match value {
+    JObj(fields) => {
+      if List.len(fields) != 3 { return None }
+      match (field(fields: fields, name: "id"), field(fields: fields, name: "user"), field(fields: fields, name: "last_seen_ms")) {
+        (Some(JStr(id)), Some(JStr(user)), Some(JInt(seen))) => { return Some({ id: id, user: user, lastSeen: seen }) }
+        _ => { return None }
+      }
+    }
+    _ => { return None }
+  }
+}
+
+fn parseSessions(text: Str) -> Option<List<Session>> {
+  match Json.parse(text)? {
+    JList(items) => {
+      var out: List<Session> = []
+      for item in items {
+        out = List.push(list: out, item: toSession(item)?)
+      }
+      return Some(out)
+    }
+    _ => { return None }
+  }
+}
+
+fn toJson(s: Session) -> Json {
+  return JObj([("id", JStr(s.id)), ("user", JStr(s.user)), ("last_seen_ms", JInt(s.lastSeen))])
+}
+
+fn expireSessions(maxIdleMs: Int) -> Result<Counts, SessionError>
+  uses [Fs.read("sessions.json"), Fs.write("sessions.json"), Fs.write("expired.log"), Clock]
+{
+  var text = ""
+  match Fs.readText("sessions.json") {
+    Ok(t) => { text = t }
+    Err(_) => { return Err(NoFile) }
+  }
+  var sessions: List<Session> = []
+  match parseSessions(text) {
+    Some(found) => { sessions = found }
+    None => { return Err(BadFile) }
+  }
+  let now = Clock.now()
+  let active = List.filter(list: sessions, keep: fn(s: Session) -> Bool { return now - s.lastSeen <= maxIdleMs })
+  let expired = List.filter(list: sessions, keep: fn(s: Session) -> Bool { return now - s.lastSeen > maxIdleMs })
+  let _ = Fs.writeText(path: "sessions.json", text: Json.write(value: JList(List.map(list: active, f: toJson)), indent: 2) + "\n")
+  if List.len(expired) > 0 {
+    let lines = List.map(list: expired, f: fn(s: Session) -> Str { return s.id + " " + s.user + "\n" })
+    let _ = Fs.appendText(path: "expired.log", text: Str.join(parts: lines, sep: ""))
+  }
+  return Ok({ active: List.len(active), expired: List.len(expired) })
+}

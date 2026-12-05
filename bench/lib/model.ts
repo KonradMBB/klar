@@ -8,14 +8,29 @@ import type { AttemptResult } from "./table.ts";
 export type LiveOptions = { model: string; effort: string; maxRounds: number };
 
 const FEEDBACK_LIMIT = 4000;
+const KLAR_EFFECT_NOTE: Record<string, string> = {
+  $clock: "Clock.now() returns, call by call",
+  $rng: "Random.int returns, call by call",
+};
+
+const EFFECT_MARKER = /^\$(root|clock|rng|sleep|print)$/;
+const isEffectArg = (a: unknown) =>
+  a !== null && typeof a === "object" && !Array.isArray(a) && Object.keys(a).length === 1 && EFFECT_MARKER.test(Object.keys(a)[0]!);
 
 export function taskPrompt(variant: Variant, task: Task): string {
   const files = requiredFiles(task, variant);
-  const multi = task.modules !== null;
+  // Klar has no imports: a task with one required module is one file, named after the module
+  const multi = task.modules !== null && !(variant.lang === "klar" && task.modules.length === 1);
   const examples = task.publicCases
     .map((c) => {
       const f = task.functions[c.fn ?? Object.keys(task.functions)[0]!]!;
-      let line = `- ${f[variant.lang]}(${c.args.map((a) => JSON.stringify(a)).join(", ")}) → ${JSON.stringify(c.expected)}`;
+      // Klar gets effects from its runtime: the test's clock, randomness, files and console are not arguments
+      const args = variant.lang === "klar" ? c.args.filter((a) => !isEffectArg(a)) : c.args;
+      let line = `- ${f[variant.lang]}(${args.map((a) => JSON.stringify(a)).join(", ")}) → ${JSON.stringify(c.expected)}`;
+      if (variant.lang === "klar") {
+        const fx = c.args.filter(isEffectArg).map((a) => Object.entries(a as object)[0]!).filter(([k]) => k === "$clock" || k === "$rng");
+        for (const [k, v] of fx) line += `\n  ${KLAR_EFFECT_NOTE[k]}: ${JSON.stringify(v)}`;
+      }
       if (c.files) line += `\n  files before: ${JSON.stringify(c.files)}`;
       if (c.expected_files) line += `\n  files after: ${JSON.stringify(c.expected_files)}`;
       if (c.expected_calls) line += `\n  calls: ${JSON.stringify(c.expected_calls)}`;
@@ -41,13 +56,14 @@ export function taskPrompt(variant: Variant, task: Task): string {
     ].join(" ")
     : "Answer with exactly one fenced code block tagged `" + variant.fence +
       "` that contains the complete file. When you get compiler or test feedback, answer with the complete corrected file.";
+  const effectsExtra = variant.lang === "klar"
+    ? "This task has effects. In Klar they are not parameters: declare them with `uses` and use the standard library. The task's `root` directory is the program's working directory (`root/logs` is `logs/`), `clock()` is `Clock.now()`, `rng(lo, hi)` is `Random.int(from: lo, to: hi)`, `sleep(ms)` is `Clock.sleep(ms)` and printing (`out`, `print`) is `Console.print(text)`. The tests below list the values the clock and random numbers return, and the calls they expect."
+    : "This task has effects (files, time, randomness or printing). Use them only through the parameters and paths described above; this replaces the rule that the public function is pure.";
   // Explicit overrides of style-guide rules that a task cannot follow (every language gets the same).
   const extras: string[] = [];
   if (project) extras.push("Keep the existing project's file structure, conventions and style; where they differ from the style guide above (one file, result types, ...), the project wins.");
   else if (multi) extras.push("This task is split into several files, as required above; this replaces the one-file rule of the style guide.");
-  if (task.effects) {
-    extras.push("This task has effects (files, time, randomness or printing). Use them only through the parameters and paths described above; this replaces the rule that the public function is pure.");
-  }
+  if (task.effects) extras.push(effectsExtra);
   if (task.nodeModules && variant.lang === "typescript") {
     extras.push("For this task you may import `node:fs` and `node:path` (and only those); this replaces the no-imports rule.");
   }
@@ -83,10 +99,11 @@ export function taskPrompt(variant: Variant, task: Task): string {
 export function extractFiles(text: string, variant: Variant, task: Task): Record<string, string> | null {
   const blocks = [...text.matchAll(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g)];
   if (blocks.length === 0) return null;
-  if (task.modules === null) {
+  const oneFile = task.modules === null || (variant.lang === "klar" && task.modules.length === 1);
+  if (oneFile) {
     const tags = variant.lang === "python" ? ["python", "py"] : variant.lang === "klar" ? ["klar", "rust"] : ["ts", "typescript"];
     const tagged = blocks.filter((b) => tags.includes((b[1] ?? "").toLowerCase()));
-    return { [`solution${variant.ext}`]: (tagged.at(-1) ?? blocks.at(-1))![2] ?? "" };
+    return { [`${task.modules?.[0] ?? "solution"}${variant.ext}`]: (tagged.at(-1) ?? blocks.at(-1))![2] ?? "" };
   }
   const files: Record<string, string> = {};
   const header = new RegExp(`^\\s*(?:#|//)\\s*file:\\s*([\\w./-]+)\\s*$`);

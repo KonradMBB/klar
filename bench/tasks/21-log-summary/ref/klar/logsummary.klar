@@ -1,0 +1,102 @@
+type Summary = { hours: Int, errors: Int, skipped: Int }
+
+type SummaryError = | NoLogs
+
+type LineKind =
+  | ErrorAt(hour: Str)
+  | Other
+  | Invalid
+
+fn endsWith(text: Str, suffix: Str) -> Bool {
+  let n = Str.len(text)
+  let m = Str.len(suffix)
+  return n >= m && Str.slice(text: text, from: n - m, to: n) == suffix
+}
+
+fn isDigit(c: Str) -> Bool {
+  return c >= "0" && c <= "9"
+}
+
+// YYYY-MM-DDTHH:MM:SS, digits in the digit places
+fn validTimestamp(ts: Str) -> Bool {
+  let shape = Str.chars("dddd-dd-ddTdd:dd:dd")
+  let chars = Str.chars(ts)
+  if List.len(chars) != List.len(shape) { return false }
+  var i = 0
+  for c in chars {
+    let s = Option.unwrapOr(option: List.get(list: shape, index: i), fallback: "")
+    if s == "d" {
+      if !isDigit(c) { return false }
+    } else if c != s {
+      return false
+    }
+    i = i + 1
+  }
+  return true
+}
+
+fn classify(line: Str) -> LineKind {
+  if Str.len(line) < 21 { return Invalid }
+  let ts = Str.slice(text: line, from: 0, to: 19)
+  if !validTimestamp(ts) || Str.slice(text: line, from: 19, to: 20) != " " { return Invalid }
+  let rest = Str.slice(text: line, from: 20, to: Str.len(line))
+  let level = Option.unwrapOr(option: List.get(list: Str.split(text: rest, sep: " "), index: 0), fallback: "")
+  if level == "ERROR" { return ErrorAt(Str.slice(text: ts, from: 0, to: 13)) }
+  if level == "INFO" || level == "WARN" { return Other }
+  return Invalid
+}
+
+fn summarizeLogs() -> Result<Summary, SummaryError>
+  uses [Fs.read("logs/"), Fs.write("report.txt")]
+{
+  if !Fs.isDir("logs") { return Err(NoLogs) }
+  var names: List<Str> = []
+  match Fs.list("logs") {
+    Ok(found) => { names = found }
+    Err(_) => { return Err(NoLogs) }
+  }
+  var perHour: Map<Str, Int> = Map.empty()
+  var errors = 0
+  var skipped = 0
+  for name in names {
+    let path = "logs/" + name
+    if endsWith(text: name, suffix: ".log") && !Fs.isDir(path) {
+      let text = Option.unwrapOr(option: optionOf(Fs.readText(path)), fallback: "")
+      for raw in Str.split(text: text, sep: "\n") {
+        var line = raw
+        if endsWith(text: line, suffix: "\r") { line = Str.slice(text: line, from: 0, to: Str.len(line) - 1) }
+        if line != "" {
+          match classify(line) {
+            ErrorAt(hour) => {
+              errors = errors + 1
+              perHour = Map.set(map: perHour, key: hour, value: Option.unwrapOr(option: Map.get(map: perHour, key: hour), fallback: 0) + 1)
+            }
+            Other => { }
+            Invalid => { skipped = skipped + 1 }
+          }
+        }
+      }
+    }
+  }
+  var report = ""
+  for hour in Map.keys(perHour) {
+    report = report + hour + " " + Int.toStr(Option.unwrapOr(option: Map.get(map: perHour, key: hour), fallback: 0)) + "\n"
+  }
+  report = report + "skipped " + Int.toStr(skipped) + "\n"
+  let _ = Fs.writeText(path: "report.txt", text: report)
+  return Ok({ hours: Map.len(perHour), errors: errors, skipped: skipped })
+}
+
+fn optionOf(r: Result<Str, IoError>) -> Option<Str> {
+  match r {
+    Ok(text) => { return Some(text) }
+    Err(_) => { return None }
+  }
+}
+
+examples classify {
+  classify("2026-03-01T10:15:00 ERROR disk full") == ErrorAt("2026-03-01T10")
+  classify("2026-03-01T10:15:00 INFO") == Other
+  classify("2026-03-01T10:15:00 DEBUG x") == Invalid
+  classify("broken line") == Invalid
+}

@@ -11,8 +11,10 @@
       "typescript": "importCsv",
       "signature": {
         "python": "def import_csv(root: str) -> Ok | Err  # value: ImportStats; error: \"NO_INPUT\" | \"BAD_HEADER\"",
-        "typescript": "export function importCsv(root: string): Result<ImportStats, \"NO_INPUT\" | \"BAD_HEADER\">"
-      }
+        "typescript": "export function importCsv(root: string): Result<ImportStats, \"NO_INPUT\" | \"BAD_HEADER\">",
+        "klar": "type ImportStats = { imported: Int, rejected: Int }\n\ntype ImportError =\n  | NoInput\n  | BadHeader\n\nfn importCsv() -> Result<ImportStats, ImportError>\n  uses [Fs.read(\"input.csv\"), Fs.write(\"clean.csv\"), Fs.write(\"errors.csv\")]"
+      },
+      "klar": "importCsv"
     }
   },
   "effects": true

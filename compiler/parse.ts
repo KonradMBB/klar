@@ -85,8 +85,8 @@ export function lex(src: string): Tok[] {
         if (d === '"') break;
         if (d === "\\") {
           const e = src[j + 1];
-          const map: Record<string, string> = { '"': '"', "\\": "\\", n: "\n", t: "\t" };
-          if (e === undefined || !(e in map)) err(`unknown escape \\${e ?? ""} (allowed: \\" \\\\ \\n \\t)`);
+          const map: Record<string, string> = { '"': '"', "\\": "\\", n: "\n", t: "\t", r: "\r" };
+          if (e === undefined || !(e in map)) err(`unknown escape \\${e ?? ""} (allowed: \\" \\\\ \\n \\t \\r)`);
           out += map[e!];
           j += 2;
           continue;

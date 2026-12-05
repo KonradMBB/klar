@@ -1,0 +1,82 @@
+type Action = { action: Str, path: Str }
+
+type SyncError = | NoSource
+
+// Removes every empty directory under `dir` (deepest first); returns true when `dir` itself ends up empty.
+fn pruneEmpty(dir: Str) -> Bool
+  uses [Fs.read("dst/"), Fs.write("dst/")]
+{
+  var names: List<Str> = []
+  match Fs.list(dir) {
+    Ok(found) => { names = found }
+    Err(_) => { return false }
+  }
+  var empty = true
+  for name in names {
+    let path = dir + "/" + name
+    if Fs.isDir(path) {
+      if pruneEmpty(path) {
+        let _ = Fs.remove(path)
+      } else {
+        empty = false
+      }
+    } else {
+      empty = false
+    }
+  }
+  return empty
+}
+
+fn filesUnder(dir: Str) -> List<Str>
+  uses [Fs.read("src/"), Fs.read("dst/")]
+{
+  match Fs.walk(dir) {
+    Ok(files) => { return files }
+    Err(_) => { return [] }
+  }
+}
+
+fn sameContent(a: Str, b: Str) -> Bool
+  uses [Fs.read("src/"), Fs.read("dst/")]
+{
+  match (Fs.readText(a), Fs.readText(b)) {
+    (Ok(x), Ok(y)) => { return x == y }
+    _ => { return false }
+  }
+}
+
+fn syncDirs() -> Result<List<Action>, SyncError>
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  if !Fs.isDir("src") { return Err(NoSource) }
+  if !Fs.isDir("dst") {
+    let _ = Fs.remove("dst")
+    let _ = Fs.makeDir("dst")
+  }
+  let source = filesUnder("src")
+  let target = filesUnder("dst")
+  var actions: List<Action> = []
+  for rel in target {
+    if !List.contains(list: source, item: rel) {
+      let _ = Fs.remove("dst/" + rel)
+      actions = List.push(list: actions, item: { action: "delete", path: rel })
+    }
+  }
+  for rel in source {
+    let to = "dst/" + rel
+    let existed = List.contains(list: target, item: rel)
+    if !existed || !sameContent(a: "src/" + rel, b: to) {
+      // a directory may stand where the file must go: its files were deleted above, only empty directories remain
+      if Fs.isDir(to) {
+        let _ = pruneEmpty(to)
+        let _ = Fs.remove(to)
+      }
+      let _ = Fs.copy(from: "src/" + rel, to: to)
+      var kind = "copy"
+      if existed { kind = "update" }
+      actions = List.push(list: actions, item: { action: kind, path: rel })
+    }
+  }
+  let _ = pruneEmpty("dst")
+  return Ok(List.sortBy(list: actions, key: fn(a: Action) -> Str { return a.path }))
+}

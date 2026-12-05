@@ -1,0 +1,177 @@
+type ImportStats = { imported: Int, rejected: Int }
+
+type ImportError =
+  | NoInput
+  | BadHeader
+
+type Row = { id: Int, line: Str }
+
+fn charAt(chars: List<Str>, i: Int) -> Str {
+  return Option.unwrapOr(option: List.get(list: chars, index: i), fallback: "")
+}
+
+// Fields of one row, or None when a quote is broken. A quoted field starts right after a comma.
+fn splitRow(line: Str) -> Option<List<Str>> {
+  let chars = Str.chars(line)
+  let n = List.len(chars)
+  var fields: List<Str> = []
+  var current = ""
+  var inQuotes = false
+  var closed = false
+  var skip = false
+  var atStart = true
+  var i = 0
+  for c in chars {
+    if skip {
+      skip = false
+    } else if inQuotes {
+      if c == "\"" {
+        if charAt(chars: chars, i: i + 1) == "\"" {
+          current = current + "\""
+          skip = true
+        } else {
+          inQuotes = false
+          closed = true
+        }
+      } else {
+        current = current + c
+      }
+    } else if closed {
+      if c != "," { return None }
+      fields = List.push(list: fields, item: current)
+      current = ""
+      closed = false
+      atStart = true
+    } else if c == "\"" && atStart {
+      inQuotes = true
+      atStart = false
+    } else if c == "," {
+      fields = List.push(list: fields, item: current)
+      current = ""
+      atStart = true
+    } else {
+      current = current + c
+      atStart = false
+    }
+    i = i + 1
+  }
+  if inQuotes { return None }
+  return Some(List.push(list: fields, item: current))
+}
+
+fn allDigits(text: Str) -> Bool {
+  if text == "" { return false }
+  for c in Str.chars(text) {
+    if c < "0" || c > "9" { return false }
+  }
+  return true
+}
+
+fn validId(text: Str) -> Bool {
+  return allDigits(text) && !Str.startsWith(text: text, prefix: "0")
+}
+
+fn trimSpaces(text: Str) -> Str {
+  let chars = Str.chars(text)
+  var from = 0
+  var to = List.len(chars)
+  // only the space character is trimmed (not tabs); each pass can move a bound by one place
+  for _ in chars {
+    if from < to && charAt(chars: chars, i: from) == " " { from = from + 1 }
+    if to > from && charAt(chars: chars, i: to - 1) == " " { to = to - 1 }
+  }
+  return Str.slice(text: text, from: from, to: to)
+}
+
+fn validEmail(email: Str) -> Bool {
+  if Str.contains(text: email, part: " ") { return false }
+  let parts = Str.split(text: email, sep: "@")
+  if List.len(parts) != 2 { return false }
+  let local = charAtList(parts: parts, i: 0)
+  let domain = charAtList(parts: parts, i: 1)
+  if local == "" || Str.len(domain) < 3 { return false }
+  return Str.contains(text: Str.slice(text: domain, from: 1, to: Str.len(domain) - 1), part: ".")
+}
+
+fn charAtList(parts: List<Str>, i: Int) -> Str {
+  return Option.unwrapOr(option: List.get(list: parts, index: i), fallback: "")
+}
+
+// amount in cents, or None: digits, optionally a dot and exactly two digits; no leading zeros
+fn cents(amount: Str) -> Option<Int> {
+  let parts = Str.split(text: amount, sep: ".")
+  let whole = charAtList(parts: parts, i: 0)
+  if !allDigits(whole) || (Str.len(whole) > 1 && Str.startsWith(text: whole, prefix: "0")) { return None }
+  let base = Str.toInt(whole)? * 100
+  if List.len(parts) == 1 { return Some(base) }
+  let frac = charAtList(parts: parts, i: 1)
+  if List.len(parts) != 2 || Str.len(frac) != 2 || !allDigits(frac) { return None }
+  return Some(base + Str.toInt(frac)?)
+}
+
+fn quoteName(name: Str) -> Str {
+  if Str.contains(text: name, part: ",") || Str.contains(text: name, part: "\"") {
+    return "\"" + Str.join(parts: Str.split(text: name, sep: "\""), sep: "\"\"") + "\""
+  }
+  return name
+}
+
+fn importCsv() -> Result<ImportStats, ImportError>
+  uses [Fs.read("input.csv"), Fs.write("clean.csv"), Fs.write("errors.csv")]
+{
+  var text = ""
+  match Fs.readText("input.csv") {
+    Ok(t) => { text = t }
+    Err(_) => { return Err(NoInput) }
+  }
+  var lineNo = 0
+  var headerSeen = false
+  var accepted: List<Row> = []
+  var errors = ""
+  var rejected = 0
+  var seen: Map<Str, Bool> = Map.empty()
+  for raw in Str.split(text: text, sep: "\n") {
+    lineNo = lineNo + 1
+    var line = raw
+    if Str.len(line) > 0 && Str.slice(text: line, from: Str.len(line) - 1, to: Str.len(line)) == "\r" {
+      line = Str.slice(text: line, from: 0, to: Str.len(line) - 1)
+    }
+    if line != "" {
+      if !headerSeen {
+        if lineNo != 1 || line != "id,name,email,amount" { return Err(BadHeader) }
+        headerSeen = true
+      } else {
+        var problem = ""
+        var fields: List<Str> = []
+        match splitRow(line) {
+          Some(f) => { fields = f }
+          None => { problem = "BAD_ROW" }
+        }
+        if problem == "" && List.len(fields) != 4 { problem = "BAD_ROW" }
+        let id = charAtList(parts: fields, i: 0)
+        let name = trimSpaces(charAtList(parts: fields, i: 1))
+        let email = charAtList(parts: fields, i: 2)
+        let amount = cents(charAtList(parts: fields, i: 3))
+        if problem == "" && !validId(id) { problem = "BAD_ID" }
+        if problem == "" && Map.get(map: seen, key: id) != None { problem = "DUPLICATE_ID" }
+        if problem == "" && name == "" { problem = "BAD_NAME" }
+        if problem == "" && !validEmail(email) { problem = "BAD_EMAIL" }
+        if problem == "" && amount == None { problem = "BAD_AMOUNT" }
+        if problem == "" {
+          seen = Map.set(map: seen, key: id, value: true)
+          let text = id + "," + quoteName(name) + "," + email + "," + Int.toStr(Option.unwrapOr(option: amount, fallback: 0)) + "\n"
+          accepted = List.push(list: accepted, item: { id: Option.unwrapOr(option: Str.toInt(id), fallback: 0), line: text })
+        } else {
+          errors = errors + Int.toStr(lineNo) + "," + problem + "\n"
+          rejected = rejected + 1
+        }
+      }
+    }
+  }
+  if !headerSeen { return Err(BadHeader) }
+  let sorted = List.sortBy(list: accepted, key: fn(r: Row) -> Int { return r.id })
+  let clean = Str.join(parts: List.map(list: sorted, f: fn(r: Row) -> Str { return r.line }), sep: "")
+  let _ = Fs.writeText(path: "clean.csv", text: "id,name,email,amount_cents\n" + clean)
+  let _ = Fs.writeText(path: "errors.csv", text: "line,error\n" + errors)
+  return Ok({ imported: List.len(accepted), rejected: rejected })
+}

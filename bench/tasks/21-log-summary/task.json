@@ -11,8 +11,10 @@
       "typescript": "summarizeLogs",
       "signature": {
         "python": "def summarize_logs(root: str) -> Ok | Err  # value: Summary; error: \"NO_LOGS\"",
-        "typescript": "export function summarizeLogs(root: string): Result<Summary, \"NO_LOGS\">"
-      }
+        "typescript": "export function summarizeLogs(root: string): Result<Summary, \"NO_LOGS\">",
+        "klar": "type Summary = { hours: Int, errors: Int, skipped: Int }\n\ntype SummaryError = | NoLogs\n\nfn summarizeLogs() -> Result<Summary, SummaryError>\n  uses [Fs.read(\"logs/\"), Fs.write(\"report.txt\")]"
+      },
+      "klar": "summarizeLogs"
     }
   },
   "effects": true

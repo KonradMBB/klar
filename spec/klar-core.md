@@ -8,7 +8,7 @@ Klar is a small, strict language for code written by AI and reviewed by humans. 
 - Comments: `// to end of line`. No block comments.
 - Names: `lowerCamel` for functions, parameters, variables and record fields; `UpperCamel` for types and union variants.
 - Keywords: `type fn let var return if else for in match uses requires ensures examples import pub true false`.
-- Literals: `42`, `-7`, `3.25`, `"text"` (escapes `\" \\ \n \t`), `true`, `false`.
+- Literals: `42`, `-7`, `3.25`, `"text"` (escapes `\" \\ \n \t \r`), `true`, `false`.
 
 ## 2. Types
 

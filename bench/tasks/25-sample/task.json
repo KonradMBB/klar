@@ -10,8 +10,10 @@
       "typescript": "sample",
       "signature": {
         "python": "def sample(items: list[str], k: int, rng: Callable[[int, int], int]) -> Ok | Err  # value: list[str]; error: \"INVALID_K\"",
-        "typescript": "export function sample(items: readonly string[], k: number, rng: (lo: number, hi: number) => number): Result<string[], \"INVALID_K\">"
-      }
+        "typescript": "export function sample(items: readonly string[], k: number, rng: (lo: number, hi: number) => number): Result<string[], \"INVALID_K\">",
+        "klar": "type SampleError = | InvalidK\n\nfn sample(items: List<Str>, k: Int) -> Result<List<Str>, SampleError>\n  uses [Random]"
+      },
+      "klar": "sample"
     }
   },
   "effects": true

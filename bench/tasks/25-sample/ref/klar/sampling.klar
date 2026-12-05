@@ -1,0 +1,25 @@
+type SampleError = | InvalidK
+
+fn sample(items: List<Str>, k: Int) -> Result<List<Str>, SampleError>
+  uses [Random]
+{
+  let n = List.len(items)
+  if k < 0 || k > n { return Err(InvalidK) }
+  // lists are immutable and have no "set at index", so the working copy is a map from index to item
+  var a: Map<Int, Str> = Map.empty()
+  var i = 0
+  for item in items {
+    a = Map.set(map: a, key: i, value: item)
+    i = i + 1
+  }
+  var chosen: List<Str> = []
+  for step in List.range(from: 0, to: k) {
+    let last = n - 1 - step
+    let j = Random.int(from: 0, to: last)
+    let atLast = Option.unwrapOr(option: Map.get(map: a, key: last), fallback: "")
+    let atJ = Option.unwrapOr(option: Map.get(map: a, key: j), fallback: "")
+    a = Map.set(map: Map.set(map: a, key: last, value: atJ), key: j, value: atLast)
+    chosen = List.push(list: chosen, item: atJ)
+  }
+  return Ok(chosen)
+}

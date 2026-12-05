@@ -1,0 +1,43 @@
+type GameError =
+  | InvalidPlayers
+  | InvalidTarget
+
+fn hasDuplicate(names: List<Str>) -> Bool {
+  var seen: Map<Str, Bool> = Map.empty()
+  for n in names {
+    if Map.get(map: seen, key: n) != None { return true }
+    seen = Map.set(map: seen, key: n, value: true)
+  }
+  return false
+}
+
+// One roll of the player at `index`; the game has no fixed length, so it continues by recursion (Klar has no while).
+fn roll(players: List<Str>, target: Int, totals: Map<Str, Int>, index: Int) -> Str
+  uses [Random, Console]
+{
+  let name = Option.unwrapOr(option: List.get(list: players, index: index), fallback: "")
+  let total = Option.unwrapOr(option: Map.get(map: totals, key: name), fallback: 0)
+  let die = Random.int(from: 1, to: 6)
+  var next = total + die
+  if next > target {
+    next = Int.max(a: 0, b: target - (next - target))
+    Console.print(name + " rolls " + Int.toStr(die) + ", bounces to " + Int.toStr(next))
+  } else {
+    Console.print(name + " rolls " + Int.toStr(die) + ", total " + Int.toStr(next))
+  }
+  if next == target {
+    Console.print(name + " wins")
+    return name
+  }
+  let updated = Map.set(map: totals, key: name, value: next)
+  if die == 6 { return roll(players: players, target: target, totals: updated, index: index) }
+  return roll(players: players, target: target, totals: updated, index: (index + 1) % List.len(players))
+}
+
+fn play(players: List<Str>, target: Int) -> Result<Str, GameError>
+  uses [Random, Console]
+{
+  if List.len(players) < 2 || hasDuplicate(players) { return Err(InvalidPlayers) }
+  if target < 1 { return Err(InvalidTarget) }
+  return Ok(roll(players: players, target: target, totals: Map.empty(), index: 0))
+}

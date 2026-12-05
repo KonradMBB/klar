@@ -10,8 +10,10 @@
       "typescript": "runCache",
       "signature": {
         "python": "def run_cache(ops: list[Op], ttl_ms: int, max_size: int, clock: Callable[[], int]) -> list[object]",
-        "typescript": "export function runCache(ops: readonly Op[], ttl_ms: number, max_size: number, clock: () => number): unknown[]"
-      }
+        "typescript": "export function runCache(ops: readonly Op[], ttl_ms: number, max_size: number, clock: () => number): unknown[]",
+        "klar": "// a field missing from the input reads as None (Option) or JNull (Json)\ntype Op = { op: Str, key: Option<Str>, value: Json }\n\nfn runCache(ops: List<Op>, ttlMs: Int, maxSize: Int) -> List<Json>\n  uses [Clock]"
+      },
+      "klar": "runCache"
     }
   },
   "effects": true

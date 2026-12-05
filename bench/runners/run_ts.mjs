@@ -14,6 +14,15 @@ const cases = JSON.parse(readFileSync(casesPath, "utf8"))[which];
 const report = { passed: 0, total: cases.length, failures: [] };
 
 const functions = {};
+const effectSetters = {};
+const EFFECT_MARKERS = ["$root", "$clock", "$rng", "$sleep", "$print"];
+const markerOf = (v) =>
+  v !== null && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 1 && EFFECT_MARKERS.includes(Object.keys(v)[0])
+    ? Object.keys(v)[0]
+    : null;
+const missing = (what) => () => {
+  throw new Error(`this test gives the program no ${what}`);
+};
 try {
   for (const [key, ref] of Object.entries(fnMap)) {
     const mod = await import(pathToFileURL(join(dir, `${ref.module}.js`)).href);
@@ -21,6 +30,8 @@ try {
       throw new Error(`exported function "${ref.function}" not found in ${ref.module}.ts`);
     }
     functions[key] = mod[ref.function];
+    // Klar modules take effects (clock, randomness, files...) from their runtime, not from parameters
+    if (typeof mod.$$setEffects === "function") effectSetters[key] = mod.$$setEffects;
   }
 } catch (err) {
   report.load_error = String(err?.message ?? err);
@@ -94,7 +105,20 @@ for (const c of cases) {
       mkdirSync(dirname(join(root, rel)), { recursive: true });
       writeFileSync(join(root, rel), text);
     }
-    const raw = functions[c.fn ?? ""](...makeArgs(c, root, calls));
+    let args = makeArgs(c, root, calls);
+    const setEffects = effectSetters[c.fn ?? ""];
+    if (setEffects) {
+      // Klar: marker arguments become the program's working directory, clock, randomness, sleep and console
+      const fx = { root, clock: missing("clock"), rng: missing("random numbers"), sleep: missing("sleep"), print: missing("console") };
+      const keys = { $clock: "clock", $rng: "rng", $sleep: "sleep", $print: "print" };
+      args = args.filter((a, i) => {
+        const m = markerOf(c.args[i]);
+        if (m && keys[m]) fx[keys[m]] = a;
+        return m === null;
+      });
+      setEffects(fx);
+    }
+    const raw = functions[c.fn ?? ""](...args);
     // undefined is not JSON: report it instead of silently dropping it
     const actual = raw === undefined ? "<undefined>" : JSON.parse(JSON.stringify(raw));
     if (!isDeepStrictEqual(actual, c.expected)) {

@@ -11,8 +11,10 @@
       "typescript": "syncDirs",
       "signature": {
         "python": "def sync_dirs(root: str) -> Ok | Err  # value: list[Action]; error: \"NO_SOURCE\"",
-        "typescript": "export function syncDirs(root: string): Result<Action[], \"NO_SOURCE\">"
-      }
+        "typescript": "export function syncDirs(root: string): Result<Action[], \"NO_SOURCE\">",
+        "klar": "type Action = { action: Str, path: Str }\n\ntype SyncError = | NoSource\n\nfn syncDirs() -> Result<List<Action>, SyncError>\n  uses [Fs.read(\"src/\"), Fs.read(\"dst/\"), Fs.write(\"dst/\")]"
+      },
+      "klar": "syncDirs"
     }
   },
   "effects": true

@@ -507,8 +507,19 @@ export function emit(items: Item[], runtimeUrl: string): { js: string; errors: K
     out.push(func(it.name, it.params, it.ret, it.body, it.requires, it.ensures, it));
     out.push(`export { $${it.name} as ${JSON.stringify("$klar_" + it.name)} };`);
     const grants = parseUses(it, () => {}).map((g) => ({ kind: g.kind, path: g.path }));
-    out.push(`const $$x_${it.name} = R.exported($${it.name}, ${JSON.stringify(grants)});\nexport { $$x_${it.name} as ${JSON.stringify(it.name)} };`);
+    const sig = { params: it.params.map((p) => p.type), ret: it.ret ?? { kind: "tuple", items: [] } };
+    out.push(`const $$x_${it.name} = R.exported($${it.name}, ${JSON.stringify(grants)}, ${JSON.stringify(sig)}, $$types);\nexport { $$x_${it.name} as ${JSON.stringify(it.name)} };`);
   }
+  // type declarations for the JSON boundary (records, unions, aliases), by name
+  const typeTable: Record<string, unknown> = {};
+  for (const it of items) {
+    if (it.kind !== "type") continue;
+    const b = it.body;
+    typeTable[it.name] = b.kind === "record" ? { kind: "record", params: it.params, fields: b.fields.map((f) => [f.name, f.type]) }
+      : b.kind === "union" ? { kind: "union", params: it.params, variants: b.variants.map((v) => [v.name, v.fields.map((f) => [f.name, f.type])]) }
+      : { kind: "alias", params: it.params, type: b.type };
+  }
+  out.splice(1, 0, `const $$types = ${JSON.stringify(typeTable)};`);
   tparams = new Set();
   const examples: string[] = [];
   for (const it of items) {

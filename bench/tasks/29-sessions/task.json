@@ -11,8 +11,10 @@
       "typescript": "expireSessions",
       "signature": {
         "python": "def expire_sessions(root: str, max_idle_ms: int, clock: Callable[[], int]) -> Ok | Err  # value: Counts; error: \"NO_FILE\" | \"BAD_FILE\"",
-        "typescript": "export function expireSessions(root: string, max_idle_ms: number, clock: () => number): Result<Counts, \"NO_FILE\" | \"BAD_FILE\">"
-      }
+        "typescript": "export function expireSessions(root: string, max_idle_ms: number, clock: () => number): Result<Counts, \"NO_FILE\" | \"BAD_FILE\">",
+        "klar": "type Counts = { active: Int, expired: Int }\n\ntype SessionError =\n  | NoFile\n  | BadFile\n\nfn expireSessions(maxIdleMs: Int) -> Result<Counts, SessionError>\n  uses [Fs.read(\"sessions.json\"), Fs.write(\"sessions.json\"), Fs.write(\"expired.log\"), Clock]"
+      },
+      "klar": "expireSessions"
     }
   },
   "effects": true

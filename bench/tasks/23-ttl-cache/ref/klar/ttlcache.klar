@@ -1,0 +1,58 @@
+// a field missing from the input reads as None (Option) or JNull (Json)
+type Op = { op: Str, key: Option<Str>, value: Json }
+
+type Entry = { key: Str, value: Json, stored: Int, used: Int }
+
+fn withoutKey(entries: List<Entry>, key: Str) -> List<Entry> {
+  return List.filter(list: entries, keep: fn(e: Entry) -> Bool { return e.key != key })
+}
+
+fn find(entries: List<Entry>, key: Str) -> Option<Entry> {
+  for e in entries {
+    if e.key == key { return Some(e) }
+  }
+  return None
+}
+
+fn dropLeastUsed(entries: List<Entry>) -> List<Entry> {
+  let byUse = List.sortBy(list: entries, key: fn(e: Entry) -> Int { return e.used })
+  match List.get(list: byUse, index: 0) {
+    Some(oldest) => { return withoutKey(entries: entries, key: oldest.key) }
+    None => { return entries }
+  }
+}
+
+fn runCache(ops: List<Op>, ttlMs: Int, maxSize: Int) -> List<Json>
+  uses [Clock]
+{
+  var entries: List<Entry> = []
+  var results: List<Json> = []
+  var tick = 0
+  for op in ops {
+    let now = Clock.now()
+    tick = tick + 1
+    entries = List.filter(list: entries, keep: fn(e: Entry) -> Bool { return now - e.stored < ttlMs })
+    let key = Option.unwrapOr(option: op.key, fallback: "")
+    if op.op == "put" {
+      match find(entries: entries, key: key) {
+        Some(_) => { entries = withoutKey(entries: entries, key: key) }
+        None => {
+          if List.len(entries) >= maxSize { entries = dropLeastUsed(entries) }
+        }
+      }
+      entries = List.push(list: entries, item: { key: key, value: op.value, stored: now, used: tick })
+      results = List.push(list: results, item: JNull)
+    } else if op.op == "get" {
+      match find(entries: entries, key: key) {
+        Some(e) => {
+          entries = List.push(list: withoutKey(entries: entries, key: key), item: { ...e, used: tick })
+          results = List.push(list: results, item: e.value)
+        }
+        None => { results = List.push(list: results, item: JNull) }
+      }
+    } else {
+      results = List.push(list: results, item: JInt(List.len(entries)))
+    }
+  }
+  return results
+}

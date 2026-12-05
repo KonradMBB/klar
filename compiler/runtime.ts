@@ -275,11 +275,130 @@ export function setEffects(e: Partial<typeof effects>): void {
   Object.assign(effects, e);
 }
 
-/** Wraps a Klar function for callers outside Klar (the benchmark): JSON in, JSON out. Its `uses` become the grants. */
-export function exported(f: Function, grants: Grant[] = []): Function {
+// ---------- typed JSON boundary ----------
+// Types as the parser writes them: { kind: "name", name, args } | { kind: "tuple", items } | { kind: "fn", ... }.
+type TypeAst = { kind: string; name?: string; args?: TypeAst[]; items?: TypeAst[] };
+type TypeDecl =
+  | { kind: "record"; params: string[]; fields: [string, TypeAst][] }
+  | { kind: "union"; params: string[]; variants: [string, [string, TypeAst][]][] }
+  | { kind: "alias"; params: string[]; type: TypeAst };
+type Env = Map<string, TypeAst>;
+type Table = Record<string, TypeDecl>;
+
+function resolve(t: TypeAst, env: Env): TypeAst {
+  return t.kind === "name" && env.has(t.name!) ? env.get(t.name!)! : t;
+}
+function bind(decl: TypeDecl, t: TypeAst, env: Env): Env {
+  return new Map(decl.params.map((p, i) => [p, resolve(t.args?.[i] ?? { kind: "any" }, env)]));
+}
+
+export function jsonFromJs(v: unknown): unknown {
+  if (v === null || v === undefined) return variant("JNull", {});
+  if (typeof v === "boolean") return variant("JBool", { value: v });
+  if (typeof v === "number") return Number.isInteger(v) ? variant("JInt", { value: v }) : variant("JDec", { value: v });
+  if (typeof v === "string") return variant("JStr", { value: v });
+  if (Array.isArray(v)) return variant("JList", { items: v.map(jsonFromJs) });
+  return variant("JObj", { fields: Object.entries(v as object).map(([k, x]) => [k, jsonFromJs(x)]) });
+}
+export function jsonToJs(v: unknown): unknown {
+  if (!(v instanceof KVariant)) return toJson(v);
+  const f = v.fields as Record<string, unknown>;
+  switch (v.tag) {
+    case "JNull": return null;
+    case "JBool": case "JInt": case "JDec": case "JStr": return f.value;
+    case "JList": return (f.items as unknown[]).map(jsonToJs);
+    case "JObj": return Object.fromEntries((f.fields as [string, unknown][]).map(([k, x]) => [k, jsonToJs(x)]));
+  }
+  return toJson(v);
+}
+
+/** JSON value → Klar value of type t. A missing record field reads as null (None, JNull). */
+export function decode(t: TypeAst, v: unknown, table: Table, env: Env = new Map()): unknown {
+  t = resolve(t, env);
+  if (t.kind === "tuple") return Array.isArray(v) ? v.map((x, i) => decode(t.items![i] ?? { kind: "any" }, x, table, env)) : v;
+  if (t.kind !== "name") return typeof v === "function" ? v : fromJson(v);
+  const a = t.args ?? [];
+  switch (t.name) {
+    case "Int": case "Dec": case "Str": case "Bool": return v;
+    case "List": return Array.isArray(v) ? v.map((x) => decode(a[0]!, x, table, env)) : v;
+    case "Option": return v === null || v === undefined ? None : Some(decode(a[0]!, v, table, env));
+    case "Result": {
+      const r = v as { ok?: unknown; value?: unknown; error?: unknown };
+      if (r && r.ok === true) return Ok(decode(a[0]!, r.value, table, env));
+      if (r && r.ok === false) return Err(decode(a[1]!, r.error, table, env));
+      return v;
+    }
+    case "Map":
+      if (v === null || typeof v !== "object" || Array.isArray(v)) return v;
+      return new KMap(new Map(Object.entries(v).map(([k, x]) => [k, decode(a[1]!, x, table, env)])));
+    case "Json": return jsonFromJs(v);
+  }
+  const decl = table[t.name!];
+  if (!decl) return fromJson(v);
+  const inner = bind(decl, t, env);
+  if (decl.kind === "alias") return decode(decl.type, v, table, inner);
+  if (decl.kind === "record") {
+    if (v === null || typeof v !== "object" || Array.isArray(v)) return v;
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) out[k] = fromJson(x); // fields the type does not name are kept as they are
+    for (const [k, ft] of decl.fields) out[k] = decode(ft, (v as Record<string, unknown>)[k], table, inner);
+    return out;
+  }
+  // union: a variant without fields is its UPPER_SNAKE name; one with fields is { tag, ...fields }
+  for (const [tag, fields] of decl.variants) {
+    if (fields.length === 0 && v === upperSnake(tag)) return variant(tag, {});
+    const o = v as Record<string, unknown> | null;
+    if (fields.length > 0 && o && typeof o === "object" && o.tag === upperSnake(tag)) {
+      return variant(tag, Object.fromEntries(fields.map(([k, ft]) => [k, decode(ft, o[k], table, inner)])));
+    }
+  }
+  return v;
+}
+
+/** Klar value of type t → JSON value. */
+export function encode(t: TypeAst, v: unknown, table: Table, env: Env = new Map()): unknown {
+  t = resolve(t, env);
+  if (t.kind === "tuple") return Array.isArray(v) ? v.map((x, i) => encode(t.items![i] ?? { kind: "any" }, x, table, env)) : toJson(v);
+  if (t.kind !== "name") return toJson(v);
+  const a = t.args ?? [];
+  switch (t.name) {
+    case "List": return Array.isArray(v) ? v.map((x) => encode(a[0]!, x, table, env)) : toJson(v);
+    case "Option": return v instanceof KSome ? encode(a[0]!, v.value, table, env) : v instanceof KNone ? null : toJson(v);
+    case "Result":
+      if (v instanceof KOk) return { ok: true, value: encode(a[0]!, v.value, table, env) };
+      if (v instanceof KErr) return { ok: false, error: encode(a[1]!, v.error, table, env) };
+      return toJson(v);
+    case "Map":
+      return v instanceof KMap ? Object.fromEntries([...v.m].map(([k, x]) => [String(k), encode(a[1]!, x, table, env)])) : toJson(v);
+    case "Json": return jsonToJs(v);
+  }
+  const decl = table[t.name!];
+  if (!decl) return toJson(v);
+  const inner = bind(decl, t, env);
+  if (decl.kind === "alias") return encode(decl.type, v, table, inner);
+  if (decl.kind === "record") {
+    if (v === null || typeof v !== "object" || Array.isArray(v) || v.constructor !== Object) return toJson(v);
+    const out: Record<string, unknown> = {};
+    const types = new Map(decl.fields);
+    for (const [k, x] of Object.entries(v)) out[k] = types.has(k) ? encode(types.get(k)!, x, table, inner) : toJson(x);
+    return out;
+  }
+  if (v instanceof KVariant) {
+    const fields = decl.variants.find(([tag]) => tag === v.tag)?.[1] ?? [];
+    if (fields.length === 0) return upperSnake(v.tag);
+    return { tag: upperSnake(v.tag), ...Object.fromEntries(fields.map(([k, ft]) => [k, encode(ft, (v.fields as Record<string, unknown>)[k], table, inner)])) };
+  }
+  return toJson(v);
+}
+
+/** Wraps a Klar function for callers outside Klar (the benchmark): JSON in and out by its declared types;
+ *  its `uses` become the program's grants. */
+export function exported(f: Function, grants: Grant[] = [], sig?: { params: TypeAst[]; ret: TypeAst }, table: Table = {}): Function {
   return (...args: unknown[]) => {
     effects.grants = grants;
-    return toJson(f(...args.map((a) => (typeof a === "function" ? a : fromJson(a)))));
+    if (!sig) return toJson(f(...args.map((a) => (typeof a === "function" ? a : fromJson(a)))));
+    const result = f(...args.map((a, i) => (typeof a === "function" ? a : decode(sig.params[i] ?? { kind: "any" }, a, table))));
+    return encode(sig.ret, result, table);
   };
 }
 

@@ -10,8 +10,10 @@
       "typescript": "drawWinners",
       "signature": {
         "python": "def draw_winners(entries: list[Entry], k: int, rng: Callable[[int, int], int]) -> Ok | Err  # value: list[str]; error: \"INVALID_TICKETS\" | \"DUPLICATE_NAME\" | \"INVALID_K\"",
-        "typescript": "export function drawWinners(entries: readonly Entry[], k: number, rng: (lo: number, hi: number) => number): Result<string[], \"INVALID_TICKETS\" | \"DUPLICATE_NAME\" | \"INVALID_K\">"
-      }
+        "typescript": "export function drawWinners(entries: readonly Entry[], k: number, rng: (lo: number, hi: number) => number): Result<string[], \"INVALID_TICKETS\" | \"DUPLICATE_NAME\" | \"INVALID_K\">",
+        "klar": "type Entry = { name: Str, tickets: Int }\n\ntype RaffleError =\n  | InvalidTickets\n  | DuplicateName\n  | InvalidK\n\nfn drawWinners(entries: List<Entry>, k: Int) -> Result<List<Str>, RaffleError>\n  uses [Random]"
+      },
+      "klar": "drawWinners"
     }
   },
   "effects": true

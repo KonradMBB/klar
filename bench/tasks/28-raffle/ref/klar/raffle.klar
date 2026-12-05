@@ -1,0 +1,43 @@
+type Entry = { name: Str, tickets: Int }
+
+type RaffleError =
+  | InvalidTickets
+  | DuplicateName
+  | InvalidK
+
+fn hasDuplicate(entries: List<Entry>) -> Bool {
+  var seen: Map<Str, Bool> = Map.empty()
+  for e in entries {
+    if Map.get(map: seen, key: e.name) != None { return true }
+    seen = Map.set(map: seen, key: e.name, value: true)
+  }
+  return false
+}
+
+fn pick(entries: List<Entry>, r: Int) -> Str {
+  var sum = 0
+  for e in entries {
+    sum = sum + e.tickets
+    if sum >= r { return e.name }
+  }
+  return ""
+}
+
+fn drawWinners(entries: List<Entry>, k: Int) -> Result<List<Str>, RaffleError>
+  uses [Random]
+{
+  for e in entries {
+    if e.tickets < 1 { return Err(InvalidTickets) }
+  }
+  if hasDuplicate(entries) { return Err(DuplicateName) }
+  if k < 0 || k > List.len(entries) { return Err(InvalidK) }
+  var remaining = entries
+  var winners: List<Str> = []
+  for _ in List.range(from: 0, to: k) {
+    let total = List.fold(list: remaining, initial: 0, f: fn(acc: Int, e: Entry) -> Int { return acc + e.tickets })
+    let winner = pick(entries: remaining, r: Random.int(from: 1, to: total))
+    winners = List.push(list: winners, item: winner)
+    remaining = List.filter(list: remaining, keep: fn(e: Entry) -> Bool { return e.name != winner })
+  }
+  return Ok(winners)
+}
