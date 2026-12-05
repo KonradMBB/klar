@@ -1,8 +1,9 @@
 {
   "title": "Card number check (Luhn)",
-  "function": { "python": "is_valid_card", "typescript": "isValidCard" },
+  "function": { "python": "is_valid_card", "typescript": "isValidCard", "klar": "isValidCard" },
   "signature": {
     "python": "def is_valid_card(number: str) -> bool",
-    "typescript": "export function isValidCard(number: string): boolean"
+    "typescript": "export function isValidCard(number: string): boolean",
+    "klar": "fn isValidCard(number: Str) -> Bool"
   }
 }

@@ -1,0 +1,38 @@
+type VersionError = | InvalidVersion
+
+fn parseVersion(text: Str) -> Option<List<Int>> {
+  var parts: List<Int> = []
+  for part in Str.split(text: text, sep: ".") {
+    if part == "" { return None }
+    for c in Str.chars(part) {
+      if c < "0" || c > "9" { return None }
+    }
+    if Str.len(part) > 1 && Str.startsWith(text: part, prefix: "0") { return None }
+    parts = List.push(list: parts, item: Str.toInt(part)?)
+  }
+  return Some(parts)
+}
+
+fn compareParts(left: List<Int>, right: List<Int>) -> Int {
+  let n = Int.max(a: List.len(left), b: List.len(right))
+  for i in List.range(from: 0, to: n) {
+    let x = Option.unwrapOr(option: List.get(list: left, index: i), fallback: 0)
+    let y = Option.unwrapOr(option: List.get(list: right, index: i), fallback: 0)
+    if x < y { return -1 }
+    if x > y { return 1 }
+  }
+  return 0
+}
+
+fn compareVersions(a: Str, b: Str) -> Result<Int, VersionError> {
+  match (parseVersion(a), parseVersion(b)) {
+    (Some(x), Some(y)) => { return Ok(compareParts(left: x, right: y)) }
+    _ => { return Err(InvalidVersion) }
+  }
+}
+
+examples compareVersions {
+  compareVersions(a: "1.2", b: "1.2.0") == Ok(0)
+  compareVersions(a: "1.10", b: "1.9") == Ok(1)
+  compareVersions(a: "1..2", b: "1") == Err(InvalidVersion)
+}

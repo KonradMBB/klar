@@ -1,7 +1,7 @@
 // Tasks, variants and solution evaluation shared by run.ts, manual.ts and report.ts.
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
@@ -11,9 +11,10 @@ export const BENCH = dirname(dirname(fileURLToPath(import.meta.url)));
 export const ROOT = dirname(BENCH);
 const WORK = join(BENCH, ".work");
 const TSC = join(ROOT, "node_modules", "typescript", "bin", "tsc");
+const KLARC = join(ROOT, "compiler", "klarc.ts");
 const TIMEOUT_MS = 20_000;
 
-export type Lang = "python" | "typescript";
+export type Lang = "python" | "typescript" | "klar";
 
 export type Variant = {
   id: string;
@@ -25,17 +26,31 @@ export type Variant = {
   tscFlags: string[]; // extra compiler flags (TypeScript variants only)
 };
 
-// Path A (TS-strict) and Klar join this list in stages 2 and 4.
+// Path A (TS-strict) joins this list in stage 2. Klar (minimal transpiler, compiler/) covers tasks 01-10.
 export const VARIANTS: Variant[] = [
   { id: "python", lang: "python", guide: "guides/python.md", fence: "python", ext: ".py", comment: "#", tscFlags: [] },
   { id: "typescript", lang: "typescript", guide: "guides/typescript.md", fence: "ts", ext: ".ts", comment: "//", tscFlags: [] },
+  { id: "klar", lang: "klar", guide: "guides/klar.md", fence: "klar", ext: ".klar", comment: "//", tscFlags: [] },
 ];
+
+/** The text the model gets as its style guide. Klar: the core spec plus the benchmark appendix. */
+export function guideText(variant: Variant): string {
+  const guide = readFileSync(join(BENCH, variant.guide), "utf8");
+  if (variant.lang !== "klar") return guide;
+  return `${readFileSync(join(ROOT, "spec", "klar-core.md"), "utf8").trimEnd()}\n\n${guide}`;
+}
+
+/** Klar exists only for tasks whose task.json has a Klar function name and signature. */
+export function supports(task: Task, variant: Variant): boolean {
+  return Object.values(task.functions).every((f) => f[variant.lang] !== undefined && f.signature[variant.lang] !== undefined);
+}
 
 export type PublicFunction = {
   module: string;
   python: string;
   typescript: string;
-  signature: Record<Lang, string>;
+  klar?: string;
+  signature: Partial<Record<Lang, string>>;
 };
 
 export type Case = {
@@ -114,7 +129,7 @@ export function loadProjects(): { task: Task; files: (v: Variant) => Record<stri
 /** Map of case "fn" keys to the module and function name for one language. */
 function functionMap(task: Task, lang: Lang): Record<string, { module: string; function: string }> {
   const map: Record<string, { module: string; function: string }> = {};
-  for (const [key, f] of Object.entries(task.functions)) map[key] = { module: f.module, function: f[lang] };
+  for (const [key, f] of Object.entries(task.functions)) map[key] = { module: f.module, function: f[lang] ?? "" };
   map[""] = map[Object.keys(task.functions)[0]!]!;
   return map;
 }
@@ -201,6 +216,14 @@ export async function evaluate(variant: Variant, task: Task, answer: Record<stri
   try {
     if (variant.lang === "python") {
       for (const p of paths) await exec("python3", ["-I", "-m", "py_compile", p], { timeout: TIMEOUT_MS });
+    } else if (variant.lang === "klar") {
+      // klarc prints one JSON object per error (examples included) and exits with code 1
+      mkdirSync(join(dir, "out"));
+      writeFileSync(join(dir, "out", "package.json"), '{ "type": "module" }\n');
+      for (const p of paths) {
+        await exec(process.execPath, [KLARC, "build", p, join(dir, "out", basename(p, ".klar") + ".js")], { timeout: TIMEOUT_MS });
+      }
+      entry = join(dir, "out");
     } else {
       writeFileSync(join(dir, "package.json"), '{ "type": "module" }\n');
       await exec(
@@ -214,7 +237,9 @@ export async function evaluate(variant: Variant, task: Task, answer: Record<stri
     }
   } catch (err) {
     const errors = output(err).replaceAll(dir + "/", "").replace(/[^\s(]*\.work\/[^/]+\//g, "");
-    const count = variant.lang === "python" ? 1 : (errors.match(/error TS\d+/g) ?? []).length || 1;
+    const count = variant.lang === "python" ? 1
+      : variant.lang === "klar" ? errors.split("\n").filter((l) => l.startsWith('{"code"')).length || 1
+      : (errors.match(/error TS\d+/g) ?? []).length || 1;
     return { stage: "compile", errors, errorCount: count };
   }
   const publicReport = await runTests(variant, task, entry, "public");

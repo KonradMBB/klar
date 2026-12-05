@@ -1,8 +1,9 @@
 {
   "title": "Top words",
-  "function": { "python": "top_words", "typescript": "topWords" },
+  "function": { "python": "top_words", "typescript": "topWords", "klar": "topWords" },
   "signature": {
     "python": "def top_words(text: str, n: int) -> list[WordCount]",
-    "typescript": "export function topWords(text: string, n: number): WordCount[]"
+    "typescript": "export function topWords(text: string, n: number): WordCount[]",
+    "klar": "fn topWords(text: Str, n: Int) -> List<WordCount>"
   }
 }

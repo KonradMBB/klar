@@ -1,0 +1,28 @@
+type IntervalError = | InvalidInterval
+
+fn mergeIntervals(intervals: List<(Int, Int)>) -> Result<List<(Int, Int)>, IntervalError> {
+  for iv in intervals {
+    if iv.0 > iv.1 { return Err(InvalidInterval) }
+  }
+  let sorted = List.sortBy(list: intervals, key: fn(iv: (Int, Int)) -> Int { return iv.0 })
+  var merged: List<(Int, Int)> = []
+  var current: Option<(Int, Int)> = None
+  for iv in sorted {
+    match current {
+      None => { current = Some(iv) }
+      Some(c) => {
+        if iv.0 <= c.1 {
+          current = Some((c.0, Int.max(a: c.1, b: iv.1)))
+        } else {
+          merged = List.push(list: merged, item: c)
+          current = Some(iv)
+        }
+      }
+    }
+  }
+  match current {
+    Some(c) => { merged = List.push(list: merged, item: c) }
+    None => { }
+  }
+  return Ok(merged)
+}

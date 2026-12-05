@@ -1,8 +1,9 @@
 {
   "title": "Department summary",
-  "function": { "python": "department_summary", "typescript": "departmentSummary" },
+  "function": { "python": "department_summary", "typescript": "departmentSummary", "klar": "departmentSummary" },
   "signature": {
     "python": "def department_summary(employees: list[Employee]) -> list[DepartmentStats]",
-    "typescript": "export function departmentSummary(employees: readonly Employee[]): DepartmentStats[]"
+    "typescript": "export function departmentSummary(employees: readonly Employee[]): DepartmentStats[]",
+    "klar": "fn departmentSummary(employees: List<Employee>) -> List<DepartmentStats>"
   }
 }

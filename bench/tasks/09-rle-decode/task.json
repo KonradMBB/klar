@@ -1,8 +1,9 @@
 {
   "title": "Run-length decoding",
-  "function": { "python": "rle_decode", "typescript": "rleDecode" },
+  "function": { "python": "rle_decode", "typescript": "rleDecode", "klar": "rleDecode" },
   "signature": {
     "python": "def rle_decode(text: str) -> Ok | Err  # value: str; error: \"INVALID_FORMAT\"",
-    "typescript": "export function rleDecode(text: string): Result<string, \"INVALID_FORMAT\">"
+    "typescript": "export function rleDecode(text: string): Result<string, \"INVALID_FORMAT\">",
+    "klar": "type RleError = | InvalidFormat\n\nfn rleDecode(text: Str) -> Result<Str, RleError>"
   }
 }

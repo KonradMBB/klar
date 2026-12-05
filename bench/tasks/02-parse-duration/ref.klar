@@ -1,0 +1,67 @@
+type DurationError =
+  | InvalidFormat
+  | OutOfRange
+
+type Component = { value: Int, unit: Str }
+
+fn isDigit(c: Str) -> Bool {
+  return c >= "0" && c <= "9"
+}
+
+fn unitRank(unit: Str) -> Int {
+  if unit == "h" { return 0 }
+  if unit == "m" { return 1 }
+  return 2
+}
+
+fn components(text: Str) -> Option<List<Component>> {
+  var result: List<Component> = []
+  var digits = ""
+  var lastRank = -1
+  for c in Str.chars(text) {
+    if isDigit(c) {
+      digits = digits + c
+    } else if c == "h" || c == "m" || c == "s" {
+      if digits == "" { return None }
+      if Str.len(digits) > 1 && Str.startsWith(text: digits, prefix: "0") { return None }
+      if unitRank(c) <= lastRank { return None }
+      lastRank = unitRank(c)
+      result = List.push(list: result, item: { value: Str.toInt(digits)?, unit: c })
+      digits = ""
+    } else {
+      return None
+    }
+  }
+  if digits != "" || List.len(result) == 0 { return None }
+  return Some(result)
+}
+
+fn parseDuration(text: Str) -> Result<Int, DurationError> {
+  var parts: List<Component> = []
+  match components(text) {
+    None => { return Err(InvalidFormat) }
+    Some(found) => { parts = found }
+  }
+  var total = 0
+  var hasLarger = false
+  for p in parts {
+    if hasLarger && p.value > 59 { return Err(OutOfRange) }
+    total = total + p.value * unitSeconds(p.unit)
+    hasLarger = true
+  }
+  return Ok(total)
+}
+
+fn unitSeconds(unit: Str) -> Int {
+  if unit == "h" { return 3600 }
+  if unit == "m" { return 60 }
+  return 1
+}
+
+examples parseDuration {
+  parseDuration("1h30m15s") == Ok(5415)
+  parseDuration("90m") == Ok(5400)
+  parseDuration("1h60m") == Err(OutOfRange)
+  parseDuration("05m") == Err(InvalidFormat)
+  parseDuration("1m1h") == Err(InvalidFormat)
+}

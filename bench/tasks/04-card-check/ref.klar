@@ -1,0 +1,25 @@
+fn isValidCard(number: Str) -> Bool {
+  var digits: List<Int> = []
+  for c in Str.chars(number) {
+    if c != " " {
+      match Str.toInt(c) {
+        Some(d) => { digits = List.push(list: digits, item: d) }
+        None => { return false }
+      }
+    }
+  }
+  let count = List.len(digits)
+  if count < 12 || count > 19 { return false }
+  var sum = 0
+  var position = 0
+  for d in List.reverse(digits) {
+    var value = d
+    if position % 2 == 1 {
+      value = d * 2
+      if value > 9 { value = value - 9 }
+    }
+    sum = sum + value
+    position = position + 1
+  }
+  return sum % 10 == 0
+}

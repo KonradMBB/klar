@@ -1,8 +1,9 @@
 {
   "title": "Transfer between accounts",
-  "function": { "python": "transfer", "typescript": "transfer" },
+  "function": { "python": "transfer", "typescript": "transfer", "klar": "transfer" },
   "signature": {
     "python": "def transfer(source: Account, target: Account, amount_cents: int) -> Ok | Err  # value: [Account, Account]; error: \"INVALID_AMOUNT\" | \"SAME_ACCOUNT\" | \"INSUFFICIENT_FUNDS\"",
-    "typescript": "export function transfer(source: Account, target: Account, amount_cents: number): Result<[Account, Account], \"INVALID_AMOUNT\" | \"SAME_ACCOUNT\" | \"INSUFFICIENT_FUNDS\">"
+    "typescript": "export function transfer(source: Account, target: Account, amount_cents: number): Result<[Account, Account], \"INVALID_AMOUNT\" | \"SAME_ACCOUNT\" | \"INSUFFICIENT_FUNDS\">",
+    "klar": "type TransferError =\n  | InvalidAmount\n  | SameAccount\n  | InsufficientFunds\n\nfn transfer(source: Account, target: Account, amountCents: Int) -> Result<(Account, Account), TransferError>"
   }
 }

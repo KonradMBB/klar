@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs"
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import Anthropic from "@anthropic-ai/sdk";
-import { allPassed, BENCH, changedLineCount, evaluate, finalTests, loadProjects, loadTasks, referenceFiles, VARIANTS, type Task, type Variant } from "./lib/core.ts";
+import { allPassed, BENCH, changedLineCount, evaluate, finalTests, loadProjects, loadTasks, referenceFiles, supports, VARIANTS, type Task, type Variant } from "./lib/core.ts";
 import { runLiveAttempt } from "./lib/model.ts";
 import { LEGEND, perTaskTable, summaryTable, type AttemptResult } from "./lib/table.ts";
 
@@ -79,7 +79,7 @@ async function pool<T>(jobs: (() => Promise<T>)[], size: number): Promise<T[]> {
 let projectFailures = 0;
 if (!opt.live) {
   for (const { task, files } of loadProjects()) {
-    for (const v of variants) {
+    for (const v of variants.filter((x) => x.lang !== "klar")) {
       const ev = await evaluate(v, task, files(v));
       const pub = ev.stage === "tests" ? ev.publicReport : null;
       const hidden = ev.stage === "tests" ? await finalTests(v, task, ev.entry) : null;
@@ -113,7 +113,7 @@ if (opt.live) {
 const jobs: (() => Promise<AttemptResult>)[] = [];
 for (let run = 1; run <= runs; run++) {
   for (const task of tasks) {
-    for (const variant of variants) {
+    for (const variant of variants.filter((v) => supports(task, v))) {
       jobs.push(async () => {
         const r = opt.live
           ? await runLiveAttempt(variant, task, run, { model: opt.model!, effort: opt.effort!, maxRounds })

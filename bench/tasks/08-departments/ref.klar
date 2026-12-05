@@ -1,0 +1,24 @@
+type Employee = { name: Str, department: Str, salary: Int }
+
+type DepartmentStats = { department: Str, headcount: Int, total_salary: Int, top_earner: Str }
+
+fn departmentSummary(employees: List<Employee>) -> List<DepartmentStats> {
+  var departments: Map<Str, Bool> = Map.empty()
+  for e in employees {
+    departments = Map.set(map: departments, key: e.department, value: true)
+  }
+  var result: List<DepartmentStats> = []
+  for dept in Map.keys(departments) {
+    let members = List.filter(list: employees, keep: fn(e: Employee) -> Bool { return e.department == dept })
+    let ranked = List.sortBy(list: members, key: fn(e: Employee) -> (Int, Str) { return (-e.salary, e.name) })
+    var topEarner = ""
+    match List.get(list: ranked, index: 0) {
+      Some(e) => { topEarner = e.name }
+      None => { }
+    }
+    let total = List.fold(list: members, initial: 0, f: fn(acc: Int, e: Employee) -> Int { return acc + e.salary })
+    let stats = { department: dept, headcount: List.len(members), total_salary: total, top_earner: topEarner }
+    result = List.push(list: result, item: stats)
+  }
+  return result
+}

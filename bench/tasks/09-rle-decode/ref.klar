@@ -1,0 +1,44 @@
+type RleError = | InvalidFormat
+
+fn repeatText(text: Str, times: Int) -> Str {
+  var out = ""
+  for _ in List.range(from: 0, to: times) {
+    out = out + text
+  }
+  return out
+}
+
+fn groupText(letter: Str, digits: Str) -> Result<Str, RleError> {
+  if digits == "" { return Ok(letter) }
+  if Str.startsWith(text: digits, prefix: "0") { return Err(InvalidFormat) }
+  let count = Option.unwrapOr(option: Str.toInt(digits), fallback: 0)
+  if count < 2 { return Err(InvalidFormat) }
+  return Ok(repeatText(text: letter, times: count))
+}
+
+fn rleDecode(text: Str) -> Result<Str, RleError> {
+  var out = ""
+  var letter = ""
+  var digits = ""
+  for c in Str.chars(text) {
+    if c >= "a" && c <= "z" {
+      if c == letter { return Err(InvalidFormat) }
+      if letter != "" { out = out + groupText(letter: letter, digits: digits)? }
+      letter = c
+      digits = ""
+    } else if c >= "0" && c <= "9" {
+      if letter == "" { return Err(InvalidFormat) }
+      digits = digits + c
+    } else {
+      return Err(InvalidFormat)
+    }
+  }
+  if letter != "" { out = out + groupText(letter: letter, digits: digits)? }
+  return Ok(out)
+}
+
+examples rleDecode {
+  rleDecode("a3bc2") == Ok("aaabcc")
+  rleDecode("a2a") == Err(InvalidFormat)
+  rleDecode("") == Ok("")
+}

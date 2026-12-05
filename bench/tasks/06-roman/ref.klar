@@ -1,0 +1,53 @@
+type RomanError = | InvalidNumeral
+
+fn symbolValue(c: Str) -> Option<Int> {
+  match c {
+    "I" => { return Some(1) }
+    "V" => { return Some(5) }
+    "X" => { return Some(10) }
+    "L" => { return Some(50) }
+    "C" => { return Some(100) }
+    "D" => { return Some(500) }
+    "M" => { return Some(1000) }
+    _ => { return None }
+  }
+}
+
+fn toRoman(n: Int) -> Str {
+  let table = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+  var rest = n
+  var out = ""
+  for pair in table {
+    for _ in List.range(from: 0, to: rest / pair.0) {
+      out = out + pair.1
+    }
+    rest = rest % pair.0
+  }
+  return out
+}
+
+fn romanToInt(text: Str) -> Result<Int, RomanError> {
+  var values: List<Int> = []
+  for c in Str.chars(text) {
+    match symbolValue(c) {
+      Some(v) => { values = List.push(list: values, item: v) }
+      None => { return Err(InvalidNumeral) }
+    }
+  }
+  var total = 0
+  var i = 0
+  for v in values {
+    let next = Option.unwrapOr(option: List.get(list: values, index: i + 1), fallback: 0)
+    if v < next { total = total - v } else { total = total + v }
+    i = i + 1
+  }
+  if total < 1 || total > 3999 { return Err(InvalidNumeral) }
+  if toRoman(total) != text { return Err(InvalidNumeral) }
+  return Ok(total)
+}
+
+examples romanToInt {
+  romanToInt("MCMXCIV") == Ok(1994)
+  romanToInt("IIII") == Err(InvalidNumeral)
+  romanToInt("") == Err(InvalidNumeral)
+}

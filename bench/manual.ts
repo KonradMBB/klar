@@ -1,6 +1,6 @@
 // Manual mode: an outside solver (e.g. a fresh Claude Code subagent) plays the model.
 // Same prompt, feedback, round limit and result format as the live API mode.
-//   node bench/manual.ts prepare <label> <dir> [--tasks 11,13]  one prompt file per task × variant in <dir>
+//   node bench/manual.ts prepare <label> <dir> [--tasks 11,13] [--variants klar]  one prompt file per task × variant in <dir>
 //   node bench/manual.ts check-all <label> <dir>                 check every new answer in <dir>
 // The solver writes its answer for round N to <dir>/<task>-<variant>-rN.md (its reply text, with
 // fenced code blocks). check-all writes feedback to <dir>/<task>-<variant>-rN.feedback.txt and
@@ -9,7 +9,7 @@
 // reports for the subagent's round N; check-all adds it to the attempt (columns "Solver tokens/time").
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { allPassed, BENCH, changedLineCount, evaluate, finalTests, loadTasks, VARIANTS } from "./lib/core.ts";
+import { allPassed, BENCH, changedLineCount, evaluate, finalTests, guideText, loadTasks, supports, VARIANTS } from "./lib/core.ts";
 import { clip, codeTokens, estTokens, extractFiles, taskPrompt, testFeedback } from "./lib/model.ts";
 import type { AttemptResult } from "./lib/table.ts";
 
@@ -26,14 +26,16 @@ const stateFile = join(BENCH, ".work", `manual-${label}.json`);
 const tasks = loadTasks();
 
 if (cmd === "prepare") {
-  const filter = rest[0] === "--tasks" ? (rest[1] ?? "").split(",") : null;
+  const flag = (name: string) => { const i = rest.indexOf(name); return i >= 0 ? (rest[i + 1] ?? "").split(",") : null; };
+  const filter = flag("--tasks");
+  const variantFilter = flag("--variants");
   mkdirSync(dir, { recursive: true });
   mkdirSync(join(BENCH, ".work"), { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   const state: State = { resultsFile: join(BENCH, "results", `${stamp}-manual-${label}.jsonl`), attempts: {} };
   for (const task of tasks.filter((t) => !filter || filter.some((p) => t.id.startsWith(p)))) {
-    for (const v of VARIANTS) {
-      const text = `${readFileSync(join(BENCH, v.guide), "utf8")}\n\n---\n\n${taskPrompt(v, task)}\n`;
+    for (const v of VARIANTS.filter((x) => supports(task, x) && (!variantFilter || variantFilter.includes(x.id)))) {
+      const text = `${guideText(v)}\n\n---\n\n${taskPrompt(v, task)}\n`;
       writeFileSync(join(dir, `${task.id}-${v.id}.prompt.md`), text);
       state.attempts[`${task.id}-${v.id}`] = {
         task: task.id, variant: v.id, run: 1, model: `manual: ${label}`, rounds: 0, solved: false,

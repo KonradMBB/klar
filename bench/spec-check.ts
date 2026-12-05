@@ -5,15 +5,15 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BENCH, ROOT, VARIANTS } from "./lib/core.ts";
+import { guideText, ROOT, VARIANTS } from "./lib/core.ts";
 
 const LIMIT = 5000;
 const TOLERANCE = 0.15;
 const MODEL = "claude-opus-5-5";
 
 const docs = [
-  { name: "Klar core spec", path: join(ROOT, "spec", "klar-core.md") },
-  ...VARIANTS.map((v) => ({ name: `${v.id} guide`, path: join(BENCH, v.guide) })),
+  { name: "Klar core spec", text: () => readFileSync(join(ROOT, "spec", "klar-core.md"), "utf8") },
+  ...VARIANTS.map((v) => ({ name: `${v.id} guide${v.lang === "klar" ? " (core spec + benchmark appendix)" : ""}`, text: () => guideText(v) })),
 ];
 
 let counter: ((text: string) => Promise<number>) | null = null;
@@ -30,7 +30,7 @@ const method = counter ? `exact (${MODEL} token counter)` : "estimate: character
 
 const rows: { name: string; tokens: number }[] = [];
 for (const d of docs) {
-  const text = readFileSync(d.path, "utf8");
+  const text = d.text();
   rows.push({ name: d.name, tokens: counter ? await counter(text) : Math.ceil(text.length / 3) });
 }
 

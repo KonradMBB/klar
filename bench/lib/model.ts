@@ -2,7 +2,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { allPassed, baseFiles, BENCH, changedLineCount, evaluate, finalTests, projectReadme, requiredFiles, type Task, type TestReport, type Variant } from "./core.ts";
+import { allPassed, baseFiles, changedLineCount, evaluate, finalTests, guideText, projectReadme, requiredFiles, type Task, type TestReport, type Variant } from "./core.ts";
 import type { AttemptResult } from "./table.ts";
 
 export type LiveOptions = { model: string; effort: string; maxRounds: number };
@@ -84,7 +84,7 @@ export function extractFiles(text: string, variant: Variant, task: Task): Record
   const blocks = [...text.matchAll(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g)];
   if (blocks.length === 0) return null;
   if (task.modules === null) {
-    const tags = variant.lang === "python" ? ["python", "py"] : ["ts", "typescript"];
+    const tags = variant.lang === "python" ? ["python", "py"] : variant.lang === "klar" ? ["klar", "rust"] : ["ts", "typescript"];
     const tagged = blocks.filter((b) => tags.includes((b[1] ?? "").toLowerCase()));
     return { [`solution${variant.ext}`]: (tagged.at(-1) ?? blocks.at(-1))![2] ?? "" };
   }
@@ -130,7 +130,7 @@ export async function runLiveAttempt(
   opts: LiveOptions,
 ): Promise<AttemptResult> {
   client ??= new Anthropic();
-  const guide = readFileSync(join(BENCH, variant.guide), "utf8");
+  const guide = guideText(variant);
   const result: AttemptResult = {
     task: task.id, variant: variant.id, run, model: opts.model, rounds: 0, solved: false,
     compileFailRounds: 0, testFailRounds: 0, noCodeRounds: 0, hiddenPassed: 0,

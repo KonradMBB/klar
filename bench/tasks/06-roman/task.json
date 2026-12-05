@@ -1,8 +1,9 @@
 {
   "title": "Roman numerals",
-  "function": { "python": "roman_to_int", "typescript": "romanToInt" },
+  "function": { "python": "roman_to_int", "typescript": "romanToInt", "klar": "romanToInt" },
   "signature": {
     "python": "def roman_to_int(text: str) -> Ok | Err  # value: int; error: \"INVALID_NUMERAL\"",
-    "typescript": "export function romanToInt(text: string): Result<number, \"INVALID_NUMERAL\">"
+    "typescript": "export function romanToInt(text: string): Result<number, \"INVALID_NUMERAL\">",
+    "klar": "type RomanError = | InvalidNumeral\n\nfn romanToInt(text: Str) -> Result<Int, RomanError>"
   }
 }

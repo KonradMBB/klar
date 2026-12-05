@@ -1,8 +1,9 @@
 {
   "title": "Merge intervals",
-  "function": { "python": "merge_intervals", "typescript": "mergeIntervals" },
+  "function": { "python": "merge_intervals", "typescript": "mergeIntervals", "klar": "mergeIntervals" },
   "signature": {
     "python": "def merge_intervals(intervals: list[list[int]]) -> Ok | Err  # value: list[list[int]]; error: \"INVALID_INTERVAL\"",
-    "typescript": "export function mergeIntervals(intervals: readonly (readonly [number, number])[]): Result<[number, number][], \"INVALID_INTERVAL\">"
+    "typescript": "export function mergeIntervals(intervals: readonly (readonly [number, number])[]): Result<[number, number][], \"INVALID_INTERVAL\">",
+    "klar": "type IntervalError = | InvalidInterval\n\nfn mergeIntervals(intervals: List<(Int, Int)>) -> Result<List<(Int, Int)>, IntervalError>"
   }
 }

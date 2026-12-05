@@ -1,8 +1,9 @@
 {
   "title": "Parse a duration",
-  "function": { "python": "parse_duration", "typescript": "parseDuration" },
+  "function": { "python": "parse_duration", "typescript": "parseDuration", "klar": "parseDuration" },
   "signature": {
     "python": "def parse_duration(text: str) -> Ok | Err  # value: int; error: \"INVALID_FORMAT\" | \"OUT_OF_RANGE\"",
-    "typescript": "export function parseDuration(text: string): Result<number, \"INVALID_FORMAT\" | \"OUT_OF_RANGE\">"
+    "typescript": "export function parseDuration(text: string): Result<number, \"INVALID_FORMAT\" | \"OUT_OF_RANGE\">",
+    "klar": "type DurationError =\n  | InvalidFormat\n  | OutOfRange\n\nfn parseDuration(text: Str) -> Result<Int, DurationError>"
   }
 }
