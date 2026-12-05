@@ -24,6 +24,9 @@ export type Variant = {
   ext: string;
   comment: string; // line comment marker, used in "file:" headers
   tscFlags: string[]; // extra compiler flags (TypeScript variants only)
+  appendix?: string; // extra guide text appended to the guide (path relative to bench/)
+  props?: boolean; // Python/TS: run the solution's property tests (prop_*) in the compile step
+  extra?: boolean; // not part of the default run (bench/run.ts without --variants)
 };
 
 // Path A (TS-strict) joins this list in stage 2. Klar (minimal transpiler, compiler/) covers tasks 01-10.
@@ -31,13 +34,33 @@ export const VARIANTS: Variant[] = [
   { id: "python", lang: "python", guide: "guides/python.md", fence: "python", ext: ".py", comment: "#", tscFlags: [] },
   { id: "typescript", lang: "typescript", guide: "guides/typescript.md", fence: "ts", ext: ".ts", comment: "//", tscFlags: [] },
   { id: "klar", lang: "klar", guide: "guides/klar.md", fence: "klar", ext: ".klar", comment: "//", tscFlags: [] },
+  // contracts pilot (bench/SPEC-kontrakty.md): the same languages, asked to write checks of their own
+  { id: "python-props", lang: "python", guide: "guides/python.md", appendix: "guides/props-python.md", fence: "python", ext: ".py", comment: "#", tscFlags: [], props: true, extra: true },
+  { id: "typescript-props", lang: "typescript", guide: "guides/typescript.md", appendix: "guides/props-typescript.md", fence: "ts", ext: ".ts", comment: "//", tscFlags: [], props: true, extra: true },
+  { id: "klar-contracts", lang: "klar", guide: "guides/klar.md", appendix: "guides/props-klar.md", fence: "klar", ext: ".klar", comment: "//", tscFlags: [], extra: true },
 ];
 
 /** The text the model gets as its style guide. Klar: the core spec plus the benchmark appendix. */
 export function guideText(variant: Variant): string {
-  const guide = readFileSync(join(BENCH, variant.guide), "utf8");
-  if (variant.lang !== "klar") return guide;
-  return `${readFileSync(join(ROOT, "spec", "klar-core.md"), "utf8").trimEnd()}\n\n${guide}`;
+  let guide = readFileSync(join(BENCH, variant.guide), "utf8");
+  if (variant.lang === "klar") guide = `${readFileSync(join(ROOT, "spec", "klar-core.md"), "utf8").trimEnd()}\n\n${guide}`;
+  if (variant.appendix) guide = `${guide.trimEnd()}\n\n${readFileSync(join(BENCH, variant.appendix), "utf8")}`;
+  return guide;
+}
+
+/** Run the property tests of a compiled solution; "" when there are none or all pass, otherwise the failures. */
+export async function runProps(variant: Variant, task: Task, entry: string): Promise<string> {
+  const module = (task.modules ?? ["solution"])[0]!;
+  const [cmd, args] = variant.lang === "python"
+    ? ["python3", ["-I", join(BENCH, "runners", "props_py.py"), entry, module]]
+    : [process.execPath, [join(BENCH, "runners", "props_ts.mjs"), entry, module]];
+  try {
+    const { stdout } = await exec(cmd, args as string[], { timeout: 120_000, maxBuffer: 10_000_000 });
+    const r = JSON.parse(stdout.trim().split("\n").at(-1) ?? "{}") as { failures?: { name: string; error: string }[] };
+    return (r.failures ?? []).map((f) => `Property ${f.name} failed:\n${f.error}`).join("\n\n");
+  } catch (err) {
+    return `Property tests could not run: ${output(err).slice(0, 1500)}`;
+  }
 }
 
 /** Klar exists only for tasks whose task.json has a Klar function name and signature. */
@@ -245,6 +268,11 @@ export async function evaluate(variant: Variant, task: Task, answer: Record<stri
       : variant.lang === "klar" ? errors.split("\n").filter((l) => l.startsWith('{"code"')).length || 1
       : (errors.match(/error TS\d+/g) ?? []).length || 1;
     return { stage: "compile", errors, errorCount: count, ...(autoFixes ? { autoFixes } : {}) };
+  }
+  if (variant.props) {
+    // the solution's own property tests run like a compiler check
+    const failed = await runProps(variant, task, variant.lang === "python" ? dir : entry);
+    if (failed) return { stage: "compile", errors: failed, errorCount: (failed.match(/^Property /gm) ?? []).length || 1 };
   }
   const publicReport = await runTests(variant, task, entry, "public");
   return { stage: "tests", publicReport, dir, entry, ...(autoFixes ? { autoFixes } : {}) };

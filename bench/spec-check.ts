@@ -13,7 +13,7 @@ const MODEL = "claude-opus-5-5";
 
 const docs = [
   { name: "Klar core spec", text: () => readFileSync(join(ROOT, "spec", "klar-core.md"), "utf8") },
-  ...VARIANTS.map((v) => ({ name: `${v.id} guide${v.lang === "klar" ? " (core spec + benchmark appendix)" : ""}`, text: () => guideText(v) })),
+  ...VARIANTS.filter((v) => !v.extra).map((v) => ({ name: `${v.id} guide${v.lang === "klar" ? " (core spec + benchmark appendix)" : ""}`, text: () => guideText(v) })),
 ];
 
 let counter: ((text: string) => Promise<number>) | null = null;

@@ -23,7 +23,7 @@ function versions(): Version[] {
   for (const taskId of readdirSync(AUDIT).filter((d) => !d.includes(".")).sort()) {
     const task = tasks.find((t) => t.id === taskId);
     if (!task) throw new Error(`bench/audit/${taskId}: no such task`);
-    for (const variant of VARIANTS.filter((v) => v.lang !== "klar")) {
+    for (const variant of VARIANTS.filter((v) => v.id === "python" || v.id === "typescript")) {
       const ref = referenceFiles(task, variant);
       out.push({ task, variant, mutant: null, files: ref });
       for (const mutant of readdirSync(join(AUDIT, taskId)).sort()) {

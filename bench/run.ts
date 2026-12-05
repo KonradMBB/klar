@@ -25,7 +25,7 @@ const { values: opt } = parseArgs({
 });
 
 const tasks = loadTasks().filter((t) => !opt.tasks || opt.tasks.split(",").some((p) => t.id.startsWith(p)));
-const variants = VARIANTS.filter((v) => !opt.variants || opt.variants.split(",").includes(v.id));
+const variants = VARIANTS.filter((v) => (opt.variants ? opt.variants.split(",").includes(v.id) : !v.extra));
 if (tasks.length === 0 || variants.length === 0) {
   console.error("No tasks or variants match the filters.");
   process.exit(2);

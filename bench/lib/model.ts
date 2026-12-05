@@ -64,6 +64,8 @@ export function taskPrompt(variant: Variant, task: Task): string {
   if (project) extras.push("Keep the existing project's file structure, conventions and style; where they differ from the style guide above (one file, result types, ...), the project wins.");
   else if (multi) extras.push("This task is split into several files, as required above; this replaces the one-file rule of the style guide.");
   if (task.effects) extras.push(effectsExtra);
+  if (variant.props && variant.lang === "typescript") extras.push("For this run you may import `fast-check` (and only it) for the property tests; this replaces the no-imports rule.");
+  if (variant.props && variant.lang === "python") extras.push("For this run you may import `hypothesis` (and only it, beyond the standard library) for the property tests.");
   if (task.nodeModules && variant.lang === "typescript") {
     extras.push("For this task you may import `node:fs` and `node:path` (and only those); this replaces the no-imports rule.");
   }
