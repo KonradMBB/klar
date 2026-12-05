@@ -483,7 +483,7 @@ export function emit(items: Item[], runtimeUrl: string): { js: string; errors: K
           checkTypeAt(p.type, p, tparams);
           return declare(p.name, false, p);
         });
-        const req = requires.map((r) => `  if (!R.bool(${expr(r.expr)}, ${r.line})) R.contractFail("requires", ${JSON.stringify(r.text)}, ${r.line});`);
+        const req = requires.map((r) => `  if (!R.bool(${expr(r.expr)}, ${r.line})) R.contractFail("requires", ${JSON.stringify(r.text)}, ${r.line}, "", ${JSON.stringify(label)});`);
         let code = stmts(body, "  ");
         if (!fnCtx.isUnit && !alwaysReturns(body)) {
           err("E-RETURN-01", { line: (pos as { endLine?: number }).endLine ?? pos.line, col: 1 }, `${label} must end every path with \`return\``);
@@ -495,7 +495,7 @@ export function emit(items: Item[], runtimeUrl: string): { js: string; errors: K
           const checks = ensures.map((en) =>
             withScope(() => {
               const pc = patternCode(en.pattern, "$$r");
-              return `  if (${pc.cond}) { ${pc.binds} if (!R.bool(${expr(en.expr)}, ${en.line})) R.contractFail("ensures", ${JSON.stringify(en.text)}, ${en.line}, " (result: " + R.show($$r) + ")"); }`;
+              return `  if (${pc.cond}) { ${pc.binds} if (!R.bool(${expr(en.expr)}, ${en.line})) R.contractFail("ensures", ${JSON.stringify(en.text)}, ${en.line}, " (result: " + R.show($$r) + ")", ${JSON.stringify(label)}); }`;
             })
           );
           full = [...req, `  const $$r = (() => {\n${code}\n  })();`, ...checks, "  return $$r;"].join("\n");

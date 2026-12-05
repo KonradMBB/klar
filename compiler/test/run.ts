@@ -71,6 +71,11 @@ const BAD: [string, string, string, number][] = [
   ["match on Str without _", `fn f(s: Str) -> Int {\n  match s {\n    "a" => { return 1 }\n  }\n}`, "E-MATCH-01", 2],
   ["match on Option misses None", `fn f(o: Option<Int>) -> Int {\n  match o {\n    Some(v) => { return v }\n  }\n}`, "E-MATCH-01", 2],
   ["unreachable arm", `fn f(o: Option<Int>) -> Int {\n  match o {\n    _ => { return 0 }\n    None => { return 1 }\n  }\n}`, "E-MATCH-02", 4],
+  // contract fuzzing at compilation
+  ["fuzzing finds a broken ensures", `fn f(n: Int) -> Int\n  ensures r => r > 0\n{\n  return n\n}`, "E-CONTRACT-01", 1],
+  ["fuzzing finds a wrong branch", `fn clamp(n: Int, lo: Int, hi: Int) -> Int\n  requires lo <= hi\n  ensures r => r >= lo && r <= hi\n{\n  if n < lo { return lo }\n  if n > hi { return n }\n  return n\n}`, "E-CONTRACT-01", 1],
+  ["fuzzing finds a helper's requires broken by the caller", `fn half(n: Int) -> Int\n  requires n >= 0\n{\n  return n / 2\n}\nfn quarter(n: Int) -> Int\n  ensures r => r <= 1000000\n{\n  return half(n - 10)\n}`, "E-CONTRACT-01", 6],
+  ["fuzzing finds a crash on valid input", `fn ratio(a: Int, b: Int) -> Int\n  requires a >= 0\n  ensures r => r >= 0\n{\n  return a / b\n}`, "E-CONTRACT-01", 1],
   ["variant missing fields", `type T = | A(n: Int) | B\nfn f() -> T {\n  return A\n}`, "E-CALL-03", 3],
   // effects
   ["file read without uses", `fn f() -> Result<Str, IoError> {\n  return Fs.readText("a.txt")\n}`, "E-EFFECT-01", 2],
@@ -129,7 +134,6 @@ for (const [i, [desc, src, code, line]] of BAD.entries()) {
 // 3. runtime errors: [description, source, function, args, expected text in the message]
 const RUNTIME: [string, string, string, unknown[], string][] = [
   ["requires", `fn f(n: Int) -> Int\n  requires n > 0\n{\n  return n\n}`, "f", [0], "line 2: contract violated: requires n > 0"],
-  ["ensures", `fn f(n: Int) -> Int\n  ensures r => r > 0\n{\n  return n\n}`, "f", [-1], "line 2: contract violated: ensures r => r > 0"],
   ["division by zero", `fn f(n: Int) -> Int {\n  return 10 / n\n}`, "f", [0], "line 2: integer division by zero"],
 ];
 for (const [i, [desc, src, fn, args, expected]] of RUNTIME.entries()) {

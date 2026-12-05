@@ -1,0 +1,39 @@
+// correct functions with contracts: fuzzing must not raise false alarms
+type Interval = { start: Int, end: Int }
+
+fn clamp(n: Int, lo: Int, hi: Int) -> Int
+  requires lo <= hi
+  ensures r => r >= lo && r <= hi
+{
+  if n < lo { return lo }
+  if n > hi { return hi }
+  return n
+}
+
+fn merge(a: Interval, b: Interval) -> Option<Interval>
+  requires a.start <= a.end && b.start <= b.end
+  ensures Some(m) => m.start <= m.end && m.start == Int.min(a: a.start, b: b.start)
+{
+  if a.end < b.start || b.end < a.start { return None }
+  return Some({ start: Int.min(a: a.start, b: b.start), end: Int.max(a: a.end, b: b.end) })
+}
+
+fn digits(text: Str) -> Option<Int>
+  ensures Some(n) => n >= 0 && Int.toStr(n) == text
+{
+  if text == "" || (Str.len(text) > 1 && Str.startsWith(text: text, prefix: "0")) { return None }
+  for c in Str.chars(text) {
+    if c < "0" || c > "9" { return None }
+  }
+  return Str.toInt(text)
+}
+
+fn total(prices: List<Dec>) -> Dec
+  ensures r => r == List.fold(list: prices, initial: 0, f: fn(acc: Dec, p: Dec) -> Dec { return p + acc })
+{
+  var sum: Dec = 0
+  for p in prices {
+    sum = sum + p
+  }
+  return sum
+}

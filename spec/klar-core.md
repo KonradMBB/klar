@@ -152,7 +152,7 @@ examples withdraw {
 
 - `requires <Bool expr>` states a condition on the parameters. Several `requires` lines are allowed.
 - `ensures <pattern> => <Bool expr>` checks the returned value. If the pattern does not match, the check passes. Use `ensures r => ...` to check every result.
-- Contracts are checked when the program runs. A violated contract stops the program and reports which line failed.
+- Contracts are checked when the program runs, and the compiler also checks the contracts of every pure function on hundreds of generated inputs: a broken `ensures` (or a stop of the program on an input that meets `requires`) is a compile error with the input that breaks it. A violated contract stops the program and reports which line failed.
 - `examples name { ... }` holds lines of `Bool` expressions. They run at every compilation; a `false` line is a compile error. Examples may call only pure functions (no `uses`).
 
 ## 9. Effects and permissions

@@ -111,13 +111,17 @@ const num = (v: unknown, op: string, ln: number): number => {
   return v as number;
 };
 
+/** Dec is approximated by JS numbers: results with a fraction are cut to 10 decimal places, so sums of
+ *  cent amounts compare exactly (0.1 + 0.2 == 0.3). Not arbitrary precision. */
+const dec = (x: number): number => (Number.isInteger(x) ? x : Number(x.toFixed(10)));
+
 export function add(a: unknown, b: unknown, ln: number): unknown {
-  if (typeof a === "number" && typeof b === "number") return a + b;
+  if (typeof a === "number" && typeof b === "number") return dec(a + b);
   if (typeof a === "string" && typeof b === "string") return a + b;
   return panic(ln, `'+' needs two Int, two Dec or two Str, got ${typeName(a)} and ${typeName(b)} (no implicit conversions; use Int.toStr)`);
 }
-export const sub = (a: unknown, b: unknown, ln: number) => num(a, "-", ln) - num(b, "-", ln);
-export const mul = (a: unknown, b: unknown, ln: number) => num(a, "*", ln) * num(b, "*", ln);
+export const sub = (a: unknown, b: unknown, ln: number) => dec(num(a, "-", ln) - num(b, "-", ln));
+export const mul = (a: unknown, b: unknown, ln: number) => dec(num(a, "*", ln) * num(b, "*", ln));
 export const neg = (a: unknown, ln: number) => -num(a, "-", ln);
 
 function intOperands(a: unknown, b: unknown, op: string, ln: number): [number, number] {
@@ -217,8 +221,15 @@ export function noMatch(v: unknown, ln: number): never {
   return panic(ln, `no match arm handles ${short(v)}`);
 }
 
-export function contractFail(kind: string, text: string, ln: number, detail = ""): never {
-  return panic(ln, `contract violated: ${text}${detail}`);
+/** A broken contract. `fn` names the function whose requires or ensures failed. */
+export class ContractViolation extends Panic {
+  kind: string;
+  fn: string;
+  constructor(message: string, kind: string, fn: string) { super(message); this.kind = kind; this.fn = fn; }
+}
+
+export function contractFail(kind: string, text: string, ln: number, detail = "", fn = ""): never {
+  throw new ContractViolation(`line ${ln}: contract violated: ${text}${detail}`, kind, fn);
 }
 
 // ---------- pattern tests ----------

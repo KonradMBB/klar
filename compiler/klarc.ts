@@ -11,6 +11,7 @@ import { emit, type FixEdit } from "./emit.ts";
 import { KlarError, parse } from "./parse.ts";
 import { typecheck } from "./types.ts";
 import { checkEffects } from "./effects.ts";
+import { fuzzContracts } from "./fuzz.ts";
 
 const RUNTIME_URL = new URL("./runtime.ts", import.meta.url).href;
 
@@ -98,11 +99,17 @@ export async function build(srcPath: string, outPath: string): Promise<CompileEr
   writeFileSync(outPath, js);
   const mod = await import(pathToFileURL(resolve(outPath)).href + `?t=${Date.now()}`);
   const results = mod.$$examples() as { line: number; text: string; ok: boolean; detail?: string }[];
-  return results.filter((r) => !r.ok).map((r) => ({
+  const failed = results.filter((r) => !r.ok).map((r) => ({
     code: "E-EXAMPLE-01",
     where: `${file}:${r.line}:1`,
     problem: `example failed: ${r.text} — ${r.detail}`,
   }));
+  if (failed.length > 0 || process.env.KLAR_NO_FUZZ) return failed;
+  // contracts are checked on generated inputs (section 8)
+  const src = readFileSync(srcPath, "utf8");
+  const { errors: broken, stats } = fuzzContracts([...PRELUDE, ...parse(src)], src, mod, file);
+  if (process.env.KLAR_FUZZ_STATS) console.error(JSON.stringify({ fuzz: stats }));
+  return broken.map((e) => toJson(e, file));
 }
 
 async function main(): Promise<void> {
