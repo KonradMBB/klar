@@ -1,0 +1,245 @@
+{"id":"01-field","task":"01-transfer","class":"field","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-S8WZD4/solution.py:25: error: TypedDict \"Account\" has no key \"balance_cent\"  [typeddict-item]"}
+{"id":"01-field","task":"01-transfer","class":"field","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-RKJjFO/solution.py:25: error: TypedDict \"Account\" has no key \"balance_cent\"  [typeddict-item]"}
+{"id":"01-field","task":"01-transfer","class":"field","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-LPLLsk/solution.ts(20,14): error TS2551: Property 'balance_cent' does not exist on type 'Account'. Did you mean 'balance_cents'?"}
+{"id":"01-field","task":"01-transfer","class":"field","column":"typescript-a","outcome":"compiler","detail":"solution.ts(20,14): error TS2551: Property 'balance_cent' does not exist on type 'Account'. Did you mean 'balance_cents'?"}
+{"id":"01-field","task":"01-transfer","class":"field","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-05\",\"where\":\"solution.klar:11:13\",\"problem\":\"Account has no field 'balance_cent' (fields: id, balance_cents)\"}"}
+{"id":"01-type","task":"01-transfer","class":"type","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-T8qNWV/solution.py:28: error: Incompatible types (expression has type \"str\", TypedDict item \"balance_cents\" has type \"int\")  [typeddict-item]"}
+{"id":"01-type","task":"01-transfer","class":"type","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-Hjx5tV/solution.py:28: error: Incompatible types (expression has type \"str\", TypedDict item \"balance_cents\" has type \"int\")  [typeddict-item]"}
+{"id":"01-type","task":"01-transfer","class":"type","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-8jydTa/solution.ts(25,5): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"01-type","task":"01-transfer","class":"type","column":"typescript-a","outcome":"compiler","detail":"solution.ts(25,5): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"01-type","task":"01-transfer","class":"type","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:12:32\",\"problem\":\"field 'balance_cents' of Account: expected Int, found Str\"}"}
+{"id":"01-case","task":"01-transfer","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"01-case","task":"01-transfer","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"01-case","task":"01-transfer","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"01-case","task":"01-transfer","class":"case","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"01-case","task":"01-transfer","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"01-swap","task":"01-transfer","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"01-swap","task":"01-transfer","class":"swap","column":"python-a","outcome":"tests","detail":""}
+{"id":"01-swap","task":"01-transfer","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"01-swap","task":"01-transfer","class":"swap","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"01-swap","task":"01-transfer","class":"swap","column":"klar","outcome":"tests","detail":""}
+{"id":"01-return","task":"01-transfer","class":"return","column":"python","outcome":"tests","detail":""}
+{"id":"01-return","task":"01-transfer","class":"return","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-tytMUZ/solution.py:24:9: B018 Found useless expression. Either assign it to a variable or remove it."}
+{"id":"01-return","task":"01-transfer","class":"return","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-VQaQQB/solution.ts(18,23): error TS1005: ';' expected."}
+{"id":"01-return","task":"01-transfer","class":"return","column":"typescript-a","outcome":"compiler","detail":"solution.ts(18,23): error TS1005: ';' expected."}
+{"id":"01-return","task":"01-transfer","class":"return","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-08\",\"where\":\"solution.klar:10:31\",\"problem\":\"the result of this expression (Result<_, TransferError>) is not used\"}"}
+{"id":"02-type","task":"02-parse-duration","class":"type","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-p6XWk9/solution.py:57: error: Incompatible types (expression has type \"str\", TypedDict item \"value\" has type \"int\")  [typeddict-item]"}
+{"id":"02-type","task":"02-parse-duration","class":"type","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-vj714w/solution.py:57: error: Incompatible types (expression has type \"str\", TypedDict item \"value\" has type \"int\")  [typeddict-item]"}
+{"id":"02-type","task":"02-parse-duration","class":"type","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-v8unAw/solution.ts(41,22): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"02-type","task":"02-parse-duration","class":"type","column":"typescript-a","outcome":"compiler","detail":"solution.ts(41,22): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"02-type","task":"02-parse-duration","class":"type","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:53:13\",\"problem\":\"argument of Ok: expected Int, found Str\"}"}
+{"id":"02-case","task":"02-parse-duration","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"02-case","task":"02-parse-duration","class":"case","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-2KEpEm/solution.py:49:5: F841 Local variable `has_minutes` is assigned to but never used"}
+{"id":"02-case","task":"02-parse-duration","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"02-case","task":"02-parse-duration","class":"case","column":"typescript-a","outcome":"compiler","detail":"solution.ts"}
+{"id":"02-case","task":"02-parse-duration","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"02-none","task":"02-parse-duration","class":"none","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-XCS4jU/solution.py:50: error: Unsupported operand types for < (\"int\" and \"None\")  [operator]"}
+{"id":"02-none","task":"02-parse-duration","class":"none","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-XgGBdI/solution.py:50: error: Unsupported operand types for < (\"int\" and \"None\")  [operator]"}
+{"id":"02-none","task":"02-parse-duration","class":"none","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-8CJWXN/solution.ts(40,5): error TS18047: 'hours' is possibly 'null'."}
+{"id":"02-none","task":"02-parse-duration","class":"none","column":"typescript-a","outcome":"compiler","detail":"solution.ts(40,5): error TS18047: 'hours' is possibly 'null'."}
+{"id":"02-none","task":"02-parse-duration","class":"none","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:36:15\",\"problem\":\"the new value of 'h': expected Int, found Option<Int>; this is an Option: handle None with match, `?` or Option.unwrapOr\"}"}
+{"id":"02-numeric","task":"02-parse-duration","class":"numeric","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-NIFuIN/solution.py:36: error: Incompatible types in assignment (expression has type \"float\", target has type \"int\")  [assignment]"}
+{"id":"02-numeric","task":"02-parse-duration","class":"numeric","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-mqg4Ro/solution.py:36: error: Incompatible types in assignment (expression has type \"float\", target has type \"int\")  [assignment]"}
+{"id":"02-numeric","task":"02-parse-duration","class":"numeric","column":"typescript","outcome":"n/a","detail":"TypeScript has one number type, so integer vs fraction cannot be told apart"}
+{"id":"02-numeric","task":"02-parse-duration","class":"numeric","column":"typescript-a","outcome":"n/a","detail":"TypeScript has one number type, so integer vs fraction cannot be told apart"}
+{"id":"02-numeric","task":"02-parse-duration","class":"numeric","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:36:15\",\"problem\":\"the new value of 'h': expected Int, found Dec; convert with Dec.floor(...) or Dec.round(...)\"}"}
+{"id":"02-return","task":"02-parse-duration","class":"return","column":"python","outcome":"tests","detail":""}
+{"id":"02-return","task":"02-parse-duration","class":"return","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-yOxBNU/solution.py:51:9: B018 Found useless expression. Either assign it to a variable or remove it."}
+{"id":"02-return","task":"02-parse-duration","class":"return","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-V1qxbK/solution.ts(33,23): error TS1005: ';' expected."}
+{"id":"02-return","task":"02-parse-duration","class":"return","column":"typescript-a","outcome":"compiler","detail":"solution.ts(33,23): error TS1005: ';' expected."}
+{"id":"02-return","task":"02-parse-duration","class":"return","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-08\",\"where\":\"solution.klar:51:23\",\"problem\":\"the result of this expression (Result<_, DurationError>) is not used\"}"}
+{"id":"03-field","task":"03-top-words","class":"field","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-7t7pBZ/solution.py:28: error: TypedDict \"WordCount\" has no key \"cont\"  [typeddict-item]"}
+{"id":"03-field","task":"03-top-words","class":"field","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-zGivvT/solution.py:28: error: TypedDict \"WordCount\" has no key \"cont\"  [typeddict-item]"}
+{"id":"03-field","task":"03-top-words","class":"field","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-c0O655/solution.ts(7,9): error TS2551: Property 'cont' does not exist on type 'WordCount'. Did you mean 'count'?"}
+{"id":"03-field","task":"03-top-words","class":"field","column":"typescript-a","outcome":"compiler","detail":"solution.ts(7,9): error TS2551: Property 'cont' does not exist on type 'WordCount'. Did you mean 'count'?"}
+{"id":"03-field","task":"03-top-words","class":"field","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-05\",\"where\":\"solution.klar:39:87\",\"problem\":\"WordCount has no field 'cont' (fields: word, count)\"}"}
+{"id":"03-type","task":"03-top-words","class":"type","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-VU5rfz/solution.py:38: error: Incompatible types (expression has type \"str\", TypedDict item \"count\" has type \"int\")  [typeddict-item]"}
+{"id":"03-type","task":"03-top-words","class":"type","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-gzI2w1/solution.py:38: error: Incompatible types (expression has type \"str\", TypedDict item \"count\" has type \"int\")  [typeddict-item]"}
+{"id":"03-type","task":"03-top-words","class":"type","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-Y5vNcW/solution.ts(29,26): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"03-type","task":"03-top-words","class":"type","column":"typescript-a","outcome":"compiler","detail":"solution.ts(29,26): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"03-type","task":"03-top-words","class":"type","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:36:57\",\"problem\":\"field 'count' of WordCount: expected Int, found Str\"}"}
+{"id":"03-none","task":"03-top-words","class":"none","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-GmbBUK/solution.py:37: error: Unsupported operand types for + (\"None\" and \"int\")  [operator]"}
+{"id":"03-none","task":"03-top-words","class":"none","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-DhNkzy/solution.py:37: error: Unsupported operand types for + (\"None\" and \"int\")  [operator]"}
+{"id":"03-none","task":"03-top-words","class":"none","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-3WJdzM/solution.ts(25,23): error TS2532: Object is possibly 'undefined'."}
+{"id":"03-none","task":"03-top-words","class":"none","column":"typescript-a","outcome":"compiler","detail":"solution.ts(25,23): error TS2532: Object is possibly 'undefined'."}
+{"id":"03-none","task":"03-top-words","class":"none","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:10:10\",\"problem\":\"return value of countOf: expected Int, found Option<Int>; this is an Option: handle None with match, `?` or Option.unwrapOr\"}"}
+{"id":"03-return","task":"03-top-words","class":"return","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-yRd2Mg/solution.py:27: error: Missing return statement  [return]"}
+{"id":"03-return","task":"03-top-words","class":"return","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-Io2nOg/solution.py:27: error: Missing return statement  [return]"}
+{"id":"03-return","task":"03-top-words","class":"return","column":"typescript","outcome":"tests","detail":""}
+{"id":"03-return","task":"03-top-words","class":"return","column":"typescript-a","outcome":"compiler","detail":"solution.ts"}
+{"id":"03-return","task":"03-top-words","class":"return","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-08\",\"where\":\"solution.klar:10:3\",\"problem\":\"the result of Option.unwrapOr (Int) is not used\"}"}
+{"id":"04-type","task":"04-card-check","class":"type","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-LUOA3d/solution.py:28: error: Incompatible return value type (got \"int\", expected \"bool\")  [return-value]"}
+{"id":"04-type","task":"04-card-check","class":"type","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-lUVZ3q/solution.py:28: error: Incompatible return value type (got \"int\", expected \"bool\")  [return-value]"}
+{"id":"04-type","task":"04-card-check","class":"type","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-gFERqM/solution.ts(30,3): error TS2322: Type 'number' is not assignable to type 'boolean'."}
+{"id":"04-type","task":"04-card-check","class":"type","column":"typescript-a","outcome":"compiler","detail":"solution.ts(30,3): error TS2322: Type 'number' is not assignable to type 'boolean'."}
+{"id":"04-type","task":"04-card-check","class":"type","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:26:14\",\"problem\":\"return value of isValidCard: expected Bool, found Int\"}"}
+{"id":"04-case","task":"04-card-check","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"04-case","task":"04-card-check","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"04-case","task":"04-card-check","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"04-case","task":"04-card-check","class":"case","column":"typescript-a","outcome":"compiler","detail":"solution.ts"}
+{"id":"04-case","task":"04-card-check","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"04-arity","task":"04-card-check","class":"arity","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-WlYhYt/solution.py:22: error: Too few arguments for \"replace\" of \"str\"  [call-arg]"}
+{"id":"04-arity","task":"04-card-check","class":"arity","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-6oljaH/solution.py:22: error: Too few arguments for \"replace\" of \"str\"  [call-arg]"}
+{"id":"04-arity","task":"04-card-check","class":"arity","column":"typescript","outcome":"tests","detail":""}
+{"id":"04-arity","task":"04-card-check","class":"arity","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"04-arity","task":"04-card-check","class":"arity","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-CALL-03\",\"where\":\"solution.klar:2:17\",\"problem\":\"Str.join takes 2 arguments: Str.join(parts, sep), got 1\"}"}
+{"id":"04-return","task":"04-card-check","class":"return","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-md2qOF/solution.py:6: error: Missing return statement  [return]"}
+{"id":"04-return","task":"04-card-check","class":"return","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-1MFaC5/solution.py:6: error: Missing return statement  [return]"}
+{"id":"04-return","task":"04-card-check","class":"return","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-fbKQ4j/solution.ts(5,35): error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value."}
+{"id":"04-return","task":"04-card-check","class":"return","column":"typescript-a","outcome":"compiler","detail":"solution.ts(5,35): error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value."}
+{"id":"04-return","task":"04-card-check","class":"return","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-08\",\"where\":\"solution.klar:12:15\",\"problem\":\"the result of this expression (Bool) is not used\"}"}
+{"id":"05-field","task":"05-merge-intervals","class":"field","column":"python","outcome":"tests","detail":""}
+{"id":"05-field","task":"05-merge-intervals","class":"field","column":"python-a","outcome":"tests","detail":""}
+{"id":"05-field","task":"05-merge-intervals","class":"field","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-tJKSs6/solution.ts(9,10): error TS2532: Object is possibly 'undefined'."}
+{"id":"05-field","task":"05-merge-intervals","class":"field","column":"typescript-a","outcome":"compiler","detail":"solution.ts(9,10): error TS2532: Object is possibly 'undefined'."}
+{"id":"05-field","task":"05-merge-intervals","class":"field","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-05\",\"where\":\"solution.klar:5:16\",\"problem\":\"(Int, Int) has no field .2 (it has 2)\"}"}
+{"id":"05-type","task":"05-merge-intervals","class":"type","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-LK12Ys/solution.py:41: error: List item 1 has incompatible type \"str\"; expected \"int\"  [list-item]"}
+{"id":"05-type","task":"05-merge-intervals","class":"type","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-OO6WNy/solution.py:41: error: List item 1 has incompatible type \"str\"; expected \"int\"  [list-item]"}
+{"id":"05-type","task":"05-merge-intervals","class":"type","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-TTmkND/solution.ts(29,27): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"05-type","task":"05-merge-intervals","class":"type","column":"typescript-a","outcome":"compiler","detail":"solution.ts(29,27): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"05-type","task":"05-merge-intervals","class":"type","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:20:46\",\"problem\":\"argument 'item' of List.push: expected (Int, Int), found (Int, Str)\"}"}
+{"id":"05-case","task":"05-merge-intervals","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"05-case","task":"05-merge-intervals","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"05-case","task":"05-merge-intervals","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"05-case","task":"05-merge-intervals","class":"case","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"05-case","task":"05-merge-intervals","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"05-swap","task":"05-merge-intervals","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"05-swap","task":"05-merge-intervals","class":"swap","column":"python-a","outcome":"tests","detail":""}
+{"id":"05-swap","task":"05-merge-intervals","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"05-swap","task":"05-merge-intervals","class":"swap","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"05-swap","task":"05-merge-intervals","class":"swap","column":"klar","outcome":"tests","detail":""}
+{"id":"05-return","task":"05-merge-intervals","class":"return","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-pyWWnm/solution.py:24: error: Missing return statement  [return]"}
+{"id":"05-return","task":"05-merge-intervals","class":"return","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-2IFG41/solution.py:24: error: Missing return statement  [return]"}
+{"id":"05-return","task":"05-merge-intervals","class":"return","column":"typescript","outcome":"tests","detail":""}
+{"id":"05-return","task":"05-merge-intervals","class":"return","column":"typescript-a","outcome":"compiler","detail":"solution.ts"}
+{"id":"05-return","task":"05-merge-intervals","class":"return","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-08\",\"where\":\"solution.klar:28:3\",\"problem\":\"the result of this expression (Result<List<(Int, Int)>, _>) is not used\"}"}
+{"id":"06-type","task":"06-roman","class":"type","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-KE8U8r/solution.py:80: error: Incompatible types (expression has type \"str\", TypedDict item \"value\" has type \"int\")  [typeddict-item]"}
+{"id":"06-type","task":"06-roman","class":"type","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-RQFmFC/solution.py:80: error: Incompatible types (expression has type \"str\", TypedDict item \"value\" has type \"int\")  [typeddict-item]"}
+{"id":"06-type","task":"06-roman","class":"type","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-jUgQN1/solution.ts(114,22): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"06-type","task":"06-roman","class":"type","column":"typescript-a","outcome":"compiler","detail":"solution.ts(114,22): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"06-type","task":"06-roman","class":"type","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:53:13\",\"problem\":\"argument of Ok: expected Int, found Str\"}"}
+{"id":"06-case","task":"06-roman","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"06-case","task":"06-roman","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"06-case","task":"06-roman","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"06-case","task":"06-roman","class":"case","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"06-case","task":"06-roman","class":"case","column":"klar","outcome":"examples","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:58:1\",\"problem\":\"example failed: romanToInt(\\\"MCMXCIV\\\") == Ok(1994) — left side is Err(InvalidNumeral), right side is Ok(1994)\"}"}
+{"id":"06-case-symbol","task":"06-roman","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"06-case-symbol","task":"06-roman","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"06-case-symbol","task":"06-roman","class":"case","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-TjLHo4/solution.ts(41,13): error TS2322: Type '\"M\"' is not assignable to type 'never'."}
+{"id":"06-case-symbol","task":"06-roman","class":"case","column":"typescript-a","outcome":"compiler","detail":"solution.ts(41,13): error TS2322: Type '\"M\"' is not assignable to type 'never'."}
+{"id":"06-case-symbol","task":"06-roman","class":"case","column":"klar","outcome":"examples","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:57:1\",\"problem\":\"example failed: romanToInt(\\\"MCMXCIV\\\") == Ok(1994) — left side is Err(InvalidNumeral), right side is Ok(1994)\"}"}
+{"id":"06-return","task":"06-roman","class":"return","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-5gKCt5/solution.py:54: error: Missing return statement  [return]"}
+{"id":"06-return","task":"06-roman","class":"return","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-47f3sH/solution.py:54: error: Missing return statement  [return]"}
+{"id":"06-return","task":"06-roman","class":"return","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-9YD6v2/solution.ts(78,54): error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value."}
+{"id":"06-return","task":"06-roman","class":"return","column":"typescript-a","outcome":"compiler","detail":"solution.ts(78,54): error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value."}
+{"id":"06-return","task":"06-roman","class":"return","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-08\",\"where\":\"solution.klar:32:3\",\"problem\":\"the result of this expression (Int) is not used\"}"}
+{"id":"07-field","task":"07-invoice","class":"field","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-OGt5Em/solution.py:36: error: TypedDict \"Line\" has no key \"unit_price\"  [typeddict-item]"}
+{"id":"07-field","task":"07-invoice","class":"field","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-N402Z6/solution.py:36: error: TypedDict \"Line\" has no key \"unit_price\"  [typeddict-item]"}
+{"id":"07-field","task":"07-invoice","class":"field","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-o4YgOQ/solution.ts(20,12): error TS2339: Property 'unit_price' does not exist on type 'Line'."}
+{"id":"07-field","task":"07-invoice","class":"field","column":"typescript-a","outcome":"compiler","detail":"solution.ts(20,12): error TS2339: Property 'unit_price' does not exist on type 'Line'."}
+{"id":"07-field","task":"07-invoice","class":"field","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-05\",\"where\":\"solution.klar:17:13\",\"problem\":\"Line has no field 'unit_price' (fields: name, unit_price_cents, quantity, vat_percent)\"}"}
+{"id":"07-type","task":"07-invoice","class":"type","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-uvL00o/solution.py:65: error: Incompatible types (expression has type \"str\", TypedDict item \"gross_cents\" has type \"int\")  [typeddict-item]"}
+{"id":"07-type","task":"07-invoice","class":"type","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-VMA3n5/solution.py:65: error: Incompatible types (expression has type \"str\", TypedDict item \"gross_cents\" has type \"int\")  [typeddict-item]"}
+{"id":"07-type","task":"07-invoice","class":"type","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-bp11Ba/solution.ts(53,56): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"07-type","task":"07-invoice","class":"type","column":"typescript-a","outcome":"compiler","detail":"solution.ts(53,56): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"07-type","task":"07-invoice","class":"type","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:25:47\",\"problem\":\"field 'gross_cents' of Totals: expected Int, found Str\"}"}
+{"id":"07-case","task":"07-invoice","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"07-case","task":"07-invoice","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"07-case","task":"07-invoice","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"07-case","task":"07-invoice","class":"case","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"07-case","task":"07-invoice","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"07-numeric","task":"07-invoice","class":"numeric","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-yvuEWY/solution.py:45: error: Incompatible return value type (got \"float\", expected \"int\")  [return-value]"}
+{"id":"07-numeric","task":"07-invoice","class":"numeric","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-uQ5k0x/solution.py:45: error: Incompatible return value type (got \"float\", expected \"int\")  [return-value]"}
+{"id":"07-numeric","task":"07-invoice","class":"numeric","column":"typescript","outcome":"tests","detail":""}
+{"id":"07-numeric","task":"07-invoice","class":"numeric","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"07-numeric","task":"07-invoice","class":"numeric","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:25:31\",\"problem\":\"field 'vat_cents' of Totals: expected Int, found Dec; convert with Dec.floor(...) or Dec.round(...)\"}"}
+{"id":"07-arity","task":"07-invoice","class":"arity","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-dt3XBo/solution.py:61: error: Missing positional argument \"vat_percent\" in call to \"_round_half_up_vat\"  [call-arg]"}
+{"id":"07-arity","task":"07-invoice","class":"arity","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-bTjrlw/solution.py:61: error: Missing positional argument \"vat_percent\" in call to \"_round_half_up_vat\"  [call-arg]"}
+{"id":"07-arity","task":"07-invoice","class":"arity","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-j7SaXx/solution.ts(49,17): error TS2554: Expected 2 arguments, but got 1."}
+{"id":"07-arity","task":"07-invoice","class":"arity","column":"typescript-a","outcome":"compiler","detail":"solution.ts(49,17): error TS2554: Expected 2 arguments, but got 1."}
+{"id":"07-arity","task":"07-invoice","class":"arity","column":"klar","outcome":"n/a","detail":"the Klar solution computes VAT inline, without a helper function"}
+{"id":"07-return","task":"07-invoice","class":"return","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-1NT1kB/solution.py:32: error: Missing return statement  [return]"}
+{"id":"07-return","task":"07-invoice","class":"return","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-Yh5KB1/solution.py:32: error: Missing return statement  [return]"}
+{"id":"07-return","task":"07-invoice","class":"return","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-cBGWXf/solution.ts(16,36): error TS2366: Function lacks ending return statement and return type does not include 'undefined'."}
+{"id":"07-return","task":"07-invoice","class":"return","column":"typescript-a","outcome":"compiler","detail":"solution.ts(16,36): error TS2366: Function lacks ending return statement and return type does not include 'undefined'."}
+{"id":"07-return","task":"07-invoice","class":"return","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-08\",\"where\":\"solution.klar:19:7\",\"problem\":\"the result of this expression (Result<_, InvoiceError>) is not used\"}"}
+{"id":"08-field","task":"08-departments","class":"field","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-MTe60J/solution.py:47: error: TypedDict \"DepartmentStats\" has no key \"total_salry\"  [typeddict-item]"}
+{"id":"08-field","task":"08-departments","class":"field","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-6i4UcN/solution.py:47: error: TypedDict \"DepartmentStats\" has no key \"total_salry\"  [typeddict-item]"}
+{"id":"08-field","task":"08-departments","class":"field","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-4I4n3r/solution.ts(49,28): error TS2551: Property 'totalSalry' does not exist on type 'Accumulator'. Did you mean 'totalSalary'?"}
+{"id":"08-field","task":"08-departments","class":"field","column":"typescript-a","outcome":"compiler","detail":"solution.ts(49,28): error TS2551: Property 'totalSalry' does not exist on type 'Accumulator'. Did you mean 'totalSalary'?"}
+{"id":"08-field","task":"08-departments","class":"field","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-05\",\"where\":\"solution.klar:12:25\",\"problem\":\"Employee has no field 'salry' (fields: name, department, salary)\"}"}
+{"id":"08-type","task":"08-departments","class":"type","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-X4XId0/solution.py:34: error: Incompatible types (expression has type \"str\", TypedDict item \"headcount\" has type \"int\")  [typeddict-item]"}
+{"id":"08-type","task":"08-departments","class":"type","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-NHic7u/solution.py:34: error: Incompatible types (expression has type \"str\", TypedDict item \"headcount\" has type \"int\")  [typeddict-item]"}
+{"id":"08-type","task":"08-departments","class":"type","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-7L8yBB/solution.ts(39,9): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"08-type","task":"08-departments","class":"type","column":"typescript-a","outcome":"compiler","detail":"solution.ts(39,9): error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"08-type","task":"08-departments","class":"type","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-04\",\"where\":\"solution.klar:11:29\",\"problem\":\"'+' needs two operands of the same type, found Str and Int; there are no implicit conversions: use Int.toStr(...) or Dec.toStr(...)\"}"}
+{"id":"08-case","task":"08-departments","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"08-case","task":"08-departments","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"08-case","task":"08-departments","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"08-case","task":"08-departments","class":"case","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"08-case","task":"08-departments","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"08-swap","task":"08-departments","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"08-swap","task":"08-departments","class":"swap","column":"python-a","outcome":"tests","detail":""}
+{"id":"08-swap","task":"08-departments","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"08-swap","task":"08-departments","class":"swap","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"08-swap","task":"08-departments","class":"swap","column":"klar","outcome":"tests","detail":""}
+{"id":"08-none","task":"08-departments","class":"none","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-xT0Nqn/solution.py:40: error: Value of type \"DepartmentStats | None\" is not indexable  [index]"}
+{"id":"08-none","task":"08-departments","class":"none","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-0AbE3e/solution.py:40: error: Value of type \"DepartmentStats | None\" is not indexable  [index]"}
+{"id":"08-none","task":"08-departments","class":"none","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-VES6TF/solution.ts(46,47): error TS2345: Argument of type 'Accumulator | undefined' is not assignable to parameter of type 'Accumulator'."}
+{"id":"08-none","task":"08-departments","class":"none","column":"typescript-a","outcome":"compiler","detail":"solution.ts(46,47): error TS2345: Argument of type 'Accumulator | undefined' is not assignable to parameter of type 'Accumulator'."}
+{"id":"08-none","task":"08-departments","class":"none","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-05\",\"where\":\"solution.klar:25:90\",\"problem\":\"'.name': Option<Employee> is not a record\"}"}
+{"id":"08-return","task":"08-departments","class":"return","column":"python","outcome":"tests","detail":""}
+{"id":"08-return","task":"08-departments","class":"return","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-nJ7vaG/solution.py:20:9: B015 Pointless comparison. Did you mean to assign a value? Otherwise, prepend `assert` or remove it."}
+{"id":"08-return","task":"08-departments","class":"return","column":"typescript","outcome":"tests","detail":""}
+{"id":"08-return","task":"08-departments","class":"return","column":"typescript-a","outcome":"compiler","detail":"solution.ts"}
+{"id":"08-return","task":"08-departments","class":"return","column":"klar","outcome":"n/a","detail":"the Klar solution compares inline, with no early-return helper"}
+{"id":"09-case","task":"09-rle-decode","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"09-case","task":"09-rle-decode","class":"case","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-VoSufR/solution.py:49:9: F841 Local variable `previous_letter` is assigned to but never used"}
+{"id":"09-case","task":"09-rle-decode","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"09-case","task":"09-rle-decode","class":"case","column":"typescript-a","outcome":"compiler","detail":"solution.ts"}
+{"id":"09-case","task":"09-rle-decode","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"09-type","task":"09-rle-decode","class":"type","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-9RZZp7/solution.py:50: error: Argument 1 to \"append\" of \"list\" has incompatible type \"int\"; expected \"str\"  [arg-type]"}
+{"id":"09-type","task":"09-rle-decode","class":"type","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-k4et1e/solution.py:50: error: Argument 1 to \"append\" of \"list\" has incompatible type \"int\"; expected \"str\"  [arg-type]"}
+{"id":"09-type","task":"09-rle-decode","class":"type","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-NU6UQc/solution.ts(24,16): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'."}
+{"id":"09-type","task":"09-rle-decode","class":"type","column":"typescript-a","outcome":"compiler","detail":"solution.ts(24,16): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'."}
+{"id":"09-type","task":"09-rle-decode","class":"type","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:17:13\",\"problem\":\"argument of Ok: expected Str, found Int; convert with Int.toStr(...)\"}"}
+{"id":"09-none","task":"09-rle-decode","class":"none","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-nEnRrN/solution.py:47: error: \"None\" object is not iterable  [misc]"}
+{"id":"09-none","task":"09-rle-decode","class":"none","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-oo9jtL/solution.py:47: error: \"None\" object is not iterable  [misc]"}
+{"id":"09-none","task":"09-rle-decode","class":"none","column":"typescript","outcome":"n/a","detail":"the TypeScript solution validates with one regex first; no value can be absent afterwards"}
+{"id":"09-none","task":"09-rle-decode","class":"none","column":"typescript-a","outcome":"n/a","detail":"the TypeScript solution validates with one regex first; no value can be absent afterwards"}
+{"id":"09-none","task":"09-rle-decode","class":"none","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-04\",\"where\":\"solution.klar:16:8\",\"problem\":\"'<' needs two operands of the same type, found Option<Int> and Int; this is an Option: handle None with match, `?` or Option.unwrapOr\"}"}
+{"id":"09-arity","task":"09-rle-decode","class":"arity","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-84TDCz/solution.py:46: error: Missing positional argument \"start\" in call to \"_read_count\"  [call-arg]"}
+{"id":"09-arity","task":"09-rle-decode","class":"arity","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-DRHY2K/solution.py:46: error: Missing positional argument \"start\" in call to \"_read_count\"  [call-arg]"}
+{"id":"09-arity","task":"09-rle-decode","class":"arity","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-QOGtIz/solution.ts(24,23): error TS2554: Expected 1 arguments, but got 0."}
+{"id":"09-arity","task":"09-rle-decode","class":"arity","column":"typescript-a","outcome":"compiler","detail":"solution.ts(24,23): error TS2554: Expected 1 arguments, but got 0."}
+{"id":"09-arity","task":"09-rle-decode","class":"arity","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-CALL-03\",\"where\":\"solution.klar:29:15\",\"problem\":\"rleGroup takes 3 arguments: rleGroup(letter, digits, previous), got 2\"}"}
+{"id":"10-type","task":"10-version-compare","class":"type","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-UIVjcy/solution.py:56: error: Incompatible types (expression has type \"str\", TypedDict item \"value\" has type \"int\")  [typeddict-item]"}
+{"id":"10-type","task":"10-version-compare","class":"type","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-AYdAFP/solution.py:56: error: Incompatible types (expression has type \"str\", TypedDict item \"value\" has type \"int\")  [typeddict-item]"}
+{"id":"10-type","task":"10-version-compare","class":"type","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-JdXvl6/solution.ts(39,22): error TS2322: Type 'string' is not assignable to type 'Comparison'."}
+{"id":"10-type","task":"10-version-compare","class":"type","column":"typescript-a","outcome":"compiler","detail":"solution.ts(39,22): error TS2322: Type 'string' is not assignable to type 'Comparison'."}
+{"id":"10-type","task":"10-version-compare","class":"type","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:52:13\",\"problem\":\"argument of Ok: expected Int, found Str\"}"}
+{"id":"10-swap","task":"10-version-compare","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"10-swap","task":"10-version-compare","class":"swap","column":"python-a","outcome":"tests","detail":""}
+{"id":"10-swap","task":"10-version-compare","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"10-swap","task":"10-version-compare","class":"swap","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"10-swap","task":"10-version-compare","class":"swap","column":"klar","outcome":"examples","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:56:1\",\"problem\":\"example failed: compareVersions(a: \\\"1.2.10\\\", b: \\\"1.10\\\") == Ok(-1) — left side is Ok(1), right side is Ok(-1)\"}"}
+{"id":"10-none","task":"10-version-compare","class":"none","column":"python","outcome":"tests","detail":""}
+{"id":"10-none","task":"10-version-compare","class":"none","column":"python-a","outcome":"tests","detail":""}
+{"id":"10-none","task":"10-version-compare","class":"none","column":"typescript","outcome":"tests","detail":""}
+{"id":"10-none","task":"10-version-compare","class":"none","column":"typescript-a","outcome":"compiler","detail":"solution.ts(32,9): error TS18048: 'leftPart' is possibly 'undefined'."}
+{"id":"10-none","task":"10-version-compare","class":"none","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:34:10\",\"problem\":\"return value of partAt: expected Int, found Option<Int>; this is an Option: handle None with match, `?` or Option.unwrapOr\"}"}
+{"id":"10-numeric","task":"10-version-compare","class":"numeric","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-21aCld/solution.py:27: error: Incompatible return value type (got \"float\", expected \"int | None\")  [return-value]"}
+{"id":"10-numeric","task":"10-version-compare","class":"numeric","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-RMGE5b/solution.py:27: error: Incompatible return value type (got \"float\", expected \"int | None\")  [return-value]"}
+{"id":"10-numeric","task":"10-version-compare","class":"numeric","column":"typescript","outcome":"n/a","detail":"TypeScript has one number type, so integer vs fraction cannot be told apart"}
+{"id":"10-numeric","task":"10-version-compare","class":"numeric","column":"typescript-a","outcome":"n/a","detail":"TypeScript has one number type, so integer vs fraction cannot be told apart"}
+{"id":"10-numeric","task":"10-version-compare","class":"numeric","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-02\",\"where\":\"solution.klar:28:62\",\"problem\":\"argument 'option' of Option.unwrapOr: expected Option<Int>, found Option<Dec>\"}"}
+{"id":"10-return","task":"10-version-compare","class":"return","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-5WnC21/solution.py:18: error: Missing return statement  [return]"}
+{"id":"10-return","task":"10-version-compare","class":"return","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-NTdpIq/solution.py:18: error: Missing return statement  [return]"}
+{"id":"10-return","task":"10-version-compare","class":"return","column":"typescript","outcome":"compiler","detail":"bench/.work/mutant-typescript-yeVRHn/solution.ts(8,38): error TS2366: Function lacks ending return statement and return type does not include 'undefined'."}
+{"id":"10-return","task":"10-version-compare","class":"return","column":"typescript-a","outcome":"compiler","detail":"solution.ts(8,38): error TS2366: Function lacks ending return statement and return type does not include 'undefined'."}
+{"id":"10-return","task":"10-version-compare","class":"return","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-TYPE-08\",\"where\":\"solution.klar:14:3\",\"problem\":\"the result of this expression (Bool) is not used\"}"}
+{"id":"10-arity","task":"10-version-compare","class":"arity","column":"python","outcome":"compiler","detail":"bench/.work/mutant-python-zfbpgo/solution.py:47: error: No overload variant of \"max\" matches argument type \"int\"  [call-overload]"}
+{"id":"10-arity","task":"10-version-compare","class":"arity","column":"python-a","outcome":"compiler","detail":"bench/.work/mutant-python-a-Ui9Xx2/solution.py:47: error: No overload variant of \"max\" matches argument type \"int\"  [call-overload]"}
+{"id":"10-arity","task":"10-version-compare","class":"arity","column":"typescript","outcome":"tests","detail":""}
+{"id":"10-arity","task":"10-version-compare","class":"arity","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"10-arity","task":"10-version-compare","class":"arity","column":"klar","outcome":"compiler","detail":"{\"code\":\"E-CALL-03\",\"where\":\"solution.klar:42:11\",\"problem\":\"Int.max takes 2 arguments: Int.max(a, b), got 1\"}"}

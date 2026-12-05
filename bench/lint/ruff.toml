@@ -1,0 +1,23 @@
+# Py-A: the linter setup of a careful Python team (bench/SPEC-runda-A.md, point 1).
+# Pyflakes, bugbear (useless expressions...), return consistency, pylint rules, no print,
+# and no effects that bypass the parameters a function is given (clock, randomness).
+target-version = "py310"
+
+[lint]
+select = ["F", "B", "RET", "PL", "T20", "TID251"]
+ignore = [
+  "PLR2004",  # magic values: style
+  "PLR0911",  # too many returns: style
+  "PLR0912",  # too many branches: style
+  "PLR0913",  # too many arguments: style
+  "PLR0915",  # too many statements: style
+  "PLR1730",  # if-statement instead of min()/max(): style
+  "RET505", "RET506", "RET507", "RET508",  # else after return/raise/continue/break: style
+]
+
+[lint.flake8-tidy-imports.banned-api]
+"time.time".msg = "read time through the clock parameter"
+"time.monotonic".msg = "read time through the clock parameter"
+"time.sleep".msg = "sleep through the sleep parameter"
+"datetime.datetime.now".msg = "read time through the clock parameter"
+"random".msg = "use the rng parameter"
