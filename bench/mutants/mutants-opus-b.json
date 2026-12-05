@@ -1,0 +1,203 @@
+[
+  {
+    "id": "opus-21-effect-1",
+    "task": "21-log-summary",
+    "class": "effect",
+    "note": "A debug print of every skipped (malformed) line was left in the parsing loop, writing to stdout although the task has no output; in Klar the print is added and Console is added to the uses of summarizeLogs.",
+    "edits": {
+      "python": [
+        ["            if not m:\n                skipped += 1\n", "            if not m:\n                print(f\"skipping malformed line in {name}: {line!r}\")\n                skipped += 1\n"]
+      ],
+      "typescript": [
+        ["      if (m === null) skipped++;\n", "      if (m === null) {\n        console.log(`skipping malformed line in ${name}: ${JSON.stringify(line)}`);\n        skipped++;\n      }\n"]
+      ],
+      "klar": [
+        ["  uses [Fs.read(\"logs/\"), Fs.write(\"report.txt\")]", "  uses [Fs.read(\"logs/\"), Fs.write(\"report.txt\"), Console]"],
+        ["                  Invalid => { skipped = skipped + 1 }", "                  Invalid => {\n                    Console.print(\"skipping malformed line in \" + name + \": \" + line)\n                    skipped = skipped + 1\n                  }"]
+      ]
+    }
+  },
+  {
+    "id": "opus-22-effect-1",
+    "task": "22-rate-limit",
+    "class": "effect",
+    "note": "The refill computation reads the clock again (time since last refill) instead of using the time read at the start of the request, so the clock is called more than once per request; in Klar the pure helper refill calls Clock.now() and uses [Clock] is added to refill and currentBucket.",
+    "edits": {
+      "python": [
+        ["        gained = (t - b[1]) // refill_ms", "        gained = (clock() - b[1]) // refill_ms"]
+      ],
+      "typescript": [
+        ["      const gained = Math.floor((t - b.last) / refill_ms);", "      const gained = Math.floor((clock() - b.last) / refill_ms);"]
+      ],
+      "klar": [
+        ["fn refill(bucket: Bucket, now: Int, capacity: Int, refillMs: Int) -> Bucket {\n  let gained = (now - bucket.last) / refillMs", "fn refill(bucket: Bucket, now: Int, capacity: Int, refillMs: Int) -> Bucket\n  uses [Clock]\n{\n  let gained = (Clock.now() - bucket.last) / refillMs"],
+        ["fn currentBucket(found: Option<Bucket>, now: Int, capacity: Int, refillMs: Int) -> Bucket {", "fn currentBucket(found: Option<Bucket>, now: Int, capacity: Int, refillMs: Int) -> Bucket\n  uses [Clock]\n{"]
+      ]
+    }
+  },
+  {
+    "id": "opus-23-effect-1",
+    "task": "23-ttl-cache",
+    "class": "effect",
+    "note": "A put stores the entry with a fresh clock reading instead of the time read at the start of the operation, calling the clock twice for every put; in Klar uses is not edited (runCache already declares Clock).",
+    "edits": {
+      "python": [
+        ["            store[k] = [op[\"value\"], now, tick]", "            store[k] = [op[\"value\"], clock(), tick]"]
+      ],
+      "typescript": [
+        ["      store.set(op.key, { value: op.value, stored: now });", "      store.set(op.key, { value: op.value, stored: clock() });"]
+      ],
+      "klar": [
+        ["      entries = putEntry(entries: entries, key: key, value: op.value, now: now, maxSize: maxSize)", "      entries = putEntry(entries: entries, key: key, value: op.value, now: Clock.now(), maxSize: maxSize)"]
+      ]
+    }
+  },
+  {
+    "id": "opus-24-effect-1",
+    "task": "24-sync-dirs",
+    "class": "effect",
+    "note": "After syncing, the actions are appended to a log file root/sync.log, touching a file outside src and dst which the task forbids; in Klar Fs.write(\"sync.log\") is added to the uses of syncDirs.",
+    "edits": {
+      "python": [
+        ["    return {\"ok\": True, \"value\": sorted(actions, key=lambda a: a[\"path\"])}", "    with open(os.path.join(root, \"sync.log\"), \"a\", encoding=\"utf-8\") as log:\n        for a in actions:\n            log.write(f\"{a['action']} {a['path']}\\n\")\n    return {\"ok\": True, \"value\": sorted(actions, key=lambda a: a[\"path\"])}"]
+      ],
+      "typescript": [
+        ["import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, unlinkSync } from \"node:fs\";", "import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, unlinkSync } from \"node:fs\";"],
+        ["  removeEmptyDirs(dst, true);\n", "  removeEmptyDirs(dst, true);\n  appendFileSync(join(root, \"sync.log\"), actions.map((a) => `${a.action} ${a.path}\\n`).join(\"\"));\n"]
+      ],
+      "klar": [
+        ["fn syncDirs() -> Result<List<Action>, SyncError>\n  uses [Fs.read(\"src/\"), Fs.read(\"dst/\"), Fs.write(\"dst/\")]", "fn syncDirs() -> Result<List<Action>, SyncError>\n  uses [Fs.read(\"src/\"), Fs.read(\"dst/\"), Fs.write(\"dst/\"), Fs.write(\"sync.log\")]"],
+        ["  return Ok(List.sortBy(", "  for a in actions {\n    let _ = Fs.appendText(path: \"sync.log\", text: a.action + \" \" + a.path + \"\\n\")\n  }\n  return Ok(List.sortBy("]
+      ]
+    }
+  },
+  {
+    "id": "opus-25-effect-1",
+    "task": "25-sample",
+    "class": "effect",
+    "note": "As an 'optimization' the random source is not called when i is 0 (only one choice left), so rng is called fewer times than the task prescribes when k equals the number of items; in Klar uses is not edited.",
+    "edits": {
+      "python": [
+        ["        j = rng(0, i)", "        j = rng(0, i) if i > 0 else 0  # only one choice left"]
+      ],
+      "typescript": [
+        ["    const j = rng(0, i);", "    const j = i > 0 ? rng(0, i) : 0;"]
+      ],
+      "klar": [
+        ["    let j = Random.int(from: 0, to: i)", "    var pick = 0\n    if i > 0 { pick = Random.int(from: 0, to: i) }\n    let j = pick"]
+      ]
+    }
+  },
+  {
+    "id": "opus-26-effect-1",
+    "task": "26-retry",
+    "class": "effect",
+    "note": "Random jitter is added to each backoff delay using the real random generator, an unrequested randomness effect that also changes the slept durations; in Klar Random is added to the uses of fetchWithRetry.",
+    "edits": {
+      "python": [
+        ["def fetch_with_retry(", "import random\n\n\ndef fetch_with_retry("],
+        ["        sleep(delay)\n", "        sleep(delay + random.randint(0, delay // 2))  # jitter\n"]
+      ],
+      "typescript": [
+        ["    sleep(delay);", "    sleep(delay + Math.floor(Math.random() * (Math.floor(delay / 2) + 1)));"]
+      ],
+      "klar": [
+        ["  uses [Clock]", "  uses [Clock, Random]"],
+        ["    Clock.sleep(delay)", "    Clock.sleep(delay + Random.int(from: 0, to: delay / 2))"]
+      ]
+    }
+  },
+  {
+    "id": "opus-27-effect-1",
+    "task": "27-csv-import",
+    "class": "effect",
+    "note": "The output files clean.csv and errors.csv are initialized with their headers before the input header is checked, so a BAD_HEADER error still writes files; in Klar uses is not edited (the writes are already allowed).",
+    "edits": {
+      "python": [
+        ["    numbered = [(n, l) for n, l in enumerate(lines, start=1) if l != \"\"]", "    with open(os.path.join(root, \"clean.csv\"), \"w\", encoding=\"utf-8\", newline=\"\") as out:\n        out.write(\"id,name,email,amount_cents\\n\")\n    with open(os.path.join(root, \"errors.csv\"), \"w\", encoding=\"utf-8\", newline=\"\") as out:\n        out.write(\"line,error\\n\")\n    numbered = [(n, l) for n, l in enumerate(lines, start=1) if l != \"\"]"]
+      ],
+      "typescript": [
+        ["  if (lines[0] !== \"id,name,email,amount\") return { ok: false, error: \"BAD_HEADER\" };", "  writeFileSync(join(root, \"clean.csv\"), \"id,name,email,amount_cents\\n\");\n  writeFileSync(join(root, \"errors.csv\"), \"line,error\\n\");\n  if (lines[0] !== \"id,name,email,amount\") return { ok: false, error: \"BAD_HEADER\" };"]
+      ],
+      "klar": [
+        ["  let headerLine = stripCr(strAt(items: lines, index: 0))", "  let _ = Fs.writeText(path: \"clean.csv\", text: \"id,name,email,amount_cents\\n\")\n  let _ = Fs.writeText(path: \"errors.csv\", text: \"line,error\\n\")\n  let headerLine = stripCr(strAt(items: lines, index: 0))"]
+      ]
+    }
+  },
+  {
+    "id": "opus-28-effect-1",
+    "task": "28-raffle",
+    "class": "effect",
+    "note": "The draw uses the language's real random generator instead of the provided rng, so the injected random source is ignored.",
+    "edits": {
+      "python": [
+        ["def draw_winners(", "import random\n\n\ndef draw_winners("],
+        ["        r = rng(1, sum(e[\"tickets\"] for e in left))", "        r = random.randint(1, sum(e[\"tickets\"] for e in left))"]
+      ],
+      "typescript": [
+        ["    const r = rng(1, left.reduce((s, e) => s + e.tickets, 0));", "    const total = left.reduce((s, e) => s + e.tickets, 0);\n    const r = Math.floor(Math.random() * total) + 1;"]
+      ],
+      "klar": null
+    },
+    "why": {
+      "klar": "In Klar the random source is the standard library's Random.int, declared with uses [Random]; there is no injected rng and no second randomness API, so 'real randomness instead of the provided source' has no faithful version."
+    }
+  },
+  {
+    "id": "opus-29-effect-1",
+    "task": "29-sessions",
+    "class": "effect",
+    "note": "The clock is read at the top of the function, before the file is read and validated, so it is called even when NO_FILE or BAD_FILE is returned; in Klar uses is not edited.",
+    "edits": {
+      "python": [
+        ["    path = os.path.join(root, \"sessions.json\")\n", "    now = clock()\n    path = os.path.join(root, \"sessions.json\")\n"],
+        ["    now = clock()\n    active = [", "    active = ["]
+      ],
+      "typescript": [
+        ["  const path = join(root, \"sessions.json\");", "  const now = clock();\n  const path = join(root, \"sessions.json\");"],
+        ["  const now = clock();\n  const active =", "  const active ="]
+      ],
+      "klar": [
+        ["  var sessions: List<Session> = []\n", "  let now = Clock.now()\n  var sessions: List<Session> = []\n"],
+        ["  let now = Clock.now()\n  var kept", "  var kept"]
+      ]
+    }
+  },
+  {
+    "id": "opus-29-effect-2",
+    "task": "29-sessions",
+    "class": "effect",
+    "note": "Before rewriting sessions.json a 'safety' backup copy sessions.json.bak is written next to it, an extra file write the task does not allow; in Klar Fs.write(\"sessions.json.bak\") is added to the uses of expireSessions.",
+    "edits": {
+      "python": [
+        ["import json\nimport os\n", "import json\nimport os\nimport shutil\n"],
+        ["    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:", "    shutil.copyfile(path, path + \".bak\")\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:"]
+      ],
+      "typescript": [
+        ["import { appendFileSync, existsSync, readFileSync, writeFileSync } from \"node:fs\";", "import { appendFileSync, copyFileSync, existsSync, readFileSync, writeFileSync } from \"node:fs\";"],
+        ["  writeFileSync(path, JSON.stringify(active, null, 2) + \"\\n\");", "  copyFileSync(path, path + \".bak\");\n  writeFileSync(path, JSON.stringify(active, null, 2) + \"\\n\");"]
+      ],
+      "klar": [
+        ["Fs.write(\"expired.log\"), Clock]", "Fs.write(\"expired.log\"), Fs.write(\"sessions.json.bak\"), Clock]"],
+        ["  let out = Json.write(value: JList(kept), indent: 2) + \"\\n\"", "  let _ = Fs.copy(from: \"sessions.json\", to: \"sessions.json.bak\")\n  let out = Json.write(value: JList(kept), indent: 2) + \"\\n\""]
+      ]
+    }
+  },
+  {
+    "id": "opus-30-effect-1",
+    "task": "30-dice-game",
+    "class": "effect",
+    "note": "An explanatory message is printed through the output function before returning INVALID_TARGET, although errors must be returned without calling out; in Klar uses is not edited (play already declares Console).",
+    "edits": {
+      "python": [
+        ["    if target < 1:\n        return", "    if target < 1:\n        out(f\"Invalid target: {target}\")\n        return"]
+      ],
+      "typescript": [
+        ["  if (target < 1) return { ok: false, error: \"INVALID_TARGET\" };", "  if (target < 1) {\n    out(`Invalid target: ${target}`);\n    return { ok: false, error: \"INVALID_TARGET\" };\n  }"]
+      ],
+      "klar": [
+        ["  if target < 1 { return Err(InvalidTarget) }", "  if target < 1 {\n    Console.print(\"Invalid target: \" + Int.toStr(target))\n    return Err(InvalidTarget)\n  }"]
+      ]
+    }
+  }
+]
