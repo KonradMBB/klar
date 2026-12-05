@@ -1,0 +1,33 @@
+fn isValidCard(number: Str) -> Bool {
+  let compact = Str.join(parts: Str.split(text: number, sep: " "), sep: "")
+  var digits: List<Int> = []
+  for c in Str.chars(text: compact) {
+    if !Str.contains(text: "0123456789", part: c) { return false }
+    match Str.toInt(text: c) {
+      Some(d) => { digits = List.push(list: digits, item: d) }
+      None => { return false }
+    }
+  }
+  let n = List.len(list: digits)
+  if n < 12 { return false }
+  if n > 19 { return false }
+  var sum: Int = 0
+  var idx: Int = 0
+  for d in digits {
+    let fromRight = n - 1 - idx
+    var v: Int = d
+    if fromRight % 2 == 1 {
+      v = d * 2
+      if v > 9 { v = v - 9 }
+    }
+    sum = sum + v
+    idx = idx + 1
+  }
+  return sum % 10 == 0
+}
+
+examples isValidCard {
+  isValidCard(number: "4539 1488 0343 6467") == true
+  isValidCard(number: "4539 1488 0343 6468") == false
+  isValidCard(number: "1234-5678-9012") == false
+}

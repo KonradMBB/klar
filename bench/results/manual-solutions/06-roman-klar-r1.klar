@@ -1,0 +1,61 @@
+type RomanError = | InvalidNumeral
+
+fn romanTable() -> List<(Int, Str)> {
+  return [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+}
+
+fn digitValue(c: Str) -> Int {
+  match c {
+    "I" => { return 1 }
+    "V" => { return 5 }
+    "X" => { return 10 }
+    "L" => { return 50 }
+    "C" => { return 100 }
+    "D" => { return 500 }
+    "M" => { return 1000 }
+    _ => { return 0 }
+  }
+}
+
+fn parseRoman(text: Str) -> Int {
+  var total: Int = 0
+  var prev: Int = 0
+  for c in List.reverse(Str.chars(text)) {
+    let v = digitValue(c)
+    if v < prev {
+      total = total - v
+    } else {
+      total = total + v
+    }
+    prev = v
+  }
+  return total
+}
+
+fn toRoman(n: Int) -> Str {
+  var rest: Int = n
+  var out: Str = ""
+  for entry in romanTable() {
+    for k in List.range(from: 0, to: 3) {
+      if rest >= entry.0 {
+        out = out + entry.1
+        rest = rest - entry.0
+      }
+    }
+  }
+  return out
+}
+
+fn romanToInt(text: Str) -> Result<Int, RomanError> {
+  let value = parseRoman(text)
+  if value < 1 || value > 3999 { return Err(InvalidNumeral) }
+  if toRoman(value) != text { return Err(InvalidNumeral) }
+  return Ok(value)
+}
+
+examples romanToInt {
+  romanToInt("XIV") == Ok(14)
+  romanToInt("MCMXCIV") == Ok(1994)
+  romanToInt("IIII") == Err(InvalidNumeral)
+  romanToInt("") == Err(InvalidNumeral)
+}

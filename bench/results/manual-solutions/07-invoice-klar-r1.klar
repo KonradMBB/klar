@@ -1,0 +1,26 @@
+type Line = { name: Str, unit_price_cents: Int, quantity: Int, vat_percent: Int }
+
+type Totals = { net_cents: Int, vat_cents: Int, gross_cents: Int }
+
+type InvoiceError =
+  | EmptyInvoice
+  | InvalidQuantity
+  | InvalidPrice
+  | InvalidVat
+
+fn invoiceTotals(lines: List<Line>) -> Result<Totals, InvoiceError> {
+  if List.len(lines) == 0 { return Err(EmptyInvoice) }
+  var net = 0
+  var vat = 0
+  for line in lines {
+    if line.quantity < 1 { return Err(InvalidQuantity) }
+    if line.unit_price_cents < 0 { return Err(InvalidPrice) }
+    if line.vat_percent != 0 && line.vat_percent != 5 && line.vat_percent != 8 && line.vat_percent != 23 {
+      return Err(InvalidVat)
+    }
+    let lineNet = line.unit_price_cents * line.quantity
+    net = net + lineNet
+    vat = vat + (lineNet * line.vat_percent + 50) / 100
+  }
+  return Ok({ net_cents: net, vat_cents: vat, gross_cents: net + vat })
+}

@@ -1,0 +1,40 @@
+type Employee = { name: Str, department: Str, salary: Int }
+
+type DepartmentStats = { department: Str, headcount: Int, total_salary: Int, top_earner: Str }
+
+fn statsFor(employees: List<Employee>, dept: Str) -> DepartmentStats {
+  var headcount = 0
+  var total = 0
+  var top: Option<Employee> = None
+  for e in employees {
+    if e.department == dept {
+      headcount = headcount + 1
+      total = total + e.salary
+      match top {
+        None => { top = Some(e) }
+        Some(t) => {
+          if e.salary > t.salary || (e.salary == t.salary && e.name < t.name) {
+            top = Some(e)
+          }
+        }
+      }
+    }
+  }
+  let fallback: Employee = { name: "", department: dept, salary: 0 }
+  let best = Option.unwrapOr(option: top, fallback: fallback)
+  return { department: dept, headcount: headcount, total_salary: total, top_earner: best.name }
+}
+
+fn departmentSummary(employees: List<Employee>) -> List<DepartmentStats> {
+  var depts: List<Str> = []
+  for e in employees {
+    if !List.contains(list: depts, item: e.department) {
+      depts = List.push(list: depts, item: e.department)
+    }
+  }
+  var stats: List<DepartmentStats> = []
+  for dept in depts {
+    stats = List.push(list: stats, item: statsFor(employees: employees, dept: dept))
+  }
+  return List.sortBy(list: stats, key: fn(s: DepartmentStats) -> Str { return s.department })
+}

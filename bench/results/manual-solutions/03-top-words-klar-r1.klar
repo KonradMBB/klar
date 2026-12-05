@@ -1,0 +1,50 @@
+type WordCount = { word: Str, count: Int }
+
+fn isLetter(c: Str) -> Bool {
+  if c >= "a" && c <= "z" { return true }
+  if c >= "A" && c <= "Z" { return true }
+  return false
+}
+
+fn countOf(counts: Map<Str, Int>, word: Str) -> Int {
+  return Option.unwrapOr(option: Map.get(map: counts, key: word), fallback: 0)
+}
+
+fn addWord(counts: Map<Str, Int>, word: Str) -> Map<Str, Int> {
+  return Map.set(map: counts, key: word, value: countOf(counts: counts, word: word) + 1)
+}
+
+fn topWords(text: Str, n: Int) -> List<WordCount> {
+  var counts: Map<Str, Int> = Map.empty()
+  var cur: Str = ""
+  for c in Str.chars(text) {
+    if isLetter(c) {
+      cur = cur + Str.lower(c)
+    } else {
+      if cur != "" {
+        counts = addWord(counts: counts, word: cur)
+      }
+      cur = ""
+    }
+  }
+  if cur != "" {
+    counts = addWord(counts: counts, word: cur)
+  }
+
+  var entries: List<WordCount> = []
+  for w in Map.keys(map: counts) {
+    entries = List.push(list: entries, item: { word: w, count: countOf(counts: counts, word: w) })
+  }
+
+  let sorted = List.sortBy(list: entries, key: fn(e: WordCount) -> Int { return 0 - e.count })
+
+  var out: List<WordCount> = []
+  var taken = 0
+  for e in sorted {
+    if taken < n {
+      out = List.push(list: out, item: e)
+      taken = taken + 1
+    }
+  }
+  return out
+}

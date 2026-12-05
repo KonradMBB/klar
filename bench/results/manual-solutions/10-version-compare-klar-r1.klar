@@ -1,0 +1,59 @@
+type VersionError = | InvalidVersion
+
+// A part is 1 to 9 ASCII digits, no leading zero unless it is "0".
+// Nine digits at most keeps every part below one billion.
+fn validPart(p: Str) -> Bool {
+  let cs = Str.chars(p)
+  let n = List.len(cs)
+  if n == 0 || n > 9 { return false }
+  if n > 1 && Str.startsWith(text: p, prefix: "0") { return false }
+  var ok = true
+  for c in cs {
+    if !Str.contains(text: "0123456789", part: c) { ok = false }
+  }
+  return ok
+}
+
+fn validVersion(s: Str) -> Bool {
+  var ok = true
+  for p in Str.split(text: s, sep: ".") {
+    if !validPart(p) { ok = false }
+  }
+  return ok
+}
+
+fn numbers(s: Str) -> List<Int> {
+  var out: List<Int> = []
+  for p in Str.split(text: s, sep: ".") {
+    out = List.push(list: out, item: Option.unwrapOr(option: Str.toInt(p), fallback: 0))
+  }
+  return out
+}
+
+fn partAt(parts: List<Int>, index: Int) -> Int {
+  return Option.unwrapOr(option: List.get(list: parts, index: index), fallback: 0)
+}
+
+fn compareVersions(a: Str, b: Str) -> Result<Int, VersionError> {
+  if !validVersion(a) { return Err(InvalidVersion) }
+  if !validVersion(b) { return Err(InvalidVersion) }
+  let xs = numbers(a)
+  let ys = numbers(b)
+  let n = Int.max(a: List.len(xs), b: List.len(ys))
+  var result = 0
+  for i in List.range(from: 0, to: n) {
+    if result == 0 {
+      let x = partAt(parts: xs, index: i)
+      let y = partAt(parts: ys, index: i)
+      if x < y { result = -1 }
+      if x > y { result = 1 }
+    }
+  }
+  return Ok(result)
+}
+
+examples compareVersions {
+  compareVersions(a: "1.2.10", b: "1.10") == Ok(-1)
+  compareVersions(a: "1.2", b: "1.2.0") == Ok(0)
+  compareVersions(a: "1.02", b: "1.2") == Err(InvalidVersion)
+}

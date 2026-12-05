@@ -184,6 +184,7 @@ Najważniejsza kontrola: przewodniki stylu dla Pythona i TS mają długość zbl
 - [x] **0. Repozytorium i SPEC.md.** Gotowe: rdzeń specyfikacji języka ma najwyżej 5 tys. tokenów.
 - [x] **1. Benchmark.** Pierwsze 10 zadań z ukrytymi testami dla Pythona i TS. Gotowe: jedna komenda wypisuje tabelę wyników.
 - [ ] **2. Ścieżka A.** TS strict, reguły lintera, przewodnik stylu. Gotowe: benchmark pokazuje A obok TS.
+- [~] **Pośrednio: minimalny transpiler Klar → JS bez typów** (`compiler/SPEC.md`). Gotowe: wzorce 01–10 przechodzą, Haiku 10/10 (`bench/results/KLAR-PILOT.md`).
 - [ ] **3. Parser i sprawdzanie typów Klar.** Gotowe: przykłady z „Szkicu języka” się kompilują, błędny kod zwraca błąd w JSON.
 - [ ] **4. Transpiler Klar → TS.** Gotowe: `przelew` działa, bloki `examples` się uruchamiają.
 - [ ] **5. Pełny benchmark i decyzja.** 30 zadań, 4 warianty. Gotowe: tabela wyników i decyzja według bramek.

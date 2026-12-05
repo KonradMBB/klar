@@ -1,0 +1,46 @@
+type RleError = | InvalidFormat
+
+fn rleRepeat(letter: Str, times: Int) -> Str {
+  var s = ""
+  for i in List.range(from: 0, to: times) {
+    s = s + letter
+  }
+  return s
+}
+
+fn rleGroup(letter: Str, digits: Str, previous: Str) -> Result<Str, RleError> {
+  if letter == previous { return Err(InvalidFormat) }
+  if digits == "" { return Ok(letter) }
+  if Str.startsWith(text: digits, prefix: "0") { return Err(InvalidFormat) }
+  let n = Option.unwrapOr(option: Str.toInt(digits), fallback: 0)
+  if n < 2 { return Err(InvalidFormat) }
+  return Ok(rleRepeat(letter: letter, times: n))
+}
+
+fn rleDecode(text: Str) -> Result<Str, RleError> {
+  var out = ""
+  var letter = ""
+  var digits = ""
+  var last = ""
+  var bad = false
+  for c in List.concat(first: Str.chars(text), second: [""]) {
+    if (c >= "a" && c <= "z") || c == "" {
+      if letter != "" {
+        match rleGroup(letter: letter, digits: digits, previous: last) {
+          Ok(piece) => { out = out + piece }
+          Err(_) => { bad = true }
+        }
+        last = letter
+      }
+      letter = c
+      digits = ""
+    } else if c >= "0" && c <= "9" {
+      if letter == "" { bad = true }
+      digits = digits + c
+    } else {
+      bad = true
+    }
+  }
+  if bad { return Err(InvalidFormat) }
+  return Ok(out)
+}
