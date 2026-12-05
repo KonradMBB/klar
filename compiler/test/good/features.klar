@@ -1,0 +1,109 @@
+// statements, patterns, lambdas, ?, standard library
+type Overdrawn = | Overdrawn(missing: Int)
+
+fn sign(n: Int) -> Str {
+  if n < 0 {
+    return "negative"
+  } else if n == 0 {
+    return "zero"
+  } else {
+    return "positive"
+  }
+}
+
+fn sumOk(results: List<Result<Int, Overdrawn>>) -> Result<Int, Int> {
+  var total = 0
+  for r in results {
+    match r {
+      Ok(value) => { total = total + value }
+      Err(Overdrawn(m)) => { return Err(m) }
+    }
+  }
+  return Ok(total)
+}
+
+fn parsePair(text: Str) -> Option<(Int, Int)> {
+  let parts = Str.split(text: text, sep: ",")
+  if List.len(parts) != 2 { return None }
+  let a = Str.toInt(Str.trim(List.get(list: parts, index: 0)?))?
+  let b = Str.toInt(Str.trim(List.get(list: parts, index: 1)?))?
+  return Some((a, b))
+}
+
+fn describe(pair: (Int, Int)) -> Str {
+  match pair {
+    (0, 0) => { return "origin" }
+    (x, 0) => { return "x=" + Int.toStr(x) }
+    _ => { return "other" }
+  }
+}
+
+fn wordCounts(words: List<Str>) -> List<(Str, Int)> {
+  var counts: Map<Str, Int> = Map.empty()
+  for w in words {
+    counts = Map.set(map: counts, key: w, value: Option.unwrapOr(option: Map.get(map: counts, key: w), fallback: 0) + 1)
+  }
+  let pairs = List.map(list: Map.keys(counts), f: fn(k: Str) -> (Str, Int) {
+    return (k, Option.unwrapOr(option: Map.get(map: counts, key: k), fallback: 0))
+  })
+  return List.sortBy(list: pairs, key: fn(p: (Str, Int)) -> (Int, Str) { return (-p.1, p.0) })
+}
+
+fn total(xs: List<Int>) -> Int {
+  return List.fold(list: xs, initial: 0, f: fn(acc: Int, item: Int) -> Int { return acc + item })
+}
+
+fn applyTwice(f: fn(Int) -> Int, x: Int) -> Int {
+  return f(f(x))
+}
+
+fn evens(n: Int) -> List<Int> {
+  return List.filter(list: List.range(from: 0, to: n), keep: fn(i: Int) -> Bool { return i % 2 == 0 })
+}
+
+examples sign {
+  sign(-3) == "negative"
+  sign(0) == "zero"
+}
+
+examples sumOk {
+  sumOk([Ok(1), Ok(2)]) == Ok(3)
+  sumOk([Ok(1), Err(Overdrawn(missing: 5)), Ok(2)]) == Err(5)
+}
+
+examples parsePair {
+  parsePair("3, 4") == Some((3, 4))
+  parsePair("3") == None
+  parsePair("3,x") == None
+}
+
+examples describe {
+  describe((0, 0)) == "origin"
+  describe((5, 0)) == "x=5"
+  describe((1, 1)) == "other"
+}
+
+examples wordCounts {
+  wordCounts(["b", "a", "b", "c", "a", "b"]) == [("b", 3), ("a", 2), ("c", 1)]
+}
+
+examples total {
+  total([1, 2, 3]) == 6
+  total([]) == 0
+}
+
+examples applyTwice {
+  applyTwice(f: fn(x: Int) -> Int { return x * 3 }, x: 2) == 18
+}
+
+examples evens {
+  evens(7) == [0, 2, 4, 6]
+  List.reverse(evens(5)) == [4, 2, 0]
+  7 / 2 == 3
+  -7 / 2 == -3
+  -7 % 2 == -1
+  Str.slice(text: "kłódka", from: 1, to: 3) == "łó"
+  Str.join(parts: Str.chars("abc"), sep: "-") == "a-b-c"
+  Dec.div(num: 1, den: 3, places: 2) == Some(0.33)
+  Dec.div(num: 1, den: 0, places: 2) == None
+}

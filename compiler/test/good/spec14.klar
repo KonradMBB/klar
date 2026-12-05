@@ -1,0 +1,37 @@
+type Account = { id: Str, balance: Dec }
+
+type TransferError =
+  | InsufficientFunds(missing: Dec)
+  | SameAccount
+
+fn transfer(from: Account, to: Account, amount: Dec) -> Result<(Account, Account), TransferError>
+  requires amount > 0
+  ensures Ok(r) => r.0.balance + r.1.balance == from.balance + to.balance
+{
+  if from.id == to.id { return Err(SameAccount) }
+  if from.balance < amount { return Err(InsufficientFunds(amount - from.balance)) }
+  return Ok(({ ...from, balance: from.balance - amount }, { ...to, balance: to.balance + amount }))
+}
+
+examples transfer {
+  transfer(from: { id: "a", balance: 100 }, to: { id: "b", balance: 0 }, amount: 30)
+    == Ok(({ id: "a", balance: 70 }, { id: "b", balance: 30 }))
+  transfer(from: { id: "a", balance: 10 }, to: { id: "b", balance: 0 }, amount: 30)
+    == Err(InsufficientFunds(20))
+}
+
+fn totalBalance(accounts: List<Account>) -> Dec {
+  var sum: Dec = 0
+  for a in accounts {
+    sum = sum + a.balance
+  }
+  return sum
+}
+
+fn describe(r: Result<(Account, Account), TransferError>) -> Str {
+  match r {
+    Ok(_) => { return "done" }
+    Err(InsufficientFunds(m)) => { return "missing " + Dec.toStr(m) }
+    Err(SameAccount) => { return "same account" }
+  }
+}

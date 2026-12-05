@@ -1,0 +1,72 @@
+// Klar compiler (minimal version): Klar → JavaScript module, then runs the `examples` blocks.
+//   node compiler/klarc.ts build <file.klar> <out.js>   compile; errors as JSON lines on stdout, exit code 1
+//   node compiler/klarc.ts check <file.klar>            the same without keeping the output
+//   node compiler/klarc.ts run <file.klar> <fn> [json-args...]  compile and call a function, print JSON result
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { emit } from "./emit.ts";
+import { KlarError, parse } from "./parse.ts";
+
+const RUNTIME_URL = new URL("./runtime.ts", import.meta.url).href;
+
+export type CompileError = { code: string; where: string; problem: string; fix?: Record<string, string> };
+
+function toJson(e: KlarError, file: string): CompileError {
+  const out: CompileError = { code: e.code, where: `${file}:${e.line}:${e.col}`, problem: e.message };
+  if (e.fix) out.fix = e.fix;
+  return out;
+}
+
+/** Klar source → JS source, or the list of compile errors (syntax and static checks; examples not run). */
+export function compile(src: string, file: string): { js: string; errors: CompileError[] } {
+  try {
+    const { js, errors } = emit(parse(src), RUNTIME_URL);
+    errors.sort((a, b) => a.line - b.line || a.col - b.col);
+    return { js, errors: errors.map((e) => toJson(e, file)) };
+  } catch (e) {
+    if (e instanceof KlarError) return { js: "", errors: [toJson(e, file)] };
+    throw e;
+  }
+}
+
+/** Compile to `outPath` and run the examples. Returns all errors (empty = success). */
+export async function build(srcPath: string, outPath: string): Promise<CompileError[]> {
+  const file = basename(srcPath);
+  const { js, errors } = compile(readFileSync(srcPath, "utf8"), file);
+  if (errors.length > 0) return errors;
+  writeFileSync(outPath, js);
+  const mod = await import(pathToFileURL(resolve(outPath)).href + `?t=${Date.now()}`);
+  const results = mod.$$examples() as { line: number; text: string; ok: boolean; detail?: string }[];
+  return results.filter((r) => !r.ok).map((r) => ({
+    code: "E-EXAMPLE-01",
+    where: `${file}:${r.line}:1`,
+    problem: `example failed: ${r.text} — ${r.detail}`,
+  }));
+}
+
+async function main(): Promise<void> {
+  const [cmd, src, ...rest] = process.argv.slice(2);
+  if (!cmd || !src || !["build", "check", "run"].includes(cmd)) {
+    console.error("usage: node compiler/klarc.ts build <file.klar> <out.js> | check <file.klar> | run <file.klar> <fn> [json-args...]");
+    process.exit(2);
+  }
+  const tmp = cmd === "build" ? null : mkdtempSync(join(tmpdir(), "klarc-"));
+  const out = cmd === "build" ? rest[0]! : join(tmp!, "out.js");
+  try {
+    const errors = await build(src, out);
+    for (const e of errors) console.log(JSON.stringify(e));
+    if (errors.length > 0) process.exitCode = 1;
+    else if (cmd === "run") {
+      const mod = await import(pathToFileURL(resolve(out)).href);
+      const f = mod[rest[0]!];
+      if (typeof f !== "function") throw new Error(`no function ${rest[0]}`);
+      console.log(JSON.stringify(f(...rest.slice(1).map((a) => JSON.parse(a)))));
+    }
+  } finally {
+    if (tmp) rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) await main();

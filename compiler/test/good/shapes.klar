@@ -1,0 +1,31 @@
+// spec sections 3 and 4
+type Point = { x: Int, y: Int }
+
+type Shape =
+  | Circle(radius: Dec)
+  | Rect(width: Dec, height: Dec)
+  | Empty
+
+type Pair<A, B> = { first: A, second: B }
+
+fn area(shape: Shape) -> Dec {
+  match shape {
+    Circle(radius: r) => { return 3.14159 * r * r }
+    Rect(width: w, height: h) => { return w * h }
+    Empty => { return 0 }
+  }
+}
+
+fn moveX(p: Point, dx: Int) -> Point {
+  return { ...p, x: p.x + dx }
+}
+
+examples area {
+  area(Rect(width: 2, height: 3)) == 6
+  area(Empty) == 0
+  area(Circle(radius: 1)) == 3.14159
+}
+
+examples moveX {
+  moveX(p: { x: 1, y: 2 }, dx: 5) == { x: 6, y: 2 }
+}

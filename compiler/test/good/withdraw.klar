@@ -1,0 +1,13 @@
+// spec section 8
+fn withdraw(balance: Dec, amount: Dec) -> Result<Dec, Str>
+  requires amount > 0
+  ensures Ok(b) => b >= 0
+{
+  if amount > balance { return Err("insufficient funds") }
+  return Ok(balance - amount)
+}
+
+examples withdraw {
+  withdraw(balance: 100, amount: 30) == Ok(70)
+  withdraw(balance: 10, amount: 30) == Err("insufficient funds")
+}
