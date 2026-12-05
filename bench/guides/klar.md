@@ -1,7 +1,7 @@
 ## 15. Klar in this benchmark
 
 - The solution is one file, `solution.klar`, with no `import`. The test harness calls the function the task names. Parameter names are not visible from outside, so write them in `lowerCamel`.
-- This compiler version checks syntax, names, the call rule, assignments, `return` on every path, patterns and type names, and runs `examples` blocks (optional). Contracts and value kinds (`Int + Str`, a missing record field) are checked while the program runs. Types and `match` exhaustiveness are not checked statically yet. Effects (`uses`) are not available.
+- The compiler checks types and exhaustive `match` and runs `examples` blocks (optional). A call whose result is not used is an error. Contracts are checked while the program runs. Effects (`uses`) are not available in this version.
 - Function arguments and return values are converted to and from JSON like this:
 
 | Klar | JSON |

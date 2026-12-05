@@ -1,0 +1,22 @@
+// spec section 6: nested patterns and a catch-all for the rest of the error type
+type BankError =
+  | Overdrawn(missing: Int)
+  | Frozen
+
+fn settle(results: List<Result<Int, BankError>>) -> Result<Int, Int> {
+  var total = 0
+  for result in results {
+    match result {
+      Ok(value) => { total = total + value }
+      Err(Overdrawn(m)) => { return Err(m) }
+      Err(_) => { return Err(0) }
+    }
+  }
+  return Ok(total)
+}
+
+examples settle {
+  settle([Ok(2), Ok(3)]) == Ok(5)
+  settle([Ok(2), Err(Overdrawn(7))]) == Err(7)
+  settle([Err(Frozen)]) == Err(0)
+}
