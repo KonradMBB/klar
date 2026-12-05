@@ -1,0 +1,255 @@
+{"id":"opus-01-field-1","task":"01-transfer","class":"field","column":"python","outcome":"compiler","detail":"error: TypedDict \"Account\" has no key \"balance\" [typeddict-item]"}
+{"id":"opus-01-field-1","task":"01-transfer","class":"field","column":"python-a","outcome":"compiler","detail":"error: TypedDict \"Account\" has no key \"balance\" [typeddict-item]"}
+{"id":"opus-01-field-1","task":"01-transfer","class":"field","column":"typescript","outcome":"compiler","detail":"error TS2339: Property 'balance' does not exist on type 'Account'."}
+{"id":"opus-01-field-1","task":"01-transfer","class":"field","column":"typescript-a","outcome":"compiler","detail":"error TS2339: Property 'balance' does not exist on type 'Account'."}
+{"id":"opus-01-field-1","task":"01-transfer","class":"field","column":"klar","outcome":"compiler","detail":"E-TYPE-05 Account has no field 'balance' (fields: id, balance_cents)"}
+{"id":"opus-07-field-1","task":"07-invoice","class":"field","column":"python","outcome":"compiler","detail":"error: TypedDict \"Line\" has no key \"unit_price\" [typeddict-item]"}
+{"id":"opus-07-field-1","task":"07-invoice","class":"field","column":"python-a","outcome":"compiler","detail":"error: TypedDict \"Line\" has no key \"unit_price\" [typeddict-item]"}
+{"id":"opus-07-field-1","task":"07-invoice","class":"field","column":"typescript","outcome":"compiler","detail":"error TS2339: Property 'unit_price' does not exist on type 'Line'."}
+{"id":"opus-07-field-1","task":"07-invoice","class":"field","column":"typescript-a","outcome":"compiler","detail":"error TS2339: Property 'unit_price' does not exist on type 'Line'."}
+{"id":"opus-07-field-1","task":"07-invoice","class":"field","column":"klar","outcome":"compiler","detail":"E-TYPE-05 Line has no field 'unit_price' (fields: name, unit_price_cents, quantity, vat_percent)"}
+{"id":"opus-08-field-1","task":"08-departments","class":"field","column":"python","outcome":"compiler","detail":"error: TypedDict \"DepartmentStats\" has no key \"topEarner\" [typeddict-item]"}
+{"id":"opus-08-field-1","task":"08-departments","class":"field","column":"python-a","outcome":"compiler","detail":"error: TypedDict \"DepartmentStats\" has no key \"topEarner\" [typeddict-item]"}
+{"id":"opus-08-field-1","task":"08-departments","class":"field","column":"typescript","outcome":"compiler","detail":"error TS2551: Property 'top_earner' does not exist on type 'Accumulator'. Did you mean 'topEarner'?"}
+{"id":"opus-08-field-1","task":"08-departments","class":"field","column":"typescript-a","outcome":"compiler","detail":"error TS2551: Property 'top_earner' does not exist on type 'Accumulator'. Did you mean 'topEarner'?"}
+{"id":"opus-08-field-1","task":"08-departments","class":"field","column":"klar","outcome":"compiler","detail":"E-TYPE-03 record DepartmentStats is missing field top_earner"}
+{"id":"opus-05-field-1","task":"05-merge-intervals","class":"field","column":"python","outcome":"tests","detail":""}
+{"id":"opus-05-field-1","task":"05-merge-intervals","class":"field","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-05-field-1","task":"05-merge-intervals","class":"field","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-05-field-1","task":"05-merge-intervals","class":"field","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-05-field-1","task":"05-merge-intervals","class":"field","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-03-field-1","task":"03-top-words","class":"field","column":"python","outcome":"compiler","detail":"error: TypedDict \"WordCount\" has no key \"counts\" [typeddict-item]"}
+{"id":"opus-03-field-1","task":"03-top-words","class":"field","column":"python-a","outcome":"compiler","detail":"error: TypedDict \"WordCount\" has no key \"counts\" [typeddict-item]"}
+{"id":"opus-03-field-1","task":"03-top-words","class":"field","column":"typescript","outcome":"compiler","detail":"error TS2551: Property 'counts' does not exist on type 'WordCount'. Did you mean 'count'?"}
+{"id":"opus-03-field-1","task":"03-top-words","class":"field","column":"typescript-a","outcome":"compiler","detail":"error TS2551: Property 'counts' does not exist on type 'WordCount'. Did you mean 'count'?"}
+{"id":"opus-03-field-1","task":"03-top-words","class":"field","column":"klar","outcome":"compiler","detail":"E-TYPE-05 WordCount has no field 'counts' (fields: word, count)"}
+{"id":"opus-02-type-1","task":"02-parse-duration","class":"type","column":"python","outcome":"compiler","detail":"error: Incompatible types in assignment (expression has type \"str\", target has type \"int\") [assignment]"}
+{"id":"opus-02-type-1","task":"02-parse-duration","class":"type","column":"python-a","outcome":"compiler","detail":"error: Incompatible types in assignment (expression has type \"str\", target has type \"int\") [assignment]"}
+{"id":"opus-02-type-1","task":"02-parse-duration","class":"type","column":"typescript","outcome":"compiler","detail":"error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"opus-02-type-1","task":"02-parse-duration","class":"type","column":"typescript-a","outcome":"compiler","detail":"error TS2322: Type 'string' is not assignable to type 'number'."}
+{"id":"opus-02-type-1","task":"02-parse-duration","class":"type","column":"klar","outcome":"compiler","detail":"E-TYPE-02 the new value of 'h': expected Int, found Str"}
+{"id":"opus-10-type-1","task":"10-version-compare","class":"type","column":"python","outcome":"compiler","detail":"error: Incompatible return value type (got \"str\", expected \"int | None\") [return-value]"}
+{"id":"opus-10-type-1","task":"10-version-compare","class":"type","column":"python-a","outcome":"compiler","detail":"error: Incompatible return value type (got \"str\", expected \"int | None\") [return-value]"}
+{"id":"opus-10-type-1","task":"10-version-compare","class":"type","column":"typescript","outcome":"compiler","detail":"error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'."}
+{"id":"opus-10-type-1","task":"10-version-compare","class":"type","column":"typescript-a","outcome":"compiler","detail":"error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'."}
+{"id":"opus-10-type-1","task":"10-version-compare","class":"type","column":"klar","outcome":"compiler","detail":"E-TYPE-02 argument 'item' of List.push: expected Int, found Str"}
+{"id":"opus-04-type-1","task":"04-card-check","class":"type","column":"python","outcome":"compiler","detail":"error: Unsupported operand types for > (\"str\" and \"int\") [operator]"}
+{"id":"opus-04-type-1","task":"04-card-check","class":"type","column":"python-a","outcome":"compiler","detail":"error: Unsupported operand types for > (\"str\" and \"int\") [operator]"}
+{"id":"opus-04-type-1","task":"04-card-check","class":"type","column":"typescript","outcome":"compiler","detail":"error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type."}
+{"id":"opus-04-type-1","task":"04-card-check","class":"type","column":"typescript-a","outcome":"compiler","detail":"error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type."}
+{"id":"opus-04-type-1","task":"04-card-check","class":"type","column":"klar","outcome":"compiler","detail":"E-TYPE-02 argument 'item' of List.push: expected Int, found Str"}
+{"id":"opus-07-type-1","task":"07-invoice","class":"type","column":"python","outcome":"compiler","detail":"error: Non-overlapping container check (element type: \"int\", container item type: \"str\") [comparison-overlap]"}
+{"id":"opus-07-type-1","task":"07-invoice","class":"type","column":"python-a","outcome":"compiler","detail":"error: Non-overlapping container check (element type: \"int\", container item type: \"str\") [comparison-overlap]"}
+{"id":"opus-07-type-1","task":"07-invoice","class":"type","column":"typescript","outcome":"compiler","detail":"error TS2322: Type 'readonly string[]' is not assignable to type 'readonly number[]'."}
+{"id":"opus-07-type-1","task":"07-invoice","class":"type","column":"typescript-a","outcome":"compiler","detail":"error TS2322: Type 'readonly string[]' is not assignable to type 'readonly number[]'."}
+{"id":"opus-07-type-1","task":"07-invoice","class":"type","column":"klar","outcome":"compiler","detail":"E-TYPE-04 '!=' needs two operands of the same type, found Int and Str; convert with Int.toStr(...)"}
+{"id":"opus-08-type-1","task":"08-departments","class":"type","column":"python","outcome":"compiler","detail":"error: Incompatible types (expression has type \"Employee\", TypedDict item \"top_earner\" has type \"str\") [typeddict-item]"}
+{"id":"opus-08-type-1","task":"08-departments","class":"type","column":"python-a","outcome":"compiler","detail":"error: Incompatible types (expression has type \"Employee\", TypedDict item \"top_earner\" has type \"str\") [typeddict-item]"}
+{"id":"opus-08-type-1","task":"08-departments","class":"type","column":"typescript","outcome":"compiler","detail":"error TS2322: Type 'Employee' is not assignable to type 'string'."}
+{"id":"opus-08-type-1","task":"08-departments","class":"type","column":"typescript-a","outcome":"compiler","detail":"error TS2322: Type 'Employee' is not assignable to type 'string'."}
+{"id":"opus-08-type-1","task":"08-departments","class":"type","column":"klar","outcome":"compiler","detail":"E-TYPE-02 field 'top_earner' of DepartmentStats: expected Str, found Employee"}
+{"id":"opus-01-case-1","task":"01-transfer","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"opus-01-case-1","task":"01-transfer","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-01-case-1","task":"01-transfer","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-01-case-1","task":"01-transfer","class":"case","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-01-case-1","task":"01-transfer","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-02-case-1","task":"02-parse-duration","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"opus-02-case-1","task":"02-parse-duration","class":"case","column":"python-a","outcome":"compiler","detail":"F841 Local variable `has_minutes` is assigned to but never used"}
+{"id":"opus-02-case-1","task":"02-parse-duration","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-02-case-1","task":"02-parse-duration","class":"case","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-02-case-1","task":"02-parse-duration","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-07-case-1","task":"07-invoice","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"opus-07-case-1","task":"07-invoice","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-07-case-1","task":"07-invoice","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-07-case-1","task":"07-invoice","class":"case","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-07-case-1","task":"07-invoice","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-06-case-1","task":"06-roman","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"opus-06-case-1","task":"06-roman","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-06-case-1","task":"06-roman","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-06-case-1","task":"06-roman","class":"case","column":"typescript-a","outcome":"compiler","detail":"error 'MAX_VALUE' is assigned a value but never used @typescript-eslint/no-unused-vars"}
+{"id":"opus-06-case-1","task":"06-roman","class":"case","column":"klar","outcome":"missed","detail":""}
+{"id":"opus-09-case-1","task":"09-rle-decode","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"opus-09-case-1","task":"09-rle-decode","class":"case","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-09-case-1","task":"09-rle-decode","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-09-case-1","task":"09-rle-decode","class":"case","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-09-case-1","task":"09-rle-decode","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-01-swap-1","task":"01-transfer","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"opus-01-swap-1","task":"01-transfer","class":"swap","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-01-swap-1","task":"01-transfer","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-01-swap-1","task":"01-transfer","class":"swap","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-01-swap-1","task":"01-transfer","class":"swap","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-10-swap-1","task":"10-version-compare","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"opus-10-swap-1","task":"10-version-compare","class":"swap","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-10-swap-1","task":"10-version-compare","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-10-swap-1","task":"10-version-compare","class":"swap","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-10-swap-1","task":"10-version-compare","class":"swap","column":"klar","outcome":"examples","detail":"E-EXAMPLE-01 example failed: compareVersions(a: \"1.2.10\", b: \"1.10\") == Ok(-1) — left side is Ok(1), right side is Ok(-1)"}
+{"id":"opus-08-swap-1","task":"08-departments","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"opus-08-swap-1","task":"08-departments","class":"swap","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-08-swap-1","task":"08-departments","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-08-swap-1","task":"08-departments","class":"swap","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-08-swap-1","task":"08-departments","class":"swap","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-05-swap-1","task":"05-merge-intervals","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"opus-05-swap-1","task":"05-merge-intervals","class":"swap","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-05-swap-1","task":"05-merge-intervals","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-05-swap-1","task":"05-merge-intervals","class":"swap","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-05-swap-1","task":"05-merge-intervals","class":"swap","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-06-swap-1","task":"06-roman","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"opus-06-swap-1","task":"06-roman","class":"swap","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-06-swap-1","task":"06-roman","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-06-swap-1","task":"06-roman","class":"swap","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-06-swap-1","task":"06-roman","class":"swap","column":"klar","outcome":"examples","detail":"E-EXAMPLE-01 example failed: romanToInt(\"XIV\") == Ok(14) — left side is Err(InvalidNumeral), right side is Ok(14)"}
+{"id":"opus-03-none-1","task":"03-top-words","class":"none","column":"python","outcome":"compiler","detail":"error: Unsupported operand types for + (\"None\" and \"int\") [operator]"}
+{"id":"opus-03-none-1","task":"03-top-words","class":"none","column":"python-a","outcome":"compiler","detail":"error: Unsupported operand types for + (\"None\" and \"int\") [operator]"}
+{"id":"opus-03-none-1","task":"03-top-words","class":"none","column":"typescript","outcome":"compiler","detail":"error TS2532: Object is possibly 'undefined'."}
+{"id":"opus-03-none-1","task":"03-top-words","class":"none","column":"typescript-a","outcome":"compiler","detail":"error TS2532: Object is possibly 'undefined'."}
+{"id":"opus-03-none-1","task":"03-top-words","class":"none","column":"klar","outcome":"compiler","detail":"E-TYPE-04 '+' needs two operands of the same type, found Option<Int> and Int; this is an Option: handle None with match, `?` or Option.unwrapOr"}
+{"id":"opus-10-none-1","task":"10-version-compare","class":"none","column":"python","outcome":"tests","detail":""}
+{"id":"opus-10-none-1","task":"10-version-compare","class":"none","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-10-none-1","task":"10-version-compare","class":"none","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-10-none-1","task":"10-version-compare","class":"none","column":"typescript-a","outcome":"compiler","detail":"error TS18048: 'leftPart' is possibly 'undefined'."}
+{"id":"opus-10-none-1","task":"10-version-compare","class":"none","column":"klar","outcome":"compiler","detail":"E-TYPE-02 return value of partAt: expected Int, found Option<Int>; this is an Option: handle None with match, `?` or Option.unwrapOr"}
+{"id":"opus-05-none-1","task":"05-merge-intervals","class":"none","column":"python","outcome":"tests","detail":""}
+{"id":"opus-05-none-1","task":"05-merge-intervals","class":"none","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-05-none-1","task":"05-merge-intervals","class":"none","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-05-none-1","task":"05-merge-intervals","class":"none","column":"typescript-a","outcome":"compiler","detail":"error TS18048: 'last' is possibly 'undefined'."}
+{"id":"opus-05-none-1","task":"05-merge-intervals","class":"none","column":"klar","outcome":"n/a","detail":"The Klar base keeps the current interval in plain Int variables guarded by a hasCur flag and never looks up the last merged element, so there is no possibly-missing value at this point to use unchecked."}
+{"id":"opus-09-none-1","task":"09-rle-decode","class":"none","column":"python","outcome":"compiler","detail":"error: \"None\" object is not iterable [misc]"}
+{"id":"opus-09-none-1","task":"09-rle-decode","class":"none","column":"python-a","outcome":"compiler","detail":"error: \"None\" object is not iterable [misc]"}
+{"id":"opus-09-none-1","task":"09-rle-decode","class":"none","column":"typescript","outcome":"n/a","detail":"The TypeScript base validates the whole input with one regex first and reads counts with Number(), which never yields a missing value; the only optional values (regex groups) are always present after the match, so dropping their handling would not change behaviour."}
+{"id":"opus-09-none-1","task":"09-rle-decode","class":"none","column":"typescript-a","outcome":"n/a","detail":"The TypeScript base validates the whole input with one regex first and reads counts with Number(), which never yields a missing value; the only optional values (regex groups) are always present after the match, so dropping their handling would not change behaviour."}
+{"id":"opus-09-none-1","task":"09-rle-decode","class":"none","column":"klar","outcome":"compiler","detail":"E-TYPE-04 '<' needs two operands of the same type, found Option<Int> and Int; this is an Option: handle None with match, `?` or Option.unwrapOr"}
+{"id":"opus-02-none-1","task":"02-parse-duration","class":"none","column":"python","outcome":"compiler","detail":"error: Unsupported operand types for < (\"int\" and \"None\") [operator]"}
+{"id":"opus-02-none-1","task":"02-parse-duration","class":"none","column":"python-a","outcome":"compiler","detail":"error: Unsupported operand types for < (\"int\" and \"None\") [operator]"}
+{"id":"opus-02-none-1","task":"02-parse-duration","class":"none","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-02-none-1","task":"02-parse-duration","class":"none","column":"typescript-a","outcome":"compiler","detail":"error Unnecessary conditional, the types have no overlap @typescript-eslint/no-unnecessary-condition"}
+{"id":"opus-02-none-1","task":"02-parse-duration","class":"none","column":"klar","outcome":"compiler","detail":"E-TYPE-02 the new value of 'h': expected Int, found Option<Int>; this is an Option: handle None with match, `?` or Option.unwrapOr"}
+{"id":"opus-07-numeric-1","task":"07-invoice","class":"numeric","column":"python","outcome":"compiler","detail":"error: Incompatible return value type (got \"float\", expected \"int\") [return-value]"}
+{"id":"opus-07-numeric-1","task":"07-invoice","class":"numeric","column":"python-a","outcome":"compiler","detail":"error: Incompatible return value type (got \"float\", expected \"int\") [return-value]"}
+{"id":"opus-07-numeric-1","task":"07-invoice","class":"numeric","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-07-numeric-1","task":"07-invoice","class":"numeric","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-07-numeric-1","task":"07-invoice","class":"numeric","column":"klar","outcome":"compiler","detail":"E-TYPE-04 '/' needs two operands of the same type, found Int and Dec; convert the Int with Dec.fromInt(...)"}
+{"id":"opus-04-numeric-1","task":"04-card-check","class":"numeric","column":"python","outcome":"compiler","detail":"error: Incompatible types in assignment (expression has type \"float\", variable has type \"int\") [assignment]"}
+{"id":"opus-04-numeric-1","task":"04-card-check","class":"numeric","column":"python-a","outcome":"compiler","detail":"error: Incompatible types in assignment (expression has type \"float\", variable has type \"int\") [assignment]"}
+{"id":"opus-04-numeric-1","task":"04-card-check","class":"numeric","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-04-numeric-1","task":"04-card-check","class":"numeric","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-04-numeric-1","task":"04-card-check","class":"numeric","column":"klar","outcome":"n/a","detail":"In Klar `/` on two Int values is integer division, so `v / 10 + v % 10` is exactly correct; a fractional result cannot be written without an explicit Dec conversion, so the same slip does not exist."}
+{"id":"opus-09-numeric-1","task":"09-rle-decode","class":"numeric","column":"python","outcome":"compiler","detail":"error: Incompatible return value type (got \"tuple[float, int]\", expected \"tuple[int, int] | None\") [return-value]"}
+{"id":"opus-09-numeric-1","task":"09-rle-decode","class":"numeric","column":"python-a","outcome":"compiler","detail":"error: Incompatible return value type (got \"tuple[float, int]\", expected \"tuple[int, int] | None\") [return-value]"}
+{"id":"opus-09-numeric-1","task":"09-rle-decode","class":"numeric","column":"typescript","outcome":"n/a","detail":"TypeScript has a single number type; parseFloat and Number give the same value for a digit string, so parsing the count as a float is not a distinct mistake there."}
+{"id":"opus-09-numeric-1","task":"09-rle-decode","class":"numeric","column":"typescript-a","outcome":"n/a","detail":"TypeScript has a single number type; parseFloat and Number give the same value for a digit string, so parsing the count as a float is not a distinct mistake there."}
+{"id":"opus-09-numeric-1","task":"09-rle-decode","class":"numeric","column":"klar","outcome":"compiler","detail":"E-TYPE-02 argument 'times' of rleRepeat: expected Int, found Dec; convert with Dec.floor(...) or Dec.round(...)"}
+{"id":"opus-06-numeric-1","task":"06-roman","class":"numeric","column":"python","outcome":"compiler","detail":"error: Unsupported operand types for * (\"str\" and \"float\") [operator]"}
+{"id":"opus-06-numeric-1","task":"06-roman","class":"numeric","column":"python-a","outcome":"compiler","detail":"error: Unsupported operand types for * (\"str\" and \"float\") [operator]"}
+{"id":"opus-06-numeric-1","task":"06-roman","class":"numeric","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-06-numeric-1","task":"06-roman","class":"numeric","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-06-numeric-1","task":"06-roman","class":"numeric","column":"klar","outcome":"n/a","detail":"The Klar base builds the numeral with a bounded loop and no division; and `/` on Int in Klar is integer division, so a count computed as rest / entry.0 would be correct, not fractional."}
+{"id":"opus-02-numeric-1","task":"02-parse-duration","class":"numeric","column":"python","outcome":"compiler","detail":"error: Incompatible types in assignment (expression has type \"float\", target has type \"int\") [assignment]"}
+{"id":"opus-02-numeric-1","task":"02-parse-duration","class":"numeric","column":"python-a","outcome":"compiler","detail":"error: Incompatible types in assignment (expression has type \"float\", target has type \"int\") [assignment]"}
+{"id":"opus-02-numeric-1","task":"02-parse-duration","class":"numeric","column":"typescript","outcome":"n/a","detail":"TypeScript has a single number type; Number and parseFloat give the same value for a digit string, so there is no integer/float distinction to get wrong here."}
+{"id":"opus-02-numeric-1","task":"02-parse-duration","class":"numeric","column":"typescript-a","outcome":"n/a","detail":"TypeScript has a single number type; Number and parseFloat give the same value for a digit string, so there is no integer/float distinction to get wrong here."}
+{"id":"opus-02-numeric-1","task":"02-parse-duration","class":"numeric","column":"klar","outcome":"compiler","detail":"E-TYPE-02 the new value of 'h': expected Int, found Dec; convert with Dec.floor(...) or Dec.round(...)"}
+{"id":"opus-04-return-1","task":"04-card-check","class":"return","column":"python","outcome":"compiler","detail":"error: Missing return statement [return]"}
+{"id":"opus-04-return-1","task":"04-card-check","class":"return","column":"python-a","outcome":"compiler","detail":"error: Missing return statement [return]"}
+{"id":"opus-04-return-1","task":"04-card-check","class":"return","column":"typescript","outcome":"compiler","detail":"error TS2366: Function lacks ending return statement and return type does not include 'undefined'."}
+{"id":"opus-04-return-1","task":"04-card-check","class":"return","column":"typescript-a","outcome":"compiler","detail":"error TS2366: Function lacks ending return statement and return type does not include 'undefined'."}
+{"id":"opus-04-return-1","task":"04-card-check","class":"return","column":"klar","outcome":"compiler","detail":"E-TYPE-08 the result of this expression (Bool) is not used"}
+{"id":"opus-06-return-1","task":"06-roman","class":"return","column":"python","outcome":"compiler","detail":"error: Missing return statement [return]"}
+{"id":"opus-06-return-1","task":"06-roman","class":"return","column":"python-a","outcome":"compiler","detail":"error: Missing return statement [return]"}
+{"id":"opus-06-return-1","task":"06-roman","class":"return","column":"typescript","outcome":"compiler","detail":"error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value."}
+{"id":"opus-06-return-1","task":"06-roman","class":"return","column":"typescript-a","outcome":"compiler","detail":"error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value."}
+{"id":"opus-06-return-1","task":"06-roman","class":"return","column":"klar","outcome":"compiler","detail":"E-TYPE-08 the result of this expression (Str) is not used"}
+{"id":"opus-03-return-1","task":"03-top-words","class":"return","column":"python","outcome":"compiler","detail":"error: Missing return statement [return]"}
+{"id":"opus-03-return-1","task":"03-top-words","class":"return","column":"python-a","outcome":"compiler","detail":"error: Missing return statement [return]"}
+{"id":"opus-03-return-1","task":"03-top-words","class":"return","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-03-return-1","task":"03-top-words","class":"return","column":"typescript-a","outcome":"compiler","detail":"error Expected an assignment or function call and instead saw an expression @typescript-eslint/no-unused-expressions"}
+{"id":"opus-03-return-1","task":"03-top-words","class":"return","column":"klar","outcome":"compiler","detail":"E-RETURN-01 the lambda must end every path with `return`"}
+{"id":"opus-10-return-1","task":"10-version-compare","class":"return","column":"python","outcome":"compiler","detail":"error: Missing return statement [return]"}
+{"id":"opus-10-return-1","task":"10-version-compare","class":"return","column":"python-a","outcome":"compiler","detail":"error: Missing return statement [return]"}
+{"id":"opus-10-return-1","task":"10-version-compare","class":"return","column":"typescript","outcome":"compiler","detail":"error TS2366: Function lacks ending return statement and return type does not include 'undefined'."}
+{"id":"opus-10-return-1","task":"10-version-compare","class":"return","column":"typescript-a","outcome":"compiler","detail":"error TS2366: Function lacks ending return statement and return type does not include 'undefined'."}
+{"id":"opus-10-return-1","task":"10-version-compare","class":"return","column":"klar","outcome":"compiler","detail":"E-RETURN-01 numbers must end every path with `return`"}
+{"id":"opus-01-return-1","task":"01-transfer","class":"return","column":"python","outcome":"compiler","detail":"error: Missing return statement [return]"}
+{"id":"opus-01-return-1","task":"01-transfer","class":"return","column":"python-a","outcome":"compiler","detail":"error: Missing return statement [return]"}
+{"id":"opus-01-return-1","task":"01-transfer","class":"return","column":"typescript","outcome":"compiler","detail":"error TS2366: Function lacks ending return statement and return type does not include 'undefined'."}
+{"id":"opus-01-return-1","task":"01-transfer","class":"return","column":"typescript-a","outcome":"compiler","detail":"error TS2366: Function lacks ending return statement and return type does not include 'undefined'."}
+{"id":"opus-01-return-1","task":"01-transfer","class":"return","column":"klar","outcome":"compiler","detail":"E-RETURN-01 transfer must end every path with `return`"}
+{"id":"opus-04-arity-1","task":"04-card-check","class":"arity","column":"python","outcome":"compiler","detail":"error: Too few arguments for \"replace\" of \"str\" [call-arg]"}
+{"id":"opus-04-arity-1","task":"04-card-check","class":"arity","column":"python-a","outcome":"compiler","detail":"error: Too few arguments for \"replace\" of \"str\" [call-arg]"}
+{"id":"opus-04-arity-1","task":"04-card-check","class":"arity","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-04-arity-1","task":"04-card-check","class":"arity","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-04-arity-1","task":"04-card-check","class":"arity","column":"klar","outcome":"compiler","detail":"E-CALL-03 Str.join takes 2 arguments: Str.join(parts, sep), got 1"}
+{"id":"opus-10-arity-1","task":"10-version-compare","class":"arity","column":"python","outcome":"compiler","detail":"error: No overload variant of \"max\" matches argument type \"int\" [call-overload]"}
+{"id":"opus-10-arity-1","task":"10-version-compare","class":"arity","column":"python-a","outcome":"compiler","detail":"error: No overload variant of \"max\" matches argument type \"int\" [call-overload]"}
+{"id":"opus-10-arity-1","task":"10-version-compare","class":"arity","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-10-arity-1","task":"10-version-compare","class":"arity","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-10-arity-1","task":"10-version-compare","class":"arity","column":"klar","outcome":"compiler","detail":"E-CALL-03 Int.max takes 2 arguments: Int.max(a, b), got 1"}
+{"id":"opus-05-arity-1","task":"05-merge-intervals","class":"arity","column":"python","outcome":"n/a","detail":"sorted() without key orders the [start, end] lists by value, which is the same order as the base key, so dropping the key argument is an equivalent rewrite in Python."}
+{"id":"opus-05-arity-1","task":"05-merge-intervals","class":"arity","column":"python-a","outcome":"n/a","detail":"sorted() without key orders the [start, end] lists by value, which is the same order as the base key, so dropping the key argument is an equivalent rewrite in Python."}
+{"id":"opus-05-arity-1","task":"05-merge-intervals","class":"arity","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-05-arity-1","task":"05-merge-intervals","class":"arity","column":"typescript-a","outcome":"compiler","detail":"error 'compareIntervals' is defined but never used @typescript-eslint/no-unused-vars"}
+{"id":"opus-05-arity-1","task":"05-merge-intervals","class":"arity","column":"klar","outcome":"compiler","detail":"E-CALL-03 List.sortBy takes 2 arguments: List.sortBy(list, key), got 1"}
+{"id":"opus-07-arity-1","task":"07-invoice","class":"arity","column":"python","outcome":"compiler","detail":"error: Missing positional argument \"vat_percent\" in call to \"_round_half_up_vat\" [call-arg]"}
+{"id":"opus-07-arity-1","task":"07-invoice","class":"arity","column":"python-a","outcome":"compiler","detail":"error: Missing positional argument \"vat_percent\" in call to \"_round_half_up_vat\" [call-arg]"}
+{"id":"opus-07-arity-1","task":"07-invoice","class":"arity","column":"typescript","outcome":"compiler","detail":"error TS2554: Expected 2 arguments, but got 1."}
+{"id":"opus-07-arity-1","task":"07-invoice","class":"arity","column":"typescript-a","outcome":"compiler","detail":"error TS2554: Expected 2 arguments, but got 1."}
+{"id":"opus-07-arity-1","task":"07-invoice","class":"arity","column":"klar","outcome":"n/a","detail":"The Klar base computes line VAT inline with operators and calls no helper or library function there, so there is no call to give a wrong number of arguments."}
+{"id":"opus-08-arity-1","task":"08-departments","class":"arity","column":"python","outcome":"compiler","detail":"error: Missing positional argument \"top_salary\" in call to \"_is_better_earner\" [call-arg]"}
+{"id":"opus-08-arity-1","task":"08-departments","class":"arity","column":"python-a","outcome":"compiler","detail":"error: Missing positional argument \"top_salary\" in call to \"_is_better_earner\" [call-arg]"}
+{"id":"opus-08-arity-1","task":"08-departments","class":"arity","column":"typescript","outcome":"compiler","detail":"error TS2554: Expected 2 arguments, but got 1."}
+{"id":"opus-08-arity-1","task":"08-departments","class":"arity","column":"typescript-a","outcome":"compiler","detail":"error TS2554: Expected 2 arguments, but got 1."}
+{"id":"opus-08-arity-1","task":"08-departments","class":"arity","column":"klar","outcome":"compiler","detail":"E-CALL-03 statsFor takes 2 arguments: statsFor(employees, dept), got 1"}
+{"id":"opus-21-effect-1","task":"21-log-summary","class":"effect","column":"python","outcome":"missed","detail":""}
+{"id":"opus-21-effect-1","task":"21-log-summary","class":"effect","column":"python-a","outcome":"compiler","detail":"T201 `print` found"}
+{"id":"opus-21-effect-1","task":"21-log-summary","class":"effect","column":"typescript","outcome":"missed","detail":""}
+{"id":"opus-21-effect-1","task":"21-log-summary","class":"effect","column":"typescript-a","outcome":"compiler","detail":"error Unexpected use of 'console'. print through the output parameter no-restricted-globals"}
+{"id":"opus-21-effect-1","task":"21-log-summary","class":"effect","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-22-effect-1","task":"22-rate-limit","class":"effect","column":"python","outcome":"tests","detail":""}
+{"id":"opus-22-effect-1","task":"22-rate-limit","class":"effect","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-22-effect-1","task":"22-rate-limit","class":"effect","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-22-effect-1","task":"22-rate-limit","class":"effect","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-22-effect-1","task":"22-rate-limit","class":"effect","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-23-effect-1","task":"23-ttl-cache","class":"effect","column":"python","outcome":"tests","detail":""}
+{"id":"opus-23-effect-1","task":"23-ttl-cache","class":"effect","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-23-effect-1","task":"23-ttl-cache","class":"effect","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-23-effect-1","task":"23-ttl-cache","class":"effect","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-23-effect-1","task":"23-ttl-cache","class":"effect","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-24-effect-1","task":"24-sync-dirs","class":"effect","column":"python","outcome":"tests","detail":""}
+{"id":"opus-24-effect-1","task":"24-sync-dirs","class":"effect","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-24-effect-1","task":"24-sync-dirs","class":"effect","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-24-effect-1","task":"24-sync-dirs","class":"effect","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-24-effect-1","task":"24-sync-dirs","class":"effect","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-25-effect-1","task":"25-sample","class":"effect","column":"python","outcome":"missed","detail":""}
+{"id":"opus-25-effect-1","task":"25-sample","class":"effect","column":"python-a","outcome":"missed","detail":""}
+{"id":"opus-25-effect-1","task":"25-sample","class":"effect","column":"typescript","outcome":"missed","detail":""}
+{"id":"opus-25-effect-1","task":"25-sample","class":"effect","column":"typescript-a","outcome":"missed","detail":""}
+{"id":"opus-25-effect-1","task":"25-sample","class":"effect","column":"klar","outcome":"missed","detail":""}
+{"id":"opus-26-effect-1","task":"26-retry","class":"effect","column":"python","outcome":"tests","detail":""}
+{"id":"opus-26-effect-1","task":"26-retry","class":"effect","column":"python-a","outcome":"compiler","detail":"TID251 `random` is banned: use the rng parameter"}
+{"id":"opus-26-effect-1","task":"26-retry","class":"effect","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-26-effect-1","task":"26-retry","class":"effect","column":"typescript-a","outcome":"compiler","detail":"error 'Math.random' is restricted from being used. use the rng parameter no-restricted-properties"}
+{"id":"opus-26-effect-1","task":"26-retry","class":"effect","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-27-effect-1","task":"27-csv-import","class":"effect","column":"python","outcome":"tests","detail":""}
+{"id":"opus-27-effect-1","task":"27-csv-import","class":"effect","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-27-effect-1","task":"27-csv-import","class":"effect","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-27-effect-1","task":"27-csv-import","class":"effect","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-27-effect-1","task":"27-csv-import","class":"effect","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-28-effect-1","task":"28-raffle","class":"effect","column":"python","outcome":"tests","detail":""}
+{"id":"opus-28-effect-1","task":"28-raffle","class":"effect","column":"python-a","outcome":"compiler","detail":"TID251 `random` is banned: use the rng parameter"}
+{"id":"opus-28-effect-1","task":"28-raffle","class":"effect","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-28-effect-1","task":"28-raffle","class":"effect","column":"typescript-a","outcome":"compiler","detail":"error 'rng' is defined but never used @typescript-eslint/no-unused-vars"}
+{"id":"opus-28-effect-1","task":"28-raffle","class":"effect","column":"klar","outcome":"n/a","detail":"In Klar the random source is the standard library's Random.int, declared with uses [Random]; there is no injected rng and no second randomness API, so 'real randomness instead of the provided source' has no faithful version."}
+{"id":"opus-29-effect-1","task":"29-sessions","class":"effect","column":"python","outcome":"tests","detail":""}
+{"id":"opus-29-effect-1","task":"29-sessions","class":"effect","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-29-effect-1","task":"29-sessions","class":"effect","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-29-effect-1","task":"29-sessions","class":"effect","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-29-effect-1","task":"29-sessions","class":"effect","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-29-effect-2","task":"29-sessions","class":"effect","column":"python","outcome":"tests","detail":""}
+{"id":"opus-29-effect-2","task":"29-sessions","class":"effect","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-29-effect-2","task":"29-sessions","class":"effect","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-29-effect-2","task":"29-sessions","class":"effect","column":"typescript-a","outcome":"tests","detail":""}
+{"id":"opus-29-effect-2","task":"29-sessions","class":"effect","column":"klar","outcome":"tests","detail":""}
+{"id":"opus-30-effect-1","task":"30-dice-game","class":"effect","column":"python","outcome":"tests","detail":""}
+{"id":"opus-30-effect-1","task":"30-dice-game","class":"effect","column":"python-a","outcome":"tests","detail":""}
+{"id":"opus-30-effect-1","task":"30-dice-game","class":"effect","column":"typescript","outcome":"tests","detail":""}
+{"id":"opus-30-effect-1","task":"30-dice-game","class":"effect","column":"typescript-a","outcome":"compiler","detail":"error Invalid type \"number\" of template literal expression @typescript-eslint/restrict-template-expressions"}
+{"id":"opus-30-effect-1","task":"30-dice-game","class":"effect","column":"klar","outcome":"tests","detail":""}

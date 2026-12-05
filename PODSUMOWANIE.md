@@ -243,3 +243,17 @@ Wszystkie zgłoszono w raportach cząstkowych.
 - `compiler/SPEC*.md`: specyfikacje etapów;
 - `bench/results/`: raporty `KALIBRACJA.md`, `AUDYT-PILOT.md`, `PROJEKT-PILOT.md`, `KLAR-PILOT.md`, `TYPY-PILOT.md`, `EFEKTY-PILOT.md` oraz surowe wyniki `.jsonl`;
 - `bench/mutants/mutants.json`: wszystkie mutanty.
+
+---
+
+## 10. Dopisek: runda A (po interpretacji przez Claude chat)
+
+Szczegóły w `bench/results/RUNDA-A.md`. Najważniejsze:
+
+- **Lintery podrabiają przewagę Klar w błędach łapanych przed uruchomieniem.** Na 8 klasach i 89 mutantach dwóch autorów (ja i niezależny Opus) przed uruchomieniem łapią: Klar 71%, Python z `mypy` i ruff (Py-A) 72%, TS z ESLint `strictTypeChecked` i `noUncheckedIndexedAccess` (TS-A) 67%; zwykły Python 65%, zwykły TS 52%. Jedyna trwała różnica to `Int` / `Dec` wobec jednego typu liczby w TS.
+- **Ukryte efekty:** wynik zależy od autora mutantów. U mnie Klar 4/5, u niezależnego Opusa 0/10. Model piszący w Klar dopisuje brakujący efekt do `uses` albo myli się w liczbie i kolejności wywołań, a tego system efektów nie wykrywa. Efekty w sygnaturze to więc korzyść dla audytu (widać je), nie dla kompilatora. Audytu nie zmierzono.
+- **Dziura z lambdą** jest zamknięta: efekty w typach funkcji, `fn(T) -> U uses [...]`.
+- **Formatter** (`klar fmt` poprawia regułę wywołań): powtórka pilotażu 21–30 dała Haiku 10/10 w 1. rundzie, wcześniej 8/10. Reguła jest nadal łamana, ale poprawka jest mechaniczna.
+- **Nowy kandydat na regułę Klar:** nieużyte zmienne jako błąd. Lintery łapały nimi część pominiętych przypadków.
+
+**Bilans:** pomiary nie wskazują przewagi nowego języka w poprawności ani w błędach łapanych przed uruchomieniem. Wskazują zestaw reguł (nieużyte wyrażenia i zmienne, `Option` zamiast indeksowania bez sprawdzenia, brak parametrów opcjonalnych, osobne typy całkowite i dziesiętne), który da się wdrożyć w TS i Pythonie, czyli ścieżkę A z dokumentu projektowego. Nietknięte zostają czas audytu przez człowieka i zejście z sufitu.

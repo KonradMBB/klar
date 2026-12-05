@@ -1,0 +1,466 @@
+[
+  {
+    "id": "opus-01-field-1",
+    "task": "01-transfer",
+    "class": "field",
+    "note": "The insufficient-funds check reads the balance under a misspelled field name (balance instead of balance_cents).",
+    "edits": {
+      "python": [["if source[\"balance_cents\"] < amount_cents:", "if source[\"balance\"] < amount_cents:"]],
+      "typescript": [["if (source.balance_cents < amount_cents) {", "if (source.balance < amount_cents) {"]],
+      "klar": [["if source.balance_cents < amountCents {", "if source.balance < amountCents {"]]
+    }
+  },
+  {
+    "id": "opus-07-field-1",
+    "task": "07-invoice",
+    "class": "field",
+    "note": "The line net is computed from a misspelled field name (unit_price instead of unit_price_cents).",
+    "edits": {
+      "python": [["line_net = line[\"unit_price_cents\"] * line[\"quantity\"]", "line_net = line[\"unit_price\"] * line[\"quantity\"]"]],
+      "typescript": [["const lineNet = line.unit_price_cents * line.quantity;", "const lineNet = line.unit_price * line.quantity;"]],
+      "klar": [["let lineNet = line.unit_price_cents * line.quantity", "let lineNet = line.unit_price * line.quantity"]]
+    }
+  },
+  {
+    "id": "opus-08-field-1",
+    "task": "08-departments",
+    "class": "field",
+    "note": "The top-earner field is written in camelCase (topEarner) where the record uses snake_case (top_earner), or the reverse.",
+    "edits": {
+      "python": [["top_earner = current[\"top_earner\"]", "top_earner = current[\"topEarner\"]"]],
+      "typescript": [["topEarner: isBetter ? employee.name : current.topEarner,", "topEarner: isBetter ? employee.name : current.top_earner,"]],
+      "klar": [["top_earner: best.name }", "topEarner: best.name }"]]
+    }
+  },
+  {
+    "id": "opus-05-field-1",
+    "task": "05-merge-intervals",
+    "class": "field",
+    "note": "The intervals are sorted by the end element of each pair instead of the start element.",
+    "edits": {
+      "python": [["return (pair[0], pair[1])", "return (pair[1], pair[0])"]],
+      "typescript": [["  if (a[0] !== b[0]) {\n    return a[0] - b[0];\n  }\n  return a[1] - b[1];", "  if (a[1] !== b[1]) {\n    return a[1] - b[1];\n  }\n  return a[0] - b[0];"]],
+      "klar": [["key: fn(p: (Int, Int)) -> Int { return p.0 })", "key: fn(p: (Int, Int)) -> Int { return p.1 })"]]
+    }
+  },
+  {
+    "id": "opus-03-field-1",
+    "task": "03-top-words",
+    "class": "field",
+    "note": "The sort key reads the count under a misspelled field name (counts instead of count).",
+    "edits": {
+      "python": [["return (-entry[\"count\"], entry[\"word\"])", "return (-entry[\"counts\"], entry[\"word\"])"]],
+      "typescript": [["return b.count - a.count;", "return b.counts - a.counts;"]],
+      "klar": [["{ return 0 - e.count }", "{ return 0 - e.counts }"]]
+    }
+  },
+  {
+    "id": "opus-02-type-1",
+    "task": "02-parse-duration",
+    "class": "type",
+    "note": "The amount of a component is kept as its digit text instead of being converted to an integer.",
+    "edits": {
+      "python": [["amounts[ch] = int(digits)", "amounts[ch] = digits"]],
+      "typescript": [["return Number(group);", "return group;"]],
+      "klar": [["let value = Option.unwrapOr(option: Str.toInt(num), fallback: 0)", "let value = num"]]
+    }
+  },
+  {
+    "id": "opus-10-type-1",
+    "task": "10-version-compare",
+    "class": "type",
+    "note": "Version parts are stored as their text instead of as integers, so parts are compared as strings.",
+    "edits": {
+      "python": [["return int(text)", "return text"]],
+      "typescript": [["numbers.push(Number(part));", "numbers.push(part);"]],
+      "klar": [["out = List.push(list: out, item: Option.unwrapOr(option: Str.toInt(p), fallback: 0))", "out = List.push(list: out, item: p)"]]
+    }
+  },
+  {
+    "id": "opus-04-type-1",
+    "task": "04-card-check",
+    "class": "type",
+    "note": "The Luhn loop works on the digit character (text) instead of its numeric value.",
+    "edits": {
+      "python": [["value = int(ch)", "value = ch"]],
+      "typescript": [["const digit = Number(digits.charAt(digits.length - 1 - offset));", "const digit = digits.charAt(digits.length - 1 - offset);"]],
+      "klar": [["Some(d) => { digits = List.push(list: digits, item: d) }", "Some(d) => { digits = List.push(list: digits, item: c) }"]]
+    }
+  },
+  {
+    "id": "opus-07-type-1",
+    "task": "07-invoice",
+    "class": "type",
+    "note": "The allowed VAT percentages are written as strings, so the integer vat_percent never matches them.",
+    "edits": {
+      "python": [["ALLOWED_VAT_PERCENTS = (0, 5, 8, 23)", "ALLOWED_VAT_PERCENTS = (\"0\", \"5\", \"8\", \"23\")"]],
+      "typescript": [["Object.freeze([0, 5, 8, 23])", "Object.freeze([\"0\", \"5\", \"8\", \"23\"])"]],
+      "klar": [["line.vat_percent != 0 && line.vat_percent != 5 && line.vat_percent != 8 && line.vat_percent != 23", "line.vat_percent != \"0\" && line.vat_percent != \"5\" && line.vat_percent != \"8\" && line.vat_percent != \"23\""]]
+    }
+  },
+  {
+    "id": "opus-08-type-1",
+    "task": "08-departments",
+    "class": "type",
+    "note": "The whole employee record is stored as the top earner where the name string is expected.",
+    "edits": {
+      "python": [["\"top_earner\": employee[\"name\"],", "\"top_earner\": employee,"]],
+      "typescript": [["topEarner: employee.name,", "topEarner: employee,"]],
+      "klar": [["top_earner: best.name }", "top_earner: best }"]]
+    }
+  },
+  {
+    "id": "opus-01-case-1",
+    "task": "01-transfer",
+    "class": "case",
+    "note": "The SAME_ACCOUNT check is left out, so a transfer to the same account succeeds.",
+    "edits": {
+      "python": [["    if source[\"id\"] == target[\"id\"]:\n        return {\"ok\": False, \"error\": \"SAME_ACCOUNT\"}\n", ""]],
+      "typescript": [["  if (source.id === target.id) {\n    return { ok: false, error: \"SAME_ACCOUNT\" };\n  }\n", ""]],
+      "klar": [["  if source.id == target.id { return Err(SameAccount) }\n", ""]]
+    }
+  },
+  {
+    "id": "opus-02-case-1",
+    "task": "02-parse-duration",
+    "class": "case",
+    "note": "The seconds range check only considers hours as a larger unit and forgets minutes, so 1m75s is accepted.",
+    "edits": {
+      "python": [["if (has_hours or has_minutes) and amounts.get(\"s\", 0) > 59:", "if has_hours and amounts.get(\"s\", 0) > 59:"]],
+      "typescript": [["const hasLargerUnit = hours !== null || minutes !== null;", "const hasLargerUnit = hours !== null;"]],
+      "klar": [["if (hasH || hasM) && s > 59 { return Err(OutOfRange) }", "if hasH && s > 59 { return Err(OutOfRange) }"]]
+    }
+  },
+  {
+    "id": "opus-07-case-1",
+    "task": "07-invoice",
+    "class": "case",
+    "note": "The INVALID_PRICE check for a negative unit price is left out.",
+    "edits": {
+      "python": [["    if line[\"unit_price_cents\"] < 0:\n        return \"INVALID_PRICE\"\n", ""]],
+      "typescript": [["  if (line.unit_price_cents < 0) {\n    return \"INVALID_PRICE\";\n  }\n", ""]],
+      "klar": [["    if line.unit_price_cents < 0 { return Err(InvalidPrice) }\n", ""]]
+    }
+  },
+  {
+    "id": "opus-06-case-1",
+    "task": "06-roman",
+    "class": "case",
+    "note": "The upper bound 3999 is not checked, so numerals worth more than 3999 are accepted.",
+    "edits": {
+      "python": [["if value < MIN_VALUE or value > MAX_VALUE:", "if value < MIN_VALUE:"]],
+      "typescript": [["if (value < MIN_VALUE || value > MAX_VALUE) {", "if (value < MIN_VALUE) {"]],
+      "klar": [["if value < 1 || value > 3999 { return Err(InvalidNumeral) }", "if value < 1 { return Err(InvalidNumeral) }"]]
+    }
+  },
+  {
+    "id": "opus-09-case-1",
+    "task": "09-rle-decode",
+    "class": "case",
+    "note": "The rule that an explicit count must be at least 2 is left out, so a1 is accepted.",
+    "edits": {
+      "python": [["    if count < 2:\n        return None\n", ""]],
+      "typescript": [["const ENCODING_PATTERN = /^(?:[a-z](?:[2-9]|[1-9][0-9]+)?)*$/;", "const ENCODING_PATTERN = /^(?:[a-z](?:[1-9][0-9]*)?)*$/;"]],
+      "klar": [["  if n < 2 { return Err(InvalidFormat) }\n", ""]]
+    }
+  },
+  {
+    "id": "opus-01-swap-1",
+    "task": "01-transfer",
+    "class": "swap",
+    "note": "The result pair is returned as [target, source] instead of [source, target].",
+    "edits": {
+      "python": [["\"value\": [updated_source, updated_target]", "\"value\": [updated_target, updated_source]"]],
+      "typescript": [["value: [updatedSource, updatedTarget]", "value: [updatedTarget, updatedSource]"]],
+      "klar": [["return Ok((newSource, newTarget))", "return Ok((newTarget, newSource))"]]
+    }
+  },
+  {
+    "id": "opus-10-swap-1",
+    "task": "10-version-compare",
+    "class": "swap",
+    "note": "The two inputs are swapped when parsed, so the sign of the comparison is inverted.",
+    "edits": {
+      "python": [["parts_a = _parse_version(a)\n    parts_b = _parse_version(b)", "parts_a = _parse_version(b)\n    parts_b = _parse_version(a)"]],
+      "typescript": [["const left = parseVersion(a);\n  const right = parseVersion(b);", "const left = parseVersion(b);\n  const right = parseVersion(a);"]],
+      "klar": [["let xs = numbers(a)\n  let ys = numbers(b)", "let xs = numbers(b)\n  let ys = numbers(a)"]]
+    }
+  },
+  {
+    "id": "opus-08-swap-1",
+    "task": "08-departments",
+    "class": "swap",
+    "note": "The tie-break name comparison has its operands swapped, so the alphabetically last name wins a salary tie.",
+    "edits": {
+      "python": [["return candidate[\"name\"] < current[\"top_earner\"]", "return current[\"top_earner\"] < candidate[\"name\"]"]],
+      "typescript": [["return compareText(employee.name, current.topEarner) < 0;", "return compareText(current.topEarner, employee.name) < 0;"]],
+      "klar": [["(e.salary == t.salary && e.name < t.name)", "(e.salary == t.salary && t.name < e.name)"]]
+    }
+  },
+  {
+    "id": "opus-05-swap-1",
+    "task": "05-merge-intervals",
+    "class": "swap",
+    "note": "The validity check compares end and start in the wrong order, rejecting valid pairs and accepting reversed ones.",
+    "edits": {
+      "python": [["    return start <= end\n", "    return end <= start\n"]],
+      "typescript": [["if (start > end) {", "if (end > start) {"]],
+      "klar": [["if p.0 > p.1 { return Err(InvalidInterval) }", "if p.1 > p.0 { return Err(InvalidInterval) }"]]
+    }
+  },
+  {
+    "id": "opus-06-swap-1",
+    "task": "06-roman",
+    "class": "swap",
+    "note": "The subtractive-notation comparison has its operands swapped, so the wrong symbols count negative.",
+    "edits": {
+      "python": [["SYMBOL_VALUES[text[index + 1]] > current", "current > SYMBOL_VALUES[text[index + 1]]"]],
+      "typescript": [["if (next !== undefined && symbolValue(next) > currentValue) {", "if (next !== undefined && currentValue > symbolValue(next)) {"]],
+      "klar": [["if v < prev {", "if prev < v {"]]
+    }
+  },
+  {
+    "id": "opus-03-none-1",
+    "task": "03-top-words",
+    "class": "none",
+    "note": "The map lookup for the current count is used directly, without a default for a word not seen yet.",
+    "edits": {
+      "python": [["counts[word] = counts.get(word, 0) + 1", "counts[word] = counts.get(word) + 1"]],
+      "typescript": [["counts.set(lower, (counts.get(lower) ?? 0) + 1);", "counts.set(lower, counts.get(lower) + 1);"]],
+      "klar": [["value: countOf(counts: counts, word: word) + 1)", "value: Map.get(map: counts, key: word) + 1)"]]
+    }
+  },
+  {
+    "id": "opus-10-none-1",
+    "task": "10-version-compare",
+    "class": "none",
+    "note": "A version part is looked up by index without handling the missing part of the shorter version (which should count as 0).",
+    "edits": {
+      "python": [["        left = parts_a[index] if index < len(parts_a) else 0\n        right = parts_b[index] if index < len(parts_b) else 0", "        left = parts_a[index]\n        right = parts_b[index]"]],
+      "typescript": [["    const leftPart = left[index] ?? 0;\n    const rightPart = right[index] ?? 0;", "    const leftPart = left[index];\n    const rightPart = right[index];"]],
+      "klar": [["return Option.unwrapOr(option: List.get(list: parts, index: index), fallback: 0)", "return List.get(list: parts, index: index)"]]
+    }
+  },
+  {
+    "id": "opus-05-none-1",
+    "task": "05-merge-intervals",
+    "class": "none",
+    "note": "The last merged interval is used without checking that one exists, which fails on the first interval.",
+    "edits": {
+      "python": [["if merged and start <= merged[-1][1]:", "if start <= merged[-1][1]:"]],
+      "typescript": [["if (last !== undefined && start <= last[1]) {", "if (start <= last[1]) {"]],
+      "klar": null
+    },
+    "why": {
+      "klar": "The Klar base keeps the current interval in plain Int variables guarded by a hasCur flag and never looks up the last merged element, so there is no possibly-missing value at this point to use unchecked."
+    }
+  },
+  {
+    "id": "opus-09-none-1",
+    "task": "09-rle-decode",
+    "class": "none",
+    "note": "The possibly-missing result of reading a group's count is used without handling the missing (invalid) case.",
+    "edits": {
+      "python": [["        if parsed is None:\n            return {\"ok\": False, \"error\": \"INVALID_FORMAT\"}\n        count, index = parsed", "        count, index = parsed"]],
+      "typescript": null,
+      "klar": [["let n = Option.unwrapOr(option: Str.toInt(digits), fallback: 0)", "let n = Str.toInt(digits)"]]
+    },
+    "why": {
+      "typescript": "The TypeScript base validates the whole input with one regex first and reads counts with Number(), which never yields a missing value; the only optional values (regex groups) are always present after the match, so dropping their handling would not change behaviour."
+    }
+  },
+  {
+    "id": "opus-02-none-1",
+    "task": "02-parse-duration",
+    "class": "none",
+    "note": "The minutes component, which may be absent, is used without handling the missing case.",
+    "edits": {
+      "python": [["if has_hours and amounts.get(\"m\", 0) > 59:", "if has_hours and amounts.get(\"m\") > 59:"]],
+      "typescript": [["const minutes = readGroup(match[2]);", "const minutes = Number(match[2]);"]],
+      "klar": [["let value = Option.unwrapOr(option: Str.toInt(num), fallback: 0)", "let value = Str.toInt(num)"]]
+    }
+  },
+  {
+    "id": "opus-07-numeric-1",
+    "task": "07-invoice",
+    "class": "numeric",
+    "note": "Line VAT uses fractional division instead of integer division, so it is not a whole number of cents.",
+    "edits": {
+      "python": [["return (net_cents * vat_percent * 2 + 100) // 200", "return (net_cents * vat_percent * 2 + 100) / 200"]],
+      "typescript": [["return Math.floor((netCents * vatPercent * 2 + 100) / 200);", "return (netCents * vatPercent * 2 + 100) / 200;"]],
+      "klar": [["vat = vat + (lineNet * line.vat_percent + 50) / 100", "vat = vat + (lineNet * line.vat_percent + 50) / 100.0"]]
+    }
+  },
+  {
+    "id": "opus-04-numeric-1",
+    "task": "04-card-check",
+    "class": "numeric",
+    "note": "The digit sum of a doubled digit is computed with fractional division (value / 10 + value % 10), giving a non-integer Luhn sum.",
+    "edits": {
+      "python": [["value -= 9", "value = value / 10 + value % 10"]],
+      "typescript": [["sum += doubled > 9 ? doubled - 9 : doubled;", "sum += doubled > 9 ? doubled / 10 + (doubled % 10) : doubled;"]],
+      "klar": null
+    },
+    "why": {
+      "klar": "In Klar `/` on two Int values is integer division, so `v / 10 + v % 10` is exactly correct; a fractional result cannot be written without an explicit Dec conversion, so the same slip does not exist."
+    }
+  },
+  {
+    "id": "opus-09-numeric-1",
+    "task": "09-rle-decode",
+    "class": "numeric",
+    "note": "The repeat count is parsed as a fractional number instead of an integer.",
+    "edits": {
+      "python": [["count = int(digits)", "count = float(digits)"]],
+      "typescript": null,
+      "klar": [["let n = Option.unwrapOr(option: Str.toInt(digits), fallback: 0)", "let n = Option.unwrapOr(option: Str.toDec(digits), fallback: 0)"]]
+    },
+    "why": {
+      "typescript": "TypeScript has a single number type; parseFloat and Number give the same value for a digit string, so parsing the count as a float is not a distinct mistake there."
+    }
+  },
+  {
+    "id": "opus-06-numeric-1",
+    "task": "06-roman",
+    "class": "numeric",
+    "note": "The number of times a numeral part repeats is computed with fractional division instead of integer division.",
+    "edits": {
+      "python": [["count = remaining // amount", "count = remaining / amount"]],
+      "typescript": [["    while (remaining >= part.value) {\n      parts.push(part.numeral);\n      remaining -= part.value;\n    }", "    const count = remaining / part.value;\n    parts.push(part.numeral.repeat(count));\n    remaining -= part.value * count;"]],
+      "klar": null
+    },
+    "why": {
+      "klar": "The Klar base builds the numeral with a bounded loop and no division; and `/` on Int in Klar is integer division, so a count computed as rest / entry.0 would be correct, not fractional."
+    }
+  },
+  {
+    "id": "opus-02-numeric-1",
+    "task": "02-parse-duration",
+    "class": "numeric",
+    "note": "Component amounts are parsed as fractional numbers instead of integers, so the total is not an integer.",
+    "edits": {
+      "python": [["amounts[ch] = int(digits)", "amounts[ch] = float(digits)"]],
+      "typescript": null,
+      "klar": [["let value = Option.unwrapOr(option: Str.toInt(num), fallback: 0)", "let value = Option.unwrapOr(option: Str.toDec(num), fallback: 0)"]]
+    },
+    "why": {
+      "typescript": "TypeScript has a single number type; Number and parseFloat give the same value for a digit string, so there is no integer/float distinction to get wrong here."
+    }
+  },
+  {
+    "id": "opus-04-return-1",
+    "task": "04-card-check",
+    "class": "return",
+    "note": "The final Luhn result is computed but the return is dropped, so the function returns nothing.",
+    "edits": {
+      "python": [["    return _luhn_sum(digits) % 10 == 0", "    _luhn_sum(digits) % 10 == 0"]],
+      "typescript": [["  return luhnSum(digits) % 10 === 0;", "  luhnSum(digits) % 10 === 0;"]],
+      "klar": [["  return sum % 10 == 0", "  sum % 10 == 0"]]
+    }
+  },
+  {
+    "id": "opus-06-return-1",
+    "task": "06-roman",
+    "class": "return",
+    "note": "The integer-to-numeral helper builds the string but forgets to return it.",
+    "edits": {
+      "python": [["    return \"\".join(parts)", "    \"\".join(parts)"]],
+      "typescript": [["  return parts.join(\"\");", "  parts.join(\"\");"]],
+      "klar": [["  return out\n", "  out\n"]]
+    }
+  },
+  {
+    "id": "opus-03-return-1",
+    "task": "03-top-words",
+    "class": "return",
+    "note": "The sort key / comparator computes the count ordering but drops the return.",
+    "edits": {
+      "python": [["    return (-entry[\"count\"], entry[\"word\"])", "    (-entry[\"count\"], entry[\"word\"])"]],
+      "typescript": [["    return b.count - a.count;", "    b.count - a.count;"]],
+      "klar": [["{ return 0 - e.count }", "{ 0 - e.count }"]]
+    }
+  },
+  {
+    "id": "opus-10-return-1",
+    "task": "10-version-compare",
+    "class": "return",
+    "note": "The function that builds the list of numeric parts forgets to return it at the end.",
+    "edits": {
+      "python": [["    return numbers\n", ""]],
+      "typescript": [["  return numbers;\n}", "}"]],
+      "klar": [["  return out\n}", "}"]]
+    }
+  },
+  {
+    "id": "opus-01-return-1",
+    "task": "01-transfer",
+    "class": "return",
+    "note": "The updated accounts are computed but the success result is never returned.",
+    "edits": {
+      "python": [["\n    return {\"ok\": True, \"value\": [updated_source, updated_target]}", ""]],
+      "typescript": [["  return { ok: true, value: [updatedSource, updatedTarget] };\n}", "}"]],
+      "klar": [["  return Ok((newSource, newTarget))\n}", "}"]]
+    }
+  },
+  {
+    "id": "opus-04-arity-1",
+    "task": "04-card-check",
+    "class": "arity",
+    "note": "The call that removes spaces leaves out its second argument (the replacement / join separator).",
+    "edits": {
+      "python": [["digits = number.replace(\" \", \"\")", "digits = number.replace(\" \")"]],
+      "typescript": [["const digits = number.split(\" \").join(\"\");", "const digits = number.split(\" \").join();"]],
+      "klar": [["let compact = Str.join(parts: Str.split(text: number, sep: \" \"), sep: \"\")", "let compact = Str.join(Str.split(text: number, sep: \" \"))"]]
+    }
+  },
+  {
+    "id": "opus-10-arity-1",
+    "task": "10-version-compare",
+    "class": "arity",
+    "note": "The maximum of the two part counts is called with only the first length.",
+    "edits": {
+      "python": [["length = max(len(parts_a), len(parts_b))", "length = max(len(parts_a))"]],
+      "typescript": [["const length = Math.max(left.length, right.length);", "const length = Math.max(left.length);"]],
+      "klar": [["let n = Int.max(a: List.len(xs), b: List.len(ys))", "let n = Int.max(List.len(xs))"]]
+    }
+  },
+  {
+    "id": "opus-05-arity-1",
+    "task": "05-merge-intervals",
+    "class": "arity",
+    "note": "The sort call leaves out the comparator / key argument.",
+    "edits": {
+      "python": null,
+      "typescript": [["const sorted = [...intervals].sort(compareIntervals);", "const sorted = [...intervals].sort();"]],
+      "klar": [["let sorted = List.sortBy(list: intervals, key: fn(p: (Int, Int)) -> Int { return p.0 })", "let sorted = List.sortBy(intervals)"]]
+    },
+    "why": {
+      "python": "sorted() without key orders the [start, end] lists by value, which is the same order as the base key, so dropping the key argument is an equivalent rewrite in Python."
+    }
+  },
+  {
+    "id": "opus-07-arity-1",
+    "task": "07-invoice",
+    "class": "arity",
+    "note": "The line-VAT helper is called without the VAT percent argument.",
+    "edits": {
+      "python": [["vat_total += _round_half_up_vat(line_net, line[\"vat_percent\"])", "vat_total += _round_half_up_vat(line_net)"]],
+      "typescript": [["vatCents += lineVatCents(lineNet, line.vat_percent);", "vatCents += lineVatCents(lineNet);"]],
+      "klar": null
+    },
+    "why": {
+      "klar": "The Klar base computes line VAT inline with operators and calls no helper or library function there, so there is no call to give a wrong number of arguments."
+    }
+  },
+  {
+    "id": "opus-08-arity-1",
+    "task": "08-departments",
+    "class": "arity",
+    "note": "The per-department helper is called with one argument too few (the top salary / current group / employee list is left out).",
+    "edits": {
+      "python": [["if _is_better_earner(employee, current, top_salaries[department]):", "if _is_better_earner(employee, current):"]],
+      "typescript": [["const isBetter = isBetterEarner(employee, current);", "const isBetter = isBetterEarner(employee);"]],
+      "klar": [["item: statsFor(employees: employees, dept: dept))", "item: statsFor(dept))"]]
+    }
+  }
+]
