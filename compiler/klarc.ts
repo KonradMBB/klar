@@ -2,11 +2,12 @@
 //   node compiler/klarc.ts build <file.klar> <out.js>   compile; errors as JSON lines on stdout, exit code 1
 //   node compiler/klarc.ts check <file.klar>            the same without keeping the output
 //   node compiler/klarc.ts run <file.klar> <fn> [json-args...]  compile and call a function, print JSON result
+//   node compiler/klarc.ts fix <file.klar>              rewrite the file with the call rule fixed (klar fmt), print {"applied": n}
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { emit } from "./emit.ts";
+import { emit, type FixEdit } from "./emit.ts";
 import { KlarError, parse } from "./parse.ts";
 import { typecheck } from "./types.ts";
 import { checkEffects } from "./effects.ts";
@@ -55,6 +56,40 @@ export function compile(src: string, file: string): { js: string; errors: Compil
   }
 }
 
+/** `klar fmt` for the call rule: removes the name of a single argument and names the positional arguments
+ *  of a call with 2 or more by the parameter order. Returns the new source and how many places it changed. */
+export function fixSource(src: string): { src: string; applied: number } {
+  let applied = 0;
+  for (let round = 0; round < 5; round++) {
+    let fixes: FixEdit[];
+    try { fixes = emit([...PRELUDE, ...parse(src)], RUNTIME_URL).fixes; } catch { break; } // syntax error: leave it to the compiler
+    if (fixes.length === 0) break;
+    const lines = src.split("\n");
+    // apply from the end, so earlier positions stay valid
+    const ordered = [...fixes].sort((a, b) => b.line - a.line || b.col - a.col);
+    const seen = new Set<string>();
+    for (const f of ordered) {
+      const key = `${f.line}:${f.col}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const text = lines[f.line - 1];
+      if (text === undefined) continue;
+      const at = f.col - 1;
+      if (f.delete !== undefined) {
+        if (!text.startsWith(f.delete, at)) continue;
+        let end = at + f.delete.length;
+        while (text[end] === " ") end++;
+        lines[f.line - 1] = text.slice(0, at) + text.slice(end);
+      } else if (f.insert !== undefined) {
+        lines[f.line - 1] = text.slice(0, at) + f.insert + text.slice(at);
+      }
+      applied++;
+    }
+    src = lines.join("\n");
+  }
+  return { src, applied };
+}
+
 /** Compile to `outPath` and run the examples. Returns all errors (empty = success). */
 export async function build(srcPath: string, outPath: string): Promise<CompileError[]> {
   const file = basename(srcPath);
@@ -72,6 +107,12 @@ export async function build(srcPath: string, outPath: string): Promise<CompileEr
 
 async function main(): Promise<void> {
   const [cmd, src, ...rest] = process.argv.slice(2);
+  if (cmd === "fix" && src) {
+    const { src: fixed, applied } = fixSource(readFileSync(src, "utf8"));
+    writeFileSync(src, fixed);
+    console.log(JSON.stringify({ applied }));
+    return;
+  }
   if (!cmd || !src || !["build", "check", "run"].includes(cmd)) {
     console.error("usage: node compiler/klarc.ts build <file.klar> <out.js> | check <file.klar> | run <file.klar> <fn> [json-args...]");
     process.exit(2);

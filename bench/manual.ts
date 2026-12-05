@@ -78,6 +78,7 @@ if (cmd === "prepare") {
     } else {
       a.codeTokens = codeTokens(files);
       const ev = await evaluate(variant, task, files);
+      if (ev.autoFixes) (a as Attempt & { autoFixes?: number }).autoFixes = ((a as Attempt & { autoFixes?: number }).autoFixes ?? 0) + ev.autoFixes;
       if (ev.stage === "compile") {
         a.compileFailRounds++;
         feedback = clip(`Compilation failed:\n${ev.errors}`);

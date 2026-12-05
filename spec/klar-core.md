@@ -227,7 +227,7 @@ The compiler prints errors as JSON, one object per error:
 
 ## 13. Formatting
 
-There is one canonical format, produced by `klar fmt`: two-space indentation, opening brace on the same line, one space around binary operators, no trailing commas. A block with a single short statement may stay on one line: `if x < 0 { return None }`. Write code in this format.
+There is one canonical format, produced by `klar fmt`: two-space indentation, opening brace on the same line, one space around binary operators, no trailing commas. A block with a single short statement may stay on one line: `if x < 0 { return None }`. `klar fmt` also applies the call rule: it removes the name of a single argument and names the positional arguments of a call with 2 or more, in parameter order. Write code in this format.
 
 ## 14. Complete example
 

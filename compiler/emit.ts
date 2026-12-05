@@ -45,7 +45,11 @@ function closest(name: string, options: Iterable<string>): string | null {
 
 const isUnitType = (t: Type | null) => t === null || (t.kind === "tuple" && t.items.length === 0);
 
-export function emit(items: Item[], runtimeUrl: string): { js: string; errors: KlarError[] } {
+/** A mechanical correction `klarc fix` can apply: delete text, or insert text, at a source position. */
+export type FixEdit = { line: number; col: number; delete?: string; insert?: string };
+
+export function emit(items: Item[], runtimeUrl: string): { js: string; errors: KlarError[]; fixes: FixEdit[] } {
+  const fixes: FixEdit[] = [];
   const errors: KlarError[] = [];
   const err = (code: string, pos: { line: number; col: number }, problem: string, fix?: Record<string, string>) => {
     errors.push(new KlarError(code, pos.line, pos.col, problem, fix));
@@ -138,12 +142,15 @@ export function emit(items: Item[], runtimeUrl: string): { js: string; errors: K
       const a = args[0]!;
       if (a.name !== null) {
         err("E-CALL-05", a, `a call with one argument does not name it: write ${what}(...) without '${a.name}:'`, { delete_at: `${a.line}:${a.col}`, text: `${a.name}: ` });
+        fixes.push({ line: a.line, col: a.col, delete: `${a.name}:` });
         return null;
       }
       return [a.value];
     }
     if (args.some((a) => a.name === null)) {
       err("E-CALL-01", pos, `a call with 2 or more arguments names every argument: ${what}(${params.map((p) => `${p}: ...`).join(", ")})`);
+      // all positional: the names follow the parameter order
+      if (args.every((a) => a.name === null)) args.forEach((a, i) => fixes.push({ line: a.line, col: a.col, insert: `${params[i]}: ` }));
       return null;
     }
     const byName = new Map<string, Expr>();
@@ -344,7 +351,10 @@ export function emit(items: Item[], runtimeUrl: string): { js: string; errors: K
         if (info.fields.length === 1) {
           if (p.args.length !== 1) { err("E-PATTERN-01", p, `${p.name} has one field: ${p.name}(${info.fields[0]})`); return; }
           const a = p.args[0]!;
-          if (a.name !== null) err("E-PATTERN-01", a, `a variant with one field is matched without the field name: ${p.name}(x), not ${p.name}(${a.name}: x)`, { delete_at: `${a.line}:${a.col}`, text: `${a.name}: ` });
+          if (a.name !== null) {
+            err("E-PATTERN-01", a, `a variant with one field is matched without the field name: ${p.name}(x), not ${p.name}(${a.name}: x)`, { delete_at: `${a.line}:${a.col}`, text: `${a.name}: ` });
+            fixes.push({ line: a.line, col: a.col, delete: `${a.name}:` });
+          }
           pattern(a.pattern, access(info.fields[0]!), conds, binds);
           return;
         }
@@ -536,5 +546,5 @@ export function emit(items: Item[], runtimeUrl: string): { js: string; errors: K
   }
   out.push("export function $$setEffects(e) {\n  R.setEffects(e);\n}");
   out.push(`export function $$examples() {\n  return [\n${examples.join("\n")}\n  ];\n}`);
-  return { js: out.join("\n\n") + "\n", errors };
+  return { js: out.join("\n\n") + "\n", errors, fixes };
 }

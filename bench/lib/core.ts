@@ -187,8 +187,8 @@ export type Failure = {
 export type TestReport = { passed: number; total: number; failures: Failure[]; load_error?: string };
 
 export type Evaluation =
-  | { stage: "compile"; errors: string; errorCount: number }
-  | { stage: "tests"; publicReport: TestReport; dir: string; entry: string };
+  | { stage: "compile"; errors: string; errorCount: number; autoFixes?: number }
+  | { stage: "tests"; publicReport: TestReport; dir: string; entry: string; autoFixes?: number };
 
 function output(err: unknown): string {
   const e = err as { stdout?: string; stderr?: string; message?: string; killed?: boolean };
@@ -213,6 +213,7 @@ export async function evaluate(variant: Variant, task: Task, answer: Record<stri
   });
 
   let entry = dir;
+  let autoFixes = 0;
   try {
     if (variant.lang === "python") {
       for (const p of paths) await exec("python3", ["-I", "-m", "py_compile", p], { timeout: TIMEOUT_MS });
@@ -221,6 +222,9 @@ export async function evaluate(variant: Variant, task: Task, answer: Record<stri
       mkdirSync(join(dir, "out"));
       writeFileSync(join(dir, "out", "package.json"), '{ "type": "module" }\n');
       for (const p of paths) {
+        // klar fmt first: the call rule (argument names) is fixed mechanically, like gofmt
+        const { stdout } = await exec(process.execPath, [KLARC, "fix", p], { timeout: TIMEOUT_MS });
+        autoFixes += (JSON.parse(stdout.trim() || "{}") as { applied?: number }).applied ?? 0;
         await exec(process.execPath, [KLARC, "build", p, join(dir, "out", basename(p, ".klar") + ".js")], { timeout: TIMEOUT_MS });
       }
       entry = join(dir, "out");
@@ -240,10 +244,10 @@ export async function evaluate(variant: Variant, task: Task, answer: Record<stri
     const count = variant.lang === "python" ? 1
       : variant.lang === "klar" ? errors.split("\n").filter((l) => l.startsWith('{"code"')).length || 1
       : (errors.match(/error TS\d+/g) ?? []).length || 1;
-    return { stage: "compile", errors, errorCount: count };
+    return { stage: "compile", errors, errorCount: count, ...(autoFixes ? { autoFixes } : {}) };
   }
   const publicReport = await runTests(variant, task, entry, "public");
-  return { stage: "tests", publicReport, dir, entry };
+  return { stage: "tests", publicReport, dir, entry, ...(autoFixes ? { autoFixes } : {}) };
 }
 
 export async function runTests(
