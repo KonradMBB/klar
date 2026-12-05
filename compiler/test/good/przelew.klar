@@ -1,0 +1,22 @@
+// SPEC.md, "Szkic języka": Polish names, contract and examples
+type Konto = { id: Str, saldo: Dec }
+
+type BladPrzelewu =
+  | BrakSrodkow(brakuje: Dec)
+  | TaSamaOsoba
+
+fn przelew(od: Konto, na: Konto, kwota: Dec) -> Result<(Konto, Konto), BladPrzelewu>
+  requires kwota > 0
+  ensures Ok(r) => r.0.saldo + r.1.saldo == od.saldo + na.saldo
+{
+  if od.id == na.id { return Err(TaSamaOsoba) }
+  if od.saldo < kwota { return Err(BrakSrodkow(kwota - od.saldo)) }
+  return Ok(({ ...od, saldo: od.saldo - kwota }, { ...na, saldo: na.saldo + kwota }))
+}
+
+examples przelew {
+  przelew(od: {id: "a", saldo: 100}, na: {id: "b", saldo: 0}, kwota: 30)
+    == Ok(({id: "a", saldo: 70}, {id: "b", saldo: 30}))
+  przelew(od: {id: "a", saldo: 10}, na: {id: "b", saldo: 0}, kwota: 30)
+    == Err(BrakSrodkow(20))
+}
