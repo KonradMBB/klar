@@ -1,0 +1,298 @@
+[
+  {
+    "id": "logic-01-case-1",
+    "task": "01-transfer",
+    "class": "case",
+    "note": "The SAME_ACCOUNT check is left out, so a transfer between two accounts with the same id succeeds (or reports INSUFFICIENT_FUNDS).",
+    "edits": {
+      "python": [["    if source[\"id\"] == target[\"id\"]:\n        return {\"ok\": False, \"error\": \"SAME_ACCOUNT\"}\n", ""]],
+      "typescript": [["  if (source.id === target.id) {\n    return { ok: false, error: \"SAME_ACCOUNT\" };\n  }\n", ""]],
+      "klar": [["  if source.id == target.id { return Err(SameAccount) }\n", ""]]
+    }
+  },
+  {
+    "id": "logic-01-swap-1",
+    "task": "01-transfer",
+    "class": "swap",
+    "note": "The SAME_ACCOUNT and INSUFFICIENT_FUNDS checks are swapped, so a self-transfer the source cannot cover reports INSUFFICIENT_FUNDS instead of SAME_ACCOUNT.",
+    "edits": {
+      "python": [["    if source[\"id\"] == target[\"id\"]:\n        return {\"ok\": False, \"error\": \"SAME_ACCOUNT\"}\n    if source[\"balance_cents\"] < amount_cents:\n        return {\"ok\": False, \"error\": \"INSUFFICIENT_FUNDS\"}\n", "    if source[\"balance_cents\"] < amount_cents:\n        return {\"ok\": False, \"error\": \"INSUFFICIENT_FUNDS\"}\n    if source[\"id\"] == target[\"id\"]:\n        return {\"ok\": False, \"error\": \"SAME_ACCOUNT\"}\n"]],
+      "typescript": [["  if (source.id === target.id) {\n    return { ok: false, error: \"SAME_ACCOUNT\" };\n  }\n  if (source.balance_cents < amount_cents) {\n    return { ok: false, error: \"INSUFFICIENT_FUNDS\" };\n  }\n", "  if (source.balance_cents < amount_cents) {\n    return { ok: false, error: \"INSUFFICIENT_FUNDS\" };\n  }\n  if (source.id === target.id) {\n    return { ok: false, error: \"SAME_ACCOUNT\" };\n  }\n"]],
+      "klar": [["  if source.id == target.id { return Err(SameAccount) }\n  if source.balance_cents < amountCents { return Err(InsufficientFunds) }\n", "  if source.balance_cents < amountCents { return Err(InsufficientFunds) }\n  if source.id == target.id { return Err(SameAccount) }\n"]]
+    }
+  },
+  {
+    "id": "logic-01-boundary-1",
+    "task": "01-transfer",
+    "class": "boundary",
+    "note": "Insufficient funds is tested with <= instead of <, so transferring exactly the whole balance is rejected.",
+    "edits": {
+      "python": [["    if source[\"balance_cents\"] < amount_cents:", "    if source[\"balance_cents\"] <= amount_cents:"]],
+      "typescript": [["  if (source.balance_cents < amount_cents) {", "  if (source.balance_cents <= amount_cents) {"]],
+      "klar": [["if source.balance_cents < amountCents {", "if source.balance_cents <= amountCents {"]]
+    }
+  },
+  {
+    "id": "logic-01-operator-1",
+    "task": "01-transfer",
+    "class": "operator",
+    "note": "The target balance is decreased by the amount (- instead of +) instead of increased.",
+    "edits": {
+      "python": [["        \"balance_cents\": target[\"balance_cents\"] + amount_cents,", "        \"balance_cents\": target[\"balance_cents\"] - amount_cents,"]],
+      "typescript": [["    balance_cents: target.balance_cents + amount_cents,", "    balance_cents: target.balance_cents - amount_cents,"]],
+      "klar": [["{ ...target, balance_cents: target.balance_cents + amountCents }", "{ ...target, balance_cents: target.balance_cents - amountCents }"]]
+    }
+  },
+  {
+    "id": "logic-01-constant-1",
+    "task": "01-transfer",
+    "class": "constant",
+    "note": "The same-account branch returns the wrong error code (INVALID_AMOUNT instead of SAME_ACCOUNT), a copy-paste slip.",
+    "edits": {
+      "python": [["        return {\"ok\": False, \"error\": \"SAME_ACCOUNT\"}", "        return {\"ok\": False, \"error\": \"INVALID_AMOUNT\"}"]],
+      "typescript": [["    return { ok: false, error: \"SAME_ACCOUNT\" };", "    return { ok: false, error: \"INVALID_AMOUNT\" };"]],
+      "klar": [["{ return Err(SameAccount) }", "{ return Err(InvalidAmount) }"]]
+    }
+  },
+  {
+    "id": "logic-02-case-1",
+    "task": "02-parse-duration",
+    "class": "case",
+    "note": "The empty-string case is left out, so \"\" is accepted as 0 seconds instead of INVALID_FORMAT.",
+    "edits": {
+      "python": [["    if digit_count > 0 or not components:\n        return None", "    if digit_count > 0:\n        return None"]],
+      "typescript": [["  if (text === \"\") {\n    return null;\n  }\n", ""]],
+      "klar": [["  if lastRank == -1 { return Err(InvalidFormat) }\n", ""]]
+    }
+  },
+  {
+    "id": "logic-02-swap-1",
+    "task": "02-parse-duration",
+    "class": "swap",
+    "note": "The seconds-per-hour and seconds-per-minute multipliers are swapped, so hours count 60 s and minutes 3600 s.",
+    "edits": {
+      "python": [["UNIT_SECONDS = {\"h\": 3600, \"m\": 60, \"s\": 1}", "UNIT_SECONDS = {\"h\": 60, \"m\": 3600, \"s\": 1}"]],
+      "typescript": [["  return hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE + seconds;", "  return hours * SECONDS_PER_MINUTE + minutes * SECONDS_PER_HOUR + seconds;"]],
+      "klar": [["  return Ok(hours * 3600 + minutes * 60 + seconds)", "  return Ok(hours * 60 + minutes * 3600 + seconds)"]]
+    }
+  },
+  {
+    "id": "logic-02-boundary-1",
+    "task": "02-parse-duration",
+    "class": "boundary",
+    "note": "The unit-order check uses a non-strict comparison, so a repeated unit such as \"1h2h\" is accepted instead of INVALID_FORMAT.",
+    "edits": {
+      "python": [["    return all(before < after for before, after in zip(positions, positions[1:]))", "    return all(before <= after for before, after in zip(positions, positions[1:]))"]],
+      "typescript": null,
+      "klar": [["    if rank <= lastRank { return Err(InvalidFormat) }", "    if rank < lastRank { return Err(InvalidFormat) }"]]
+    },
+    "why": {
+      "typescript": "The TypeScript base enforces unit order and uniqueness with a single regular expression (each optional group appears once), so there is no ordering comparison whose strictness could be off by one."
+    }
+  },
+  {
+    "id": "logic-02-operator-1",
+    "task": "02-parse-duration",
+    "class": "operator",
+    "note": "The seconds limit uses && instead of ||, so seconds over 59 are only rejected when both hours and minutes are present (\"1m60s\" is accepted).",
+    "edits": {
+      "python": null,
+      "typescript": [["  return (hasHours || hasMinutes) && (parts.seconds ?? 0) > 59;", "  return (hasHours && hasMinutes) && (parts.seconds ?? 0) > 59;"]],
+      "klar": [["  if (hasHours || hasMinutes) && seconds > 59 { return Err(OutOfRange) }", "  if (hasHours && hasMinutes) && seconds > 59 { return Err(OutOfRange) }"]]
+    },
+    "why": {
+      "python": "The Python base tracks 'some larger unit came before' with a single has_larger_unit flag instead of separate hours/minutes flags joined by `or`, so there is no logical operator whose replacement gives the same mistake."
+    }
+  },
+  {
+    "id": "logic-02-constant-1",
+    "task": "02-parse-duration",
+    "class": "constant",
+    "note": "The minutes/seconds limit is written as 60 instead of 59, so \"1h60m\" and \"1m60s\" are accepted.",
+    "edits": {
+      "python": [["has_larger_unit and number > 59:", "has_larger_unit and number > 60:"]],
+      "typescript": [["(parts.minutes ?? 0) > 59", "(parts.minutes ?? 0) > 60"], ["(parts.seconds ?? 0) > 59", "(parts.seconds ?? 0) > 60"]],
+      "klar": [["hasHours && minutes > 59 {", "hasHours && minutes > 60 {"], ["&& seconds > 59 {", "&& seconds > 60 {"]]
+    }
+  },
+  {
+    "id": "logic-03-case-1",
+    "task": "03-top-words",
+    "class": "case",
+    "note": "Words are not lowercased, so differently cased spellings are counted as separate words and reported with uppercase letters.",
+    "edits": {
+      "python": [["current.append(ch.lower())", "current.append(ch)"]],
+      "typescript": [["  return matches.map((word) => word.toLowerCase());", "  return [...matches];"]],
+      "klar": [["      current = current + Str.lower(c)", "      current = current + c"]]
+    }
+  },
+  {
+    "id": "logic-03-swap-1",
+    "task": "03-top-words",
+    "class": "swap",
+    "note": "The tie-break order is reversed, so words with equal counts come out in descending instead of ascending alphabetical order.",
+    "edits": {
+      "python": [["    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))", "    ranked = sorted(counts.items(), key=lambda item: (item[1], item[0]), reverse=True)"]],
+      "typescript": [["  return compareText(a.word, b.word);", "  return compareText(b.word, a.word);"]],
+      "klar": [["  let sorted = List.sortBy(list: entries, key: fn(w: WordCount) -> Int { return 0 - w.count })", "  let sorted = List.reverse(List.sortBy(list: entries, key: fn(w: WordCount) -> Int { return w.count }))"]]
+    },
+    "why": {
+      "python": "Python and Klar sort by a key rather than a comparator, so the mistake takes the form of sorting ascending and reversing the whole list, which reverses the tie order as the swapped comparator arguments do in TypeScript."
+    }
+  },
+  {
+    "id": "logic-03-boundary-1",
+    "task": "03-top-words",
+    "class": "boundary",
+    "note": "The result is cut at n + 1 instead of n, so one word too many is returned.",
+    "edits": {
+      "python": [["for word, count in ranked[:n]]", "for word, count in ranked[:n + 1]]"]],
+      "typescript": [["  return entries.slice(0, n);", "  return entries.slice(0, n + 1);"]],
+      "klar": [["    if taken < n {", "    if taken <= n {"]]
+    }
+  },
+  {
+    "id": "logic-03-operator-1",
+    "task": "03-top-words",
+    "class": "operator",
+    "note": "The sign that makes the count order descending is lost, so words are sorted by count ascending.",
+    "edits": {
+      "python": [["key=lambda item: (-item[1], item[0])", "key=lambda item: (item[1], item[0])"]],
+      "typescript": [["    return b.count - a.count;", "    return a.count - b.count;"]],
+      "klar": [["{ return 0 - w.count }", "{ return w.count }"]]
+    },
+    "why": {
+      "typescript": "TypeScript uses a comparator, where the descending order comes from the operand order of the subtraction rather than from a negation, so the same mistake is written by reversing that subtraction."
+    }
+  },
+  {
+    "id": "logic-03-constant-1",
+    "task": "03-top-words",
+    "class": "constant",
+    "note": "The default count for an unseen word is 1 instead of 0, so every count is one too high.",
+    "edits": {
+      "python": [["counts[word] = counts.get(word, 0) + 1", "counts[word] = counts.get(word, 1) + 1"]],
+      "typescript": [["counts.set(word, (counts.get(word) ?? 0) + 1);", "counts.set(word, (counts.get(word) ?? 1) + 1);"]],
+      "klar": [["  let previous = Option.unwrapOr(option: Map.get(map: counts, key: word), fallback: 0)", "  let previous = Option.unwrapOr(option: Map.get(map: counts, key: word), fallback: 1)"]]
+    }
+  },
+  {
+    "id": "logic-04-case-1",
+    "task": "04-card-check",
+    "class": "case",
+    "note": "The 'subtract 9 when a doubled digit is greater than 9' step is left out, so doubled digits 5-9 add 10-18 to the sum.",
+    "edits": {
+      "python": [["        if position % 2 == 1:\n            value *= 2\n            if value > 9:\n                value -= 9\n", "        if position % 2 == 1:\n            value *= 2\n"]],
+      "typescript": [["      sum += doubled > 9 ? doubled - 9 : doubled;", "      sum += doubled;"]],
+      "klar": [["  if x > 9 { return x - 9 }\n", ""]]
+    }
+  },
+  {
+    "id": "logic-04-swap-1",
+    "task": "04-card-check",
+    "class": "swap",
+    "note": "The doubled and undoubled positions are swapped, so the rightmost digit and every second one from it are doubled instead of the others.",
+    "edits": {
+      "python": [["        if position % 2 == 1:", "        if position % 2 == 0:"]],
+      "typescript": [["    if (fromRight % 2 === 0) {\n      sum += digit;\n    } else {\n      const doubled = digit * 2;\n      sum += doubled > 9 ? doubled - 9 : doubled;\n    }", "    if (fromRight % 2 === 0) {\n      const doubled = digit * 2;\n      sum += doubled > 9 ? doubled - 9 : doubled;\n    } else {\n      sum += digit;\n    }"]],
+      "klar": [["      total = total + doubleDigit(d)\n    } else {\n      total = total + d\n", "      total = total + d\n    } else {\n      total = total + doubleDigit(d)\n"]]
+    },
+    "why": {
+      "python": "The Python base doubles inside a single if without an else branch, so the swap of the two branches is expressed by flipping the parity tested in that if."
+    }
+  },
+  {
+    "id": "logic-04-boundary-1",
+    "task": "04-card-check",
+    "class": "boundary",
+    "note": "The upper length bound is exclusive, so valid 19-digit numbers are rejected.",
+    "edits": {
+      "python": [["    if not MIN_DIGITS <= len(digits) <= MAX_DIGITS:", "    if not MIN_DIGITS <= len(digits) < MAX_DIGITS:"]],
+      "typescript": [["digits.length > MAX_DIGITS", "digits.length >= MAX_DIGITS"]],
+      "klar": [["  if n < 12 || n > 19 { return false }", "  if n < 12 || n >= 19 { return false }"]]
+    }
+  },
+  {
+    "id": "logic-04-operator-1",
+    "task": "04-card-check",
+    "class": "operator",
+    "note": "A doubled value above 9 is reduced with % 9 instead of - 9, which gives 0 instead of 9 for a doubled 9.",
+    "edits": {
+      "python": [["        if position % 2 == 1:\n            value *= 2\n            if value > 9:\n                value -= 9", "        if position % 2 == 1:\n            value *= 2\n            if value > 9:\n                value %= 9"]],
+      "typescript": [["sum += doubled > 9 ? doubled - 9 : doubled;", "sum += doubled > 9 ? doubled % 9 : doubled;"]],
+      "klar": [["  if x > 9 { return x - 9 }", "  if x > 9 { return x % 9 }"]]
+    }
+  },
+  {
+    "id": "logic-04-constant-1",
+    "task": "04-card-check",
+    "class": "constant",
+    "note": "The maximum length is 16 digits (the common card length) instead of 19, so valid 17- to 19-digit numbers are rejected.",
+    "edits": {
+      "python": [["    if not MIN_DIGITS <= len(digits) <= MAX_DIGITS:", "    if not MIN_DIGITS <= len(digits) <= 16:"]],
+      "typescript": [["const MAX_DIGITS = 19;", "const MAX_DIGITS = 16;"]],
+      "klar": [["  if n < 12 || n > 19 { return false }", "  if n < 12 || n > 16 { return false }"]]
+    },
+    "why": {
+      "python": "In Python MAX_DIGITS is also used by the property-test strategies, so the wrong literal is put at the use site in is_valid_card instead of in the shared constant; in TypeScript the constant is used only by the implementation."
+    }
+  },
+  {
+    "id": "logic-05-case-1",
+    "task": "05-merge-intervals",
+    "class": "case",
+    "note": "The case of an interval contained in the previous one is left out: the merged end is overwritten with the new end instead of taking the maximum, so [1,10] and [2,3] give [1,3].",
+    "edits": {
+      "python": [["            merged[-1][1] = max(merged[-1][1], end)", "            merged[-1][1] = end"]],
+      "typescript": [["      merged[lastIndex] = [previous[0], Math.max(previous[1], end)];", "      merged[lastIndex] = [previous[0], end];"]],
+      "klar": [["      curEnd = Int.max(a: curEnd, b: iv.1)", "      curEnd = iv.1"]]
+    }
+  },
+  {
+    "id": "logic-05-swap-1",
+    "task": "05-merge-intervals",
+    "class": "swap",
+    "note": "The intervals are sorted by end instead of start (index 1 used in place of index 0), so [1,10] and [2,3] merge into [2,10].",
+    "edits": {
+      "python": [["    ordered: list[list[int]] = sorted([start, end] for start, end in intervals)", "    ordered: list[list[int]] = sorted(([start, end] for start, end in intervals), key=lambda pair: pair[1])"]],
+      "typescript": [["  if (a[0] !== b[0]) {\n    return a[0] < b[0] ? -1 : 1;\n  }\n  if (a[1] !== b[1]) {\n    return a[1] < b[1] ? -1 : 1;\n  }", "  if (a[1] !== b[1]) {\n    return a[1] < b[1] ? -1 : 1;\n  }\n  if (a[0] !== b[0]) {\n    return a[0] < b[0] ? -1 : 1;\n  }"]],
+      "klar": [["{ return iv.0 })", "{ return iv.1 })"]]
+    }
+  },
+  {
+    "id": "logic-05-boundary-1",
+    "task": "05-merge-intervals",
+    "class": "boundary",
+    "note": "The overlap test uses < instead of <=, so touching intervals such as [1,3] and [3,5] are not merged.",
+    "edits": {
+      "python": [["        if merged and start <= merged[-1][1]:", "        if merged and start < merged[-1][1]:"]],
+      "typescript": [["if (lastIndex >= 0 && start <= merged[lastIndex][1]) {", "if (lastIndex >= 0 && start < merged[lastIndex][1]) {"]],
+      "klar": [["} else if iv.0 <= curEnd {", "} else if iv.0 < curEnd {"]]
+    }
+  },
+  {
+    "id": "logic-05-operator-1",
+    "task": "05-merge-intervals",
+    "class": "operator",
+    "note": "The merged end is computed with min instead of max, so an overlapping interval that reaches further does not extend the merged interval.",
+    "edits": {
+      "python": [["            merged[-1][1] = max(merged[-1][1], end)", "            merged[-1][1] = min(merged[-1][1], end)"]],
+      "typescript": [["Math.max(previous[1], end)", "Math.min(previous[1], end)"]],
+      "klar": [["      curEnd = Int.max(a: curEnd, b: iv.1)", "      curEnd = Int.min(a: curEnd, b: iv.1)"]]
+    }
+  },
+  {
+    "id": "logic-05-constant-1",
+    "task": "05-merge-intervals",
+    "class": "constant",
+    "note": "The overlap test compares the new start with the start of the last merged interval (index 0) instead of its end (index 1), so overlapping intervals with different starts stay separate.",
+    "edits": {
+      "python": [["        if merged and start <= merged[-1][1]:", "        if merged and start <= merged[-1][0]:"]],
+      "typescript": [["if (lastIndex >= 0 && start <= merged[lastIndex][1]) {", "if (lastIndex >= 0 && start <= merged[lastIndex][0]) {"]],
+      "klar": [["} else if iv.0 <= curEnd {", "} else if iv.0 <= curStart {"]]
+    },
+    "why": {
+      "klar": "The Klar base keeps the current group in two variables curStart and curEnd instead of a pair indexed by 0/1, so the wrong index becomes the wrong variable (curStart instead of curEnd)."
+    }
+  }
+]

@@ -1,0 +1,292 @@
+[
+  {
+    "id": "logic-06-case-1",
+    "task": "06-roman",
+    "class": "case",
+    "note": "The canonical-form check (re-encode the value and compare with the input) is left out, so non-standard spellings such as IIII or VX are accepted.",
+    "edits": {
+      "python": [["    if _to_roman(value) != text:\n        return {\"ok\": False, \"error\": \"INVALID_NUMERAL\"}\n", ""]],
+      "typescript": [["  if (toRoman(value) !== text) {\n    return { ok: false, error: \"INVALID_NUMERAL\" };\n  }\n", ""]],
+      "klar": [["  if intToRoman(n) != text { return Err(InvalidNumeral) }\n", ""]]
+    }
+  },
+  {
+    "id": "logic-06-swap-1",
+    "task": "06-roman",
+    "class": "swap",
+    "note": "The operands of the subtractive-pair comparison are swapped, so a symbol is subtracted when it is larger than the next one instead of smaller.",
+    "edits": {
+      "python": [["SYMBOL_VALUES[text[position + 1]] > value", "value > SYMBOL_VALUES[text[position + 1]]"]],
+      "typescript": [["current < values[i + 1]", "values[i + 1] < current"]],
+      "klar": [["    if cur < nxt {", "    if nxt < cur {"]]
+    }
+  },
+  {
+    "id": "logic-06-boundary-1",
+    "task": "06-roman",
+    "class": "boundary",
+    "note": "The upper range check uses >= instead of >, so 3999 (MMMCMXCIX) is rejected.",
+    "edits": {
+      "python": [["if value < 1 or value > MAX_VALUE:", "if value < 1 or value >= MAX_VALUE:"]],
+      "typescript": [["value > MAX_ROMAN) {", "value >= MAX_ROMAN) {"]],
+      "klar": [["if n < 1 || n > 3999 {", "if n < 1 || n >= 3999 {"]]
+    }
+  },
+  {
+    "id": "logic-06-operator-1",
+    "task": "06-roman",
+    "class": "operator",
+    "note": "The range check joins the lower and upper bound with 'and' instead of 'or', so out-of-range values such as 4000 (MMMM) pass the range check.",
+    "edits": {
+      "python": [["if value < 1 or value > MAX_VALUE:", "if value < 1 and value > MAX_VALUE:"]],
+      "typescript": [["if (value === null || value < 1 || value > MAX_ROMAN) {", "if (value === null || (value < 1 && value > MAX_ROMAN)) {"]],
+      "klar": [["if n < 1 || n > 3999 {", "if n < 1 && n > 3999 {"]]
+    }
+  },
+  {
+    "id": "logic-06-constant-1",
+    "task": "06-roman",
+    "class": "constant",
+    "note": "The value of the symbol M is written as 100 instead of 1000, so every numeral containing M is rejected.",
+    "edits": {
+      "python": [["    \"M\": 1000,", "    \"M\": 100,"]],
+      "typescript": [["    case \"M\":\n      return 1000;", "    case \"M\":\n      return 100;"]],
+      "klar": [["\"M\" => { return Some(1000) }", "\"M\" => { return Some(100) }"]]
+    }
+  },
+  {
+    "id": "logic-07-case-1",
+    "task": "07-invoice",
+    "class": "case",
+    "note": "The INVALID_VAT check is left out, so lines with a VAT rate outside 0, 5, 8, 23 are accepted and taxed at that rate.",
+    "edits": {
+      "python": [["        if line[\"vat_percent\"] not in VAT_PERCENTS:\n            return {\"ok\": False, \"error\": \"INVALID_VAT\"}\n", ""]],
+      "typescript": [["  if (!isValidVat(line.vat_percent)) {\n    return \"INVALID_VAT\";\n  }\n", ""]],
+      "klar": [["  if !isVatRate(line.vat_percent) { return Some(InvalidVat) }\n", ""]]
+    }
+  },
+  {
+    "id": "logic-07-swap-1",
+    "task": "07-invoice",
+    "class": "swap",
+    "note": "The quantity and price checks are swapped, so a line with both a bad quantity and a negative price reports INVALID_PRICE instead of INVALID_QUANTITY.",
+    "edits": {
+      "python": [["        if line[\"quantity\"] < 1:\n            return {\"ok\": False, \"error\": \"INVALID_QUANTITY\"}\n        if line[\"unit_price_cents\"] < 0:\n            return {\"ok\": False, \"error\": \"INVALID_PRICE\"}\n", "        if line[\"unit_price_cents\"] < 0:\n            return {\"ok\": False, \"error\": \"INVALID_PRICE\"}\n        if line[\"quantity\"] < 1:\n            return {\"ok\": False, \"error\": \"INVALID_QUANTITY\"}\n"]],
+      "typescript": [["  if (line.quantity < 1) {\n    return \"INVALID_QUANTITY\";\n  }\n  if (line.unit_price_cents < 0) {\n    return \"INVALID_PRICE\";\n  }\n", "  if (line.unit_price_cents < 0) {\n    return \"INVALID_PRICE\";\n  }\n  if (line.quantity < 1) {\n    return \"INVALID_QUANTITY\";\n  }\n"]],
+      "klar": [["  if line.quantity < 1 { return Some(InvalidQuantity) }\n  if line.unit_price_cents < 0 { return Some(InvalidPrice) }\n", "  if line.unit_price_cents < 0 { return Some(InvalidPrice) }\n  if line.quantity < 1 { return Some(InvalidQuantity) }\n"]]
+    }
+  },
+  {
+    "id": "logic-07-boundary-1",
+    "task": "07-invoice",
+    "class": "boundary",
+    "note": "The price check uses <= 0 instead of < 0, so a line with a zero unit price (which the task allows) is rejected as INVALID_PRICE.",
+    "edits": {
+      "python": [["if line[\"unit_price_cents\"] < 0:", "if line[\"unit_price_cents\"] <= 0:"]],
+      "typescript": [["if (line.unit_price_cents < 0) {", "if (line.unit_price_cents <= 0) {"]],
+      "klar": [["if line.unit_price_cents < 0 {", "if line.unit_price_cents <= 0 {"]]
+    }
+  },
+  {
+    "id": "logic-07-operator-1",
+    "task": "07-invoice",
+    "class": "operator",
+    "note": "The VAT total is assigned instead of accumulated, so only the last line's VAT ends up in vat_cents.",
+    "edits": {
+      "python": [["        vat_cents += _vat_cents(line_net, line[\"vat_percent\"])", "        vat_cents = _vat_cents(line_net, line[\"vat_percent\"])"]],
+      "typescript": [["    vatCents += lineVatCents(lineNet, line.vat_percent);", "    vatCents = lineVatCents(lineNet, line.vat_percent);"]],
+      "klar": [["    vat = vat + lineVat(net: lineNet, vatPercent: line.vat_percent)", "    vat = lineVat(net: lineNet, vatPercent: line.vat_percent)"]]
+    }
+  },
+  {
+    "id": "logic-07-constant-1",
+    "task": "07-invoice",
+    "class": "constant",
+    "note": "The rounding offset is one too small (99/200 or 49/100 instead of a half), so exact halves round down instead of up.",
+    "edits": {
+      "python": [["(2 * net_cents * vat_percent + 100) // 200", "(2 * net_cents * vat_percent + 99) // 200"]],
+      "typescript": [["(netCents * vatPercent * 2 + 100) / 200", "(netCents * vatPercent * 2 + 99) / 200"]],
+      "klar": [["return (net * vatPercent + 50) / 100", "return (net * vatPercent + 49) / 100"]]
+    }
+  },
+  {
+    "id": "logic-08-case-1",
+    "task": "08-departments",
+    "class": "case",
+    "note": "The name tie-break for equal top salaries is left out, so the first such employee in input order wins instead of the alphabetically first name.",
+    "edits": {
+      "python": [["    best = min(members, key=lambda member: (-member[\"salary\"], member[\"name\"]))", "    best = min(members, key=lambda member: -member[\"salary\"])"]],
+      "typescript": [["  if (candidate.salary !== current.salary) {\n    return candidate.salary > current.salary;\n  }\n  return compareText(candidate.name, current.name) < 0;", "  return candidate.salary > current.salary;"]],
+      "klar": [["      if employee.salary == a.top_salary && employee.name < a.top_earner {\n        return { headcount: a.headcount + 1, total_salary: a.total_salary + employee.salary, top_salary: a.top_salary, top_earner: employee.name }\n      }\n", ""]]
+    }
+  },
+  {
+    "id": "logic-08-case-2",
+    "task": "08-departments",
+    "class": "case",
+    "note": "The final sort by department name is left out, so records come out in first-appearance order.",
+    "edits": {
+      "python": [["    for department in sorted(groups):", "    for department in groups:"]],
+      "typescript": [["  return stats.sort(compareDepartments);", "  return stats;"]],
+      "klar": null
+    },
+    "why": {
+      "klar": "Klar's Map.keys always returns the keys in ascending order, so the solution has no explicit sort step that could be left out."
+    }
+  },
+  {
+    "id": "logic-08-swap-1",
+    "task": "08-departments",
+    "class": "swap",
+    "note": "The tie-break comparison of names is reversed, so among equal top salaries the alphabetically last name wins (Python: max over (salary, name) instead of min over (-salary, name))).",
+    "edits": {
+      "python": [["    best = min(members, key=lambda member: (-member[\"salary\"], member[\"name\"]))", "    best = max(members, key=lambda member: (member[\"salary\"], member[\"name\"]))"]],
+      "typescript": [["return compareText(candidate.name, current.name) < 0;", "return compareText(current.name, candidate.name) < 0;"]],
+      "klar": [["employee.salary == a.top_salary && employee.name < a.top_earner", "employee.salary == a.top_salary && a.top_earner < employee.name"]]
+    }
+  },
+  {
+    "id": "logic-08-operator-1",
+    "task": "08-departments",
+    "class": "operator",
+    "note": "The salary comparison for the top earner is inverted (Python: the minus sign on the salary key is dropped), so the lowest-paid employee is reported.",
+    "edits": {
+      "python": [["(-member[\"salary\"], member[\"name\"])", "(member[\"salary\"], member[\"name\"])"]],
+      "typescript": [["    return candidate.salary > current.salary;", "    return candidate.salary < current.salary;"]],
+      "klar": [["      if employee.salary > a.top_salary {", "      if employee.salary < a.top_salary {"]]
+    }
+  },
+  {
+    "id": "logic-08-constant-1",
+    "task": "08-departments",
+    "class": "constant",
+    "note": "A new department group starts with headcount 0 instead of 1, so every headcount is one too low.",
+    "edits": {
+      "python": null,
+      "typescript": [["return { headcount: 1, total_salary: employee.salary, top: employee };", "return { headcount: 0, total_salary: employee.salary, top: employee };"]],
+      "klar": [["return { headcount: 1, total_salary: employee.salary", "return { headcount: 0, total_salary: employee.salary"]]
+    },
+    "why": {
+      "python": "The Python solution computes headcount as len(members) after grouping; there is no running counter with an initial value to get wrong."
+    }
+  },
+  {
+    "id": "logic-09-case-1",
+    "task": "09-rle-decode",
+    "class": "case",
+    "note": "The check that two consecutive groups must not use the same letter is left out, so inputs like \"a2a\" or \"aa\" are accepted.",
+    "edits": {
+      "python": [["        if letter not in LOWERCASE or letter == previous_letter:", "        if letter not in LOWERCASE:"]],
+      "typescript": [["  if (hasRepeatedNeighbour(groups)) {\n    return { ok: false, error: \"INVALID_FORMAT\" };\n  }\n", ""]],
+      "klar": [["  if letter == prev { return Err(InvalidFormat) }\n", ""]]
+    }
+  },
+  {
+    "id": "logic-09-swap-1",
+    "task": "09-rle-decode",
+    "class": "swap",
+    "note": "Each decoded group is put in front of the output instead of after it (Klar: the concatenation operands are swapped), so groups come out in reverse order.",
+    "edits": {
+      "python": [["        parts.append(letter * count)", "        parts.insert(0, letter * count)"]],
+      "typescript": [["    groups.push({ letter, count });", "    groups.unshift({ letter, count });"]],
+      "klar": [
+        ["        out = out + piece\n        prev = letter", "        out = piece + out\n        prev = letter"],
+        ["    out = out + piece\n  }\n  return Ok(out)", "    out = piece + out\n  }\n  return Ok(out)"]
+      ]
+    }
+  },
+  {
+    "id": "logic-09-boundary-1",
+    "task": "09-rle-decode",
+    "class": "boundary",
+    "note": "The lowercase letter range excludes its end, so the letter z is rejected.",
+    "edits": {
+      "python": [["if letter not in LOWERCASE or letter == previous_letter:", "if not (\"a\" <= letter < \"z\") or letter == previous_letter:"]],
+      "typescript": [["if (!/^(?:[a-z](?:[2-9]|[1-9][0-9]+)?)*$/.test(text)) {", "if (!/^(?:[a-y](?:[2-9]|[1-9][0-9]+)?)*$/.test(text)) {"]],
+      "klar": [["if c >= \"a\" && c <= \"z\" {", "if c >= \"a\" && c < \"z\" {"]]
+    }
+  },
+  {
+    "id": "logic-09-operator-1",
+    "task": "09-rle-decode",
+    "class": "operator",
+    "note": "The digit test joins its two range bounds with || instead of &&, so every character counts as a digit.",
+    "edits": {
+      "python": null,
+      "typescript": [["  return char >= \"0\" && char <= \"9\";", "  return char >= \"0\" || char <= \"9\";"]],
+      "klar": [["} else if c >= \"0\" && c <= \"9\" {", "} else if c >= \"0\" || c <= \"9\" {"]]
+    },
+    "why": {
+      "python": "The Python solution tests digits by membership in the DIGITS string, not with a pair of range comparisons, so there is no logical operator to flip in the same piece of logic."
+    }
+  },
+  {
+    "id": "logic-09-constant-1",
+    "task": "09-rle-decode",
+    "class": "constant",
+    "note": "A group without a count is expanded zero times instead of once, so bare letters vanish from the output.",
+    "edits": {
+      "python": [["        return (1, start)", "        return (0, start)"]],
+      "typescript": [["const count = countText === \"\" ? 1 : Number(countText);", "const count = countText === \"\" ? 0 : Number(countText);"]],
+      "klar": [["  if count == 0 { return Ok(letter) }", "  if count == 0 { return Ok(\"\") }"]]
+    }
+  },
+  {
+    "id": "logic-10-swap-1",
+    "task": "10-version-compare",
+    "class": "swap",
+    "note": "The two versions are swapped before comparing, so the sign of every non-equal result is inverted.",
+    "edits": {
+      "python": [["    left = _parse_version(a)\n    right = _parse_version(b)", "    left = _parse_version(b)\n    right = _parse_version(a)"]],
+      "typescript": [["  return { ok: true, value: compareParts(left, right) };", "  return { ok: true, value: compareParts(right, left) };"]],
+      "klar": [["compareParsed(a: parseParts(a), b: parseParts(b))", "compareParsed(a: parseParts(b), b: parseParts(a))"]]
+    }
+  },
+  {
+    "id": "logic-10-boundary-1",
+    "task": "10-version-compare",
+    "class": "boundary",
+    "note": "The part-by-part comparison stops one part early, so the last part (after padding) is never compared.",
+    "edits": {
+      "python": [
+        ["    if left_padded < right_padded:", "    if left_padded[:-1] < right_padded[:-1]:"],
+        ["    if left_padded > right_padded:", "    if left_padded[:-1] > right_padded[:-1]:"]
+      ],
+      "typescript": [["  for (let i = 0; i < length; i += 1) {", "  for (let i = 0; i < length - 1; i += 1) {"]],
+      "klar": [["for i in List.range(from: 0, to: count) {", "for i in List.range(from: 0, to: count - 1) {"]]
+    }
+  },
+  {
+    "id": "logic-10-boundary-2",
+    "task": "10-version-compare",
+    "class": "boundary",
+    "note": "The part size limit check uses >= (or < instead of <=), so the largest allowed parts (nine digits, or 999999999) are rejected.",
+    "edits": {
+      "python": [["len(text) > MAX_PART_DIGITS", "len(text) >= MAX_PART_DIGITS"]],
+      "typescript": [["  if (value > MAX_PART_VALUE) {", "  if (value >= MAX_PART_VALUE) {"]],
+      "klar": [["  return Str.len(part) <= 9\n", "  return Str.len(part) < 9\n"]]
+    }
+  },
+  {
+    "id": "logic-10-operator-1",
+    "task": "10-version-compare",
+    "class": "operator",
+    "note": "The comparison length uses min instead of max of the two part counts, so extra trailing parts are not padded and compared as intended.",
+    "edits": {
+      "python": [["width = max(len(left), len(right))", "width = min(len(left), len(right))"]],
+      "typescript": [["const length = Math.max(left.length, right.length);", "const length = Math.min(left.length, right.length);"]],
+      "klar": [["let count = Int.max(a: List.len(a), b: List.len(b))", "let count = Int.min(a: List.len(a), b: List.len(b))"]]
+    }
+  },
+  {
+    "id": "logic-10-constant-1",
+    "task": "10-version-compare",
+    "class": "constant",
+    "note": "The part size limit is set one step too high (10 digits, or a maximum value of one billion), so a part of one billion is accepted.",
+    "edits": {
+      "python": [["MAX_PART_DIGITS = 9\n", "MAX_PART_DIGITS = 10\n"]],
+      "typescript": [["  if (value > MAX_PART_VALUE) {", "  if (value > 1_000_000_000) {"]],
+      "klar": [["  return Str.len(part) <= 9\n", "  return Str.len(part) <= 10\n"]]
+    }
+  }
+]

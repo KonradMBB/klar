@@ -257,3 +257,15 @@ Szczegóły w `bench/results/RUNDA-A.md`. Najważniejsze:
 - **Nowy kandydat na regułę Klar:** nieużyte zmienne jako błąd. Lintery łapały nimi część pominiętych przypadków.
 
 **Bilans:** pomiary nie wskazują przewagi nowego języka w poprawności ani w błędach łapanych przed uruchomieniem. Wskazują zestaw reguł (nieużyte wyrażenia i zmienne, `Option` zamiast indeksowania bez sprawdzenia, brak parametrów opcjonalnych, osobne typy całkowite i dziesiętne), który da się wdrożyć w TS i Pythonie, czyli ścieżkę A z dokumentu projektowego. Nietknięte zostają czas audytu przez człowieka i zejście z sufitu.
+
+---
+
+## 11. Dopisek: pilotaż kontraktów i fuzzingu (próba „przełomu”)
+
+Szczegóły w `bench/results/KONTRAKTY-PILOT.md`. Pytanie: czy kontrakty Klar, które kompilator sam sprawdza na setkach wygenerowanych danych, łapią błędy logiki, których nie łapie żaden kompilator ani linter?
+
+- **Na 50 mutantach logiki od niezależnego autora** przed testami zadania łapią: zwykły Python i TS 0%, **Python z testami własności (`hypothesis`) 89%**, **TS z testami własności (`fast-check`) 78%**, Klar z kontraktami i fuzzingiem 50%. Z tych 50% fuzzing dał jedno trafienie, a większość pochodzi z bloków `examples`.
+- **Przyczyna:** model pisał słabe kontrakty (ograniczenia typu `s >= 0`), a w testach własności pisał generatory poprawnych danych i porównanie z implementacją wzorcową. O skuteczności decyduje forma sprawdzenia, nie język.
+- **Bez polecenia** żaden model nie pisze kontraktów ani testów własności. Za ciasny kontrakt raz sam wprowadził błąd do programu.
+- **Wynik praktyczny, niezależny od języka:** polecenie „napisz testy własności” podnosi wykrywanie błędów logiki w kodzie AI przed uruchomieniem testów z 0% do 78–89%.
+- **Propozycja dla Klar:** blok własności z generatorem (`examples` z kwantyfikatorem) zamiast samych `ensures`. To tani następny pilotaż.

@@ -1,0 +1,300 @@
+{"id":"logic-01-case-1","task":"01-transfer","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"logic-01-case-1","task":"01-transfer","class":"case","column":"python-props","outcome":"checks","detail":"Property prop_error_code_follows_task_order failed:"}
+{"id":"logic-01-case-1","task":"01-transfer","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-01-case-1","task":"01-transfer","class":"case","column":"typescript-props","outcome":"checks","detail":"Property prop_sameAccountBeforeFunds failed:"}
+{"id":"logic-01-case-1","task":"01-transfer","class":"case","column":"klar","outcome":"n/a","detail":"base fails the task's tests"}
+{"id":"logic-01-case-1","task":"01-transfer","class":"case","column":"klar-fuzz","outcome":"n/a","detail":"base fails the task's tests"}
+{"id":"logic-01-swap-1","task":"01-transfer","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"logic-01-swap-1","task":"01-transfer","class":"swap","column":"python-props","outcome":"checks","detail":"Property prop_error_code_follows_task_order failed:"}
+{"id":"logic-01-swap-1","task":"01-transfer","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-01-swap-1","task":"01-transfer","class":"swap","column":"typescript-props","outcome":"checks","detail":"Property prop_sameAccountBeforeFunds failed:"}
+{"id":"logic-01-swap-1","task":"01-transfer","class":"swap","column":"klar","outcome":"n/a","detail":"base fails the task's tests"}
+{"id":"logic-01-swap-1","task":"01-transfer","class":"swap","column":"klar-fuzz","outcome":"n/a","detail":"base fails the task's tests"}
+{"id":"logic-01-boundary-1","task":"01-transfer","class":"boundary","column":"python","outcome":"tests","detail":""}
+{"id":"logic-01-boundary-1","task":"01-transfer","class":"boundary","column":"python-props","outcome":"checks","detail":"Property prop_success_only_when_all_rules_pass failed:"}
+{"id":"logic-01-boundary-1","task":"01-transfer","class":"boundary","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-01-boundary-1","task":"01-transfer","class":"boundary","column":"typescript-props","outcome":"checks","detail":"Property prop_insufficientFundsExactlyWhenShort failed:"}
+{"id":"logic-01-boundary-1","task":"01-transfer","class":"boundary","column":"klar","outcome":"n/a","detail":"base fails the task's tests"}
+{"id":"logic-01-boundary-1","task":"01-transfer","class":"boundary","column":"klar-fuzz","outcome":"n/a","detail":"base fails the task's tests"}
+{"id":"logic-01-operator-1","task":"01-transfer","class":"operator","column":"python","outcome":"tests","detail":""}
+{"id":"logic-01-operator-1","task":"01-transfer","class":"operator","column":"python-props","outcome":"checks","detail":"Property prop_source_and_target_move_by_exactly_amount failed:"}
+{"id":"logic-01-operator-1","task":"01-transfer","class":"operator","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-01-operator-1","task":"01-transfer","class":"operator","column":"typescript-props","outcome":"checks","detail":"Property prop_transferConservesTotal failed:"}
+{"id":"logic-01-operator-1","task":"01-transfer","class":"operator","column":"klar","outcome":"n/a","detail":"base fails the task's tests"}
+{"id":"logic-01-operator-1","task":"01-transfer","class":"operator","column":"klar-fuzz","outcome":"n/a","detail":"base fails the task's tests"}
+{"id":"logic-01-constant-1","task":"01-transfer","class":"constant","column":"python","outcome":"tests","detail":""}
+{"id":"logic-01-constant-1","task":"01-transfer","class":"constant","column":"python-props","outcome":"checks","detail":"Property prop_error_code_follows_task_order failed:"}
+{"id":"logic-01-constant-1","task":"01-transfer","class":"constant","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-01-constant-1","task":"01-transfer","class":"constant","column":"typescript-props","outcome":"checks","detail":"Property prop_sameAccountBeforeFunds failed:"}
+{"id":"logic-01-constant-1","task":"01-transfer","class":"constant","column":"klar","outcome":"n/a","detail":"base fails the task's tests"}
+{"id":"logic-01-constant-1","task":"01-transfer","class":"constant","column":"klar-fuzz","outcome":"n/a","detail":"base fails the task's tests"}
+{"id":"logic-02-case-1","task":"02-parse-duration","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"logic-02-case-1","task":"02-parse-duration","class":"case","column":"python-props","outcome":"checks","detail":"Property prop_matches_reference failed:"}
+{"id":"logic-02-case-1","task":"02-parse-duration","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-02-case-1","task":"02-parse-duration","class":"case","column":"typescript-props","outcome":"tests","detail":""}
+{"id":"logic-02-case-1","task":"02-parse-duration","class":"case","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:75:1\",\"problem\":\"example failed: parseDuration(\\\"\\\") == Err(InvalidFormat) — left side is Ok(0), right side is Err(InvalidFormat)\"}"}
+{"id":"logic-02-case-1","task":"02-parse-duration","class":"case","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:75:1\",\"problem\":\"example failed: parseDuration(\\\"\\\") == Err(InvalidFormat) — left side is Ok(0), right side is Err(InvalidFormat)\"}"}
+{"id":"logic-02-swap-1","task":"02-parse-duration","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"logic-02-swap-1","task":"02-parse-duration","class":"swap","column":"python-props","outcome":"checks","detail":"Property prop_matches_reference failed:"}
+{"id":"logic-02-swap-1","task":"02-parse-duration","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-02-swap-1","task":"02-parse-duration","class":"swap","column":"typescript-props","outcome":"tests","detail":""}
+{"id":"logic-02-swap-1","task":"02-parse-duration","class":"swap","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:68:1\",\"problem\":\"example failed: parseDuration(\\\"1h30m15s\\\") == Ok(5415) — left side is Ok(108075), right side is Ok(5415)\"}"}
+{"id":"logic-02-swap-1","task":"02-parse-duration","class":"swap","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:68:1\",\"problem\":\"example failed: parseDuration(\\\"1h30m15s\\\") == Ok(5415) — left side is Ok(108075), right side is Ok(5415)\"}"}
+{"id":"logic-02-boundary-1","task":"02-parse-duration","class":"boundary","column":"python","outcome":"tests","detail":""}
+{"id":"logic-02-boundary-1","task":"02-parse-duration","class":"boundary","column":"python-props","outcome":"tests","detail":""}
+{"id":"logic-02-boundary-1","task":"02-parse-duration","class":"boundary","column":"typescript","outcome":"n/a","detail":"The TypeScript base enforces unit order and uniqueness with a single regular expression (each optional group appears once), so there is no ordering comparison whose strictness could be off by one."}
+{"id":"logic-02-boundary-1","task":"02-parse-duration","class":"boundary","column":"typescript-props","outcome":"n/a","detail":"The TypeScript base enforces unit order and uniqueness with a single regular expression (each optional group appears once), so there is no ordering comparison whose strictness could be off by one."}
+{"id":"logic-02-boundary-1","task":"02-parse-duration","class":"boundary","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-02-boundary-1","task":"02-parse-duration","class":"boundary","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-02-operator-1","task":"02-parse-duration","class":"operator","column":"python","outcome":"n/a","detail":"The Python base tracks 'some larger unit came before' with a single has_larger_unit flag instead of separate hours/minutes flags joined by `or`, so there is no logical operator whose replacement gives the same mistake."}
+{"id":"logic-02-operator-1","task":"02-parse-duration","class":"operator","column":"python-props","outcome":"n/a","detail":"The Python base tracks 'some larger unit came before' with a single has_larger_unit flag instead of separate hours/minutes flags joined by `or`, so there is no logical operator whose replacement gives the same mistake."}
+{"id":"logic-02-operator-1","task":"02-parse-duration","class":"operator","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-02-operator-1","task":"02-parse-duration","class":"operator","column":"typescript-props","outcome":"tests","detail":""}
+{"id":"logic-02-operator-1","task":"02-parse-duration","class":"operator","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:73:1\",\"problem\":\"example failed: parseDuration(\\\"1m60s\\\") == Err(OutOfRange) — left side is Ok(120), right side is Err(OutOfRange)\"}"}
+{"id":"logic-02-operator-1","task":"02-parse-duration","class":"operator","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:73:1\",\"problem\":\"example failed: parseDuration(\\\"1m60s\\\") == Err(OutOfRange) — left side is Ok(120), right side is Err(OutOfRange)\"}"}
+{"id":"logic-02-constant-1","task":"02-parse-duration","class":"constant","column":"python","outcome":"tests","detail":""}
+{"id":"logic-02-constant-1","task":"02-parse-duration","class":"constant","column":"python-props","outcome":"tests","detail":""}
+{"id":"logic-02-constant-1","task":"02-parse-duration","class":"constant","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-02-constant-1","task":"02-parse-duration","class":"constant","column":"typescript-props","outcome":"checks","detail":"Property prop_minutesOver59WithHoursIsOutOfRange failed:"}
+{"id":"logic-02-constant-1","task":"02-parse-duration","class":"constant","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:73:1\",\"problem\":\"example failed: parseDuration(\\\"1m60s\\\") == Err(OutOfRange) — left side is Ok(120), right side is Err(OutOfRange)\"}"}
+{"id":"logic-02-constant-1","task":"02-parse-duration","class":"constant","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:73:1\",\"problem\":\"example failed: parseDuration(\\\"1m60s\\\") == Err(OutOfRange) — left side is Ok(120), right side is Err(OutOfRange)\"}"}
+{"id":"logic-03-case-1","task":"03-top-words","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"logic-03-case-1","task":"03-top-words","class":"case","column":"python-props","outcome":"checks","detail":"Property prop_length_is_min_of_n_and_distinct failed:"}
+{"id":"logic-03-case-1","task":"03-top-words","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-03-case-1","task":"03-top-words","class":"case","column":"typescript-props","outcome":"checks","detail":"Property prop_caseInsensitive failed:"}
+{"id":"logic-03-case-1","task":"03-top-words","class":"case","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:55:1\",\"problem\":\"example failed: topWords(text: \\\"Go go GO! stop.\\\", n: 5) == [{ word: \\\"go\\\", count: 3 }, { word: \\\"stop\\\", count: 1 }] — left side is [{"}
+{"id":"logic-03-case-1","task":"03-top-words","class":"case","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:55:1\",\"problem\":\"example failed: topWords(text: \\\"Go go GO! stop.\\\", n: 5) == [{ word: \\\"go\\\", count: 3 }, { word: \\\"stop\\\", count: 1 }] — left side is [{"}
+{"id":"logic-03-swap-1","task":"03-top-words","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"logic-03-swap-1","task":"03-top-words","class":"swap","column":"python-props","outcome":"checks","detail":"Property prop_sorted_by_count_desc_then_word_asc failed:"}
+{"id":"logic-03-swap-1","task":"03-top-words","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-03-swap-1","task":"03-top-words","class":"swap","column":"typescript-props","outcome":"tests","detail":""}
+{"id":"logic-03-swap-1","task":"03-top-words","class":"swap","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:54:1\",\"problem\":\"example failed: topWords(text: \\\"the cat and the hat\\\", n: 2) == [{ word: \\\"the\\\", count: 2 }, { word: \\\"and\\\", count: 1 }] — left side i"}
+{"id":"logic-03-swap-1","task":"03-top-words","class":"swap","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:54:1\",\"problem\":\"example failed: topWords(text: \\\"the cat and the hat\\\", n: 2) == [{ word: \\\"the\\\", count: 2 }, { word: \\\"and\\\", count: 1 }] — left side i"}
+{"id":"logic-03-boundary-1","task":"03-top-words","class":"boundary","column":"python","outcome":"tests","detail":""}
+{"id":"logic-03-boundary-1","task":"03-top-words","class":"boundary","column":"python-props","outcome":"checks","detail":"Property prop_length_is_min_of_n_and_distinct failed:"}
+{"id":"logic-03-boundary-1","task":"03-top-words","class":"boundary","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-03-boundary-1","task":"03-top-words","class":"boundary","column":"typescript-props","outcome":"checks","detail":"Property prop_lengthAtMostN failed:"}
+{"id":"logic-03-boundary-1","task":"03-top-words","class":"boundary","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:54:1\",\"problem\":\"example failed: topWords(text: \\\"the cat and the hat\\\", n: 2) == [{ word: \\\"the\\\", count: 2 }, { word: \\\"and\\\", count: 1 }] — it stopped:"}
+{"id":"logic-03-boundary-1","task":"03-top-words","class":"boundary","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:54:1\",\"problem\":\"example failed: topWords(text: \\\"the cat and the hat\\\", n: 2) == [{ word: \\\"the\\\", count: 2 }, { word: \\\"and\\\", count: 1 }] — it stopped:"}
+{"id":"logic-03-operator-1","task":"03-top-words","class":"operator","column":"python","outcome":"tests","detail":""}
+{"id":"logic-03-operator-1","task":"03-top-words","class":"operator","column":"python-props","outcome":"checks","detail":"Property prop_sorted_by_count_desc_then_word_asc failed:"}
+{"id":"logic-03-operator-1","task":"03-top-words","class":"operator","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-03-operator-1","task":"03-top-words","class":"operator","column":"typescript-props","outcome":"tests","detail":""}
+{"id":"logic-03-operator-1","task":"03-top-words","class":"operator","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:54:1\",\"problem\":\"example failed: topWords(text: \\\"the cat and the hat\\\", n: 2) == [{ word: \\\"the\\\", count: 2 }, { word: \\\"and\\\", count: 1 }] — left side i"}
+{"id":"logic-03-operator-1","task":"03-top-words","class":"operator","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:54:1\",\"problem\":\"example failed: topWords(text: \\\"the cat and the hat\\\", n: 2) == [{ word: \\\"the\\\", count: 2 }, { word: \\\"and\\\", count: 1 }] — left side i"}
+{"id":"logic-03-constant-1","task":"03-top-words","class":"constant","column":"python","outcome":"tests","detail":""}
+{"id":"logic-03-constant-1","task":"03-top-words","class":"constant","column":"python-props","outcome":"tests","detail":""}
+{"id":"logic-03-constant-1","task":"03-top-words","class":"constant","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-03-constant-1","task":"03-top-words","class":"constant","column":"typescript-props","outcome":"checks","detail":"Property prop_allWordsCountedWhenNIsLarge failed:"}
+{"id":"logic-03-constant-1","task":"03-top-words","class":"constant","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:54:1\",\"problem\":\"example failed: topWords(text: \\\"the cat and the hat\\\", n: 2) == [{ word: \\\"the\\\", count: 2 }, { word: \\\"and\\\", count: 1 }] — left side i"}
+{"id":"logic-03-constant-1","task":"03-top-words","class":"constant","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:54:1\",\"problem\":\"example failed: topWords(text: \\\"the cat and the hat\\\", n: 2) == [{ word: \\\"the\\\", count: 2 }, { word: \\\"and\\\", count: 1 }] — left side i"}
+{"id":"logic-04-case-1","task":"04-card-check","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"logic-04-case-1","task":"04-card-check","class":"case","column":"python-props","outcome":"checks","detail":"Property prop_matches_reference failed:"}
+{"id":"logic-04-case-1","task":"04-card-check","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-04-case-1","task":"04-card-check","class":"case","column":"typescript-props","outcome":"checks","detail":"Property prop_matchesReferenceSum failed:"}
+{"id":"logic-04-case-1","task":"04-card-check","class":"case","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:44:1\",\"problem\":\"example failed: isValidCard(\\\"4539 1488 0343 6467\\\") == true — it stopped: line 14: contract violated: ensures r => r >= 0 && r <= 9 (res"}
+{"id":"logic-04-case-1","task":"04-card-check","class":"case","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:44:1\",\"problem\":\"example failed: isValidCard(\\\"4539 1488 0343 6467\\\") == true — it stopped: line 14: contract violated: ensures r => r >= 0 && r <= 9 (res"}
+{"id":"logic-04-swap-1","task":"04-card-check","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"logic-04-swap-1","task":"04-card-check","class":"swap","column":"python-props","outcome":"checks","detail":"Property prop_matches_reference failed:"}
+{"id":"logic-04-swap-1","task":"04-card-check","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-04-swap-1","task":"04-card-check","class":"swap","column":"typescript-props","outcome":"checks","detail":"Property prop_matchesReferenceSum failed:"}
+{"id":"logic-04-swap-1","task":"04-card-check","class":"swap","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:45:1\",\"problem\":\"example failed: isValidCard(\\\"4539 1488 0343 6467\\\") == true — left side is false, right side is true\"}"}
+{"id":"logic-04-swap-1","task":"04-card-check","class":"swap","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:45:1\",\"problem\":\"example failed: isValidCard(\\\"4539 1488 0343 6467\\\") == true — left side is false, right side is true\"}"}
+{"id":"logic-04-boundary-1","task":"04-card-check","class":"boundary","column":"python","outcome":"tests","detail":""}
+{"id":"logic-04-boundary-1","task":"04-card-check","class":"boundary","column":"python-props","outcome":"checks","detail":"Property prop_exactly_one_check_digit failed:"}
+{"id":"logic-04-boundary-1","task":"04-card-check","class":"boundary","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-04-boundary-1","task":"04-card-check","class":"boundary","column":"typescript-props","outcome":"checks","detail":"Property prop_exactlyOneCheckDigit failed:"}
+{"id":"logic-04-boundary-1","task":"04-card-check","class":"boundary","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-04-boundary-1","task":"04-card-check","class":"boundary","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-04-operator-1","task":"04-card-check","class":"operator","column":"python","outcome":"missed","detail":""}
+{"id":"logic-04-operator-1","task":"04-card-check","class":"operator","column":"python-props","outcome":"checks","detail":"Property prop_matches_reference failed:"}
+{"id":"logic-04-operator-1","task":"04-card-check","class":"operator","column":"typescript","outcome":"missed","detail":""}
+{"id":"logic-04-operator-1","task":"04-card-check","class":"operator","column":"typescript-props","outcome":"checks","detail":"Property prop_matchesReferenceSum failed:"}
+{"id":"logic-04-operator-1","task":"04-card-check","class":"operator","column":"klar","outcome":"missed","detail":""}
+{"id":"logic-04-operator-1","task":"04-card-check","class":"operator","column":"klar-fuzz","outcome":"missed","detail":""}
+{"id":"logic-04-constant-1","task":"04-card-check","class":"constant","column":"python","outcome":"tests","detail":""}
+{"id":"logic-04-constant-1","task":"04-card-check","class":"constant","column":"python-props","outcome":"checks","detail":"Property prop_exactly_one_check_digit failed:"}
+{"id":"logic-04-constant-1","task":"04-card-check","class":"constant","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-04-constant-1","task":"04-card-check","class":"constant","column":"typescript-props","outcome":"checks","detail":"Property prop_exactlyOneCheckDigit failed:"}
+{"id":"logic-04-constant-1","task":"04-card-check","class":"constant","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-04-constant-1","task":"04-card-check","class":"constant","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-05-case-1","task":"05-merge-intervals","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"logic-05-case-1","task":"05-merge-intervals","class":"case","column":"python-props","outcome":"checks","detail":"Property prop_covers_same_points failed:"}
+{"id":"logic-05-case-1","task":"05-merge-intervals","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-05-case-1","task":"05-merge-intervals","class":"case","column":"typescript-props","outcome":"checks","detail":"Property prop_coversSamePoints failed:"}
+{"id":"logic-05-case-1","task":"05-merge-intervals","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-05-case-1","task":"05-merge-intervals","class":"case","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-05-swap-1","task":"05-merge-intervals","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"logic-05-swap-1","task":"05-merge-intervals","class":"swap","column":"python-props","outcome":"checks","detail":"Property prop_covers_same_points failed:"}
+{"id":"logic-05-swap-1","task":"05-merge-intervals","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-05-swap-1","task":"05-merge-intervals","class":"swap","column":"typescript-props","outcome":"checks","detail":"Property prop_coversSamePoints failed:"}
+{"id":"logic-05-swap-1","task":"05-merge-intervals","class":"swap","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-05-swap-1","task":"05-merge-intervals","class":"swap","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-05-boundary-1","task":"05-merge-intervals","class":"boundary","column":"python","outcome":"tests","detail":""}
+{"id":"logic-05-boundary-1","task":"05-merge-intervals","class":"boundary","column":"python-props","outcome":"checks","detail":"Property prop_result_sorted_and_disjoint failed:"}
+{"id":"logic-05-boundary-1","task":"05-merge-intervals","class":"boundary","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-05-boundary-1","task":"05-merge-intervals","class":"boundary","column":"typescript-props","outcome":"checks","detail":"Property prop_outputSortedWithGaps failed:"}
+{"id":"logic-05-boundary-1","task":"05-merge-intervals","class":"boundary","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-05-boundary-1","task":"05-merge-intervals","class":"boundary","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-05-operator-1","task":"05-merge-intervals","class":"operator","column":"python","outcome":"tests","detail":""}
+{"id":"logic-05-operator-1","task":"05-merge-intervals","class":"operator","column":"python-props","outcome":"checks","detail":"Property prop_covers_same_points failed:"}
+{"id":"logic-05-operator-1","task":"05-merge-intervals","class":"operator","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-05-operator-1","task":"05-merge-intervals","class":"operator","column":"typescript-props","outcome":"checks","detail":"Property prop_coversSamePoints failed:"}
+{"id":"logic-05-operator-1","task":"05-merge-intervals","class":"operator","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-05-operator-1","task":"05-merge-intervals","class":"operator","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-05-constant-1","task":"05-merge-intervals","class":"constant","column":"python","outcome":"tests","detail":""}
+{"id":"logic-05-constant-1","task":"05-merge-intervals","class":"constant","column":"python-props","outcome":"checks","detail":"Property prop_result_sorted_and_disjoint failed:"}
+{"id":"logic-05-constant-1","task":"05-merge-intervals","class":"constant","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-05-constant-1","task":"05-merge-intervals","class":"constant","column":"typescript-props","outcome":"checks","detail":"Property prop_outputSortedWithGaps failed:"}
+{"id":"logic-05-constant-1","task":"05-merge-intervals","class":"constant","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-05-constant-1","task":"05-merge-intervals","class":"constant","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-06-case-1","task":"06-roman","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"logic-06-case-1","task":"06-roman","class":"case","column":"python-props","outcome":"checks","detail":"Property prop_accepted_text_is_canonical failed:"}
+{"id":"logic-06-case-1","task":"06-roman","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-06-case-1","task":"06-roman","class":"case","column":"typescript-props","outcome":"checks","detail":"Property prop_acceptsExactlyCanonicalNumerals failed:"}
+{"id":"logic-06-case-1","task":"06-roman","class":"case","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:96:1\",\"problem\":\"example failed: romanToInt(\\\"IIII\\\") == Err(InvalidNumeral) — it stopped: line 85: contract violated: ensures Ok(n) => n >= 1 && n <= 399"}
+{"id":"logic-06-case-1","task":"06-roman","class":"case","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:96:1\",\"problem\":\"example failed: romanToInt(\\\"IIII\\\") == Err(InvalidNumeral) — it stopped: line 85: contract violated: ensures Ok(n) => n >= 1 && n <= 399"}
+{"id":"logic-06-swap-1","task":"06-roman","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"logic-06-swap-1","task":"06-roman","class":"swap","column":"python-props","outcome":"checks","detail":"Property prop_canonical_form_round_trips failed:"}
+{"id":"logic-06-swap-1","task":"06-roman","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-06-swap-1","task":"06-roman","class":"swap","column":"typescript-props","outcome":"checks","detail":"Property prop_acceptsExactlyCanonicalNumerals failed:"}
+{"id":"logic-06-swap-1","task":"06-roman","class":"swap","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:95:1\",\"problem\":\"example failed: romanToInt(\\\"XIV\\\") == Ok(14) — left side is Err(InvalidNumeral), right side is Ok(14)\"}"}
+{"id":"logic-06-swap-1","task":"06-roman","class":"swap","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:95:1\",\"problem\":\"example failed: romanToInt(\\\"XIV\\\") == Ok(14) — left side is Err(InvalidNumeral), right side is Ok(14)\"}"}
+{"id":"logic-06-boundary-1","task":"06-roman","class":"boundary","column":"python","outcome":"tests","detail":""}
+{"id":"logic-06-boundary-1","task":"06-roman","class":"boundary","column":"python-props","outcome":"checks","detail":"Property prop_canonical_form_round_trips failed:"}
+{"id":"logic-06-boundary-1","task":"06-roman","class":"boundary","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-06-boundary-1","task":"06-roman","class":"boundary","column":"typescript-props","outcome":"checks","detail":"Property prop_encodeThenParseRoundTrips failed:"}
+{"id":"logic-06-boundary-1","task":"06-roman","class":"boundary","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-06-boundary-1","task":"06-roman","class":"boundary","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-06-operator-1","task":"06-roman","class":"operator","column":"python","outcome":"tests","detail":""}
+{"id":"logic-06-operator-1","task":"06-roman","class":"operator","column":"python-props","outcome":"tests","detail":""}
+{"id":"logic-06-operator-1","task":"06-roman","class":"operator","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-06-operator-1","task":"06-roman","class":"operator","column":"typescript-props","outcome":"checks","detail":"Property prop_acceptsExactlyCanonicalNumerals failed:"}
+{"id":"logic-06-operator-1","task":"06-roman","class":"operator","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:98:1\",\"problem\":\"example failed: romanToInt(\\\"\\\") == Err(InvalidNumeral) — it stopped: line 70: contract violated: requires n >= 1 && n <= 3999\"}"}
+{"id":"logic-06-operator-1","task":"06-roman","class":"operator","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:98:1\",\"problem\":\"example failed: romanToInt(\\\"\\\") == Err(InvalidNumeral) — it stopped: line 70: contract violated: requires n >= 1 && n <= 3999\"}"}
+{"id":"logic-06-constant-1","task":"06-roman","class":"constant","column":"python","outcome":"tests","detail":""}
+{"id":"logic-06-constant-1","task":"06-roman","class":"constant","column":"python-props","outcome":"checks","detail":"Property prop_canonical_form_round_trips failed:"}
+{"id":"logic-06-constant-1","task":"06-roman","class":"constant","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-06-constant-1","task":"06-roman","class":"constant","column":"typescript-props","outcome":"checks","detail":"Property prop_acceptsExactlyCanonicalNumerals failed:"}
+{"id":"logic-06-constant-1","task":"06-roman","class":"constant","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:96:1\",\"problem\":\"example failed: romanToInt(\\\"MCMXCIV\\\") == Ok(1994) — left side is Err(InvalidNumeral), right side is Ok(1994)\"}"}
+{"id":"logic-06-constant-1","task":"06-roman","class":"constant","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:96:1\",\"problem\":\"example failed: romanToInt(\\\"MCMXCIV\\\") == Ok(1994) — left side is Err(InvalidNumeral), right side is Ok(1994)\"}"}
+{"id":"logic-07-case-1","task":"07-invoice","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"logic-07-case-1","task":"07-invoice","class":"case","column":"python-props","outcome":"checks","detail":"Property prop_unknown_vat_rate_is_rejected failed:"}
+{"id":"logic-07-case-1","task":"07-invoice","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-07-case-1","task":"07-invoice","class":"case","column":"typescript-props","outcome":"checks","detail":"Property prop_invalidVatRejected failed:"}
+{"id":"logic-07-case-1","task":"07-invoice","class":"case","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:58:1\",\"problem\":\"example failed: invoiceTotals([{ name: \\\"x\\\", unit_price_cents: 100, quantity: 1, vat_percent: 7 }]) == Err(InvalidVat) — left side is Ok"}
+{"id":"logic-07-case-1","task":"07-invoice","class":"case","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:58:1\",\"problem\":\"example failed: invoiceTotals([{ name: \\\"x\\\", unit_price_cents: 100, quantity: 1, vat_percent: 7 }]) == Err(InvalidVat) — left side is Ok"}
+{"id":"logic-07-swap-1","task":"07-invoice","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"logic-07-swap-1","task":"07-invoice","class":"swap","column":"python-props","outcome":"checks","detail":"Property prop_checks_run_in_task_order failed:"}
+{"id":"logic-07-swap-1","task":"07-invoice","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-07-swap-1","task":"07-invoice","class":"swap","column":"typescript-props","outcome":"tests","detail":""}
+{"id":"logic-07-swap-1","task":"07-invoice","class":"swap","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-07-swap-1","task":"07-invoice","class":"swap","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-07-boundary-1","task":"07-invoice","class":"boundary","column":"python","outcome":"tests","detail":""}
+{"id":"logic-07-boundary-1","task":"07-invoice","class":"boundary","column":"python-props","outcome":"checks","detail":"Property prop_concatenation_adds_totals failed:"}
+{"id":"logic-07-boundary-1","task":"07-invoice","class":"boundary","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-07-boundary-1","task":"07-invoice","class":"boundary","column":"typescript-props","outcome":"checks","detail":"Property prop_grossIsNetPlusVat failed:"}
+{"id":"logic-07-boundary-1","task":"07-invoice","class":"boundary","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-07-boundary-1","task":"07-invoice","class":"boundary","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-07-operator-1","task":"07-invoice","class":"operator","column":"python","outcome":"tests","detail":""}
+{"id":"logic-07-operator-1","task":"07-invoice","class":"operator","column":"python-props","outcome":"checks","detail":"Property prop_concatenation_adds_totals failed:"}
+{"id":"logic-07-operator-1","task":"07-invoice","class":"operator","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-07-operator-1","task":"07-invoice","class":"operator","column":"typescript-props","outcome":"tests","detail":""}
+{"id":"logic-07-operator-1","task":"07-invoice","class":"operator","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-07-operator-1","task":"07-invoice","class":"operator","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-07-constant-1","task":"07-invoice","class":"constant","column":"python","outcome":"tests","detail":""}
+{"id":"logic-07-constant-1","task":"07-invoice","class":"constant","column":"python-props","outcome":"checks","detail":"Property prop_vat_matches_exact_rounding failed:"}
+{"id":"logic-07-constant-1","task":"07-invoice","class":"constant","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-07-constant-1","task":"07-invoice","class":"constant","column":"typescript-props","outcome":"checks","detail":"Property prop_vatMatchesExactHalfUpRounding failed:"}
+{"id":"logic-07-constant-1","task":"07-invoice","class":"constant","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-07-constant-1","task":"07-invoice","class":"constant","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-08-case-1","task":"08-departments","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"logic-08-case-1","task":"08-departments","class":"case","column":"python-props","outcome":"checks","detail":"Property prop_independent_of_input_order failed:"}
+{"id":"logic-08-case-1","task":"08-departments","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-08-case-1","task":"08-departments","class":"case","column":"typescript-props","outcome":"tests","detail":""}
+{"id":"logic-08-case-1","task":"08-departments","class":"case","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-08-case-1","task":"08-departments","class":"case","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-08-case-2","task":"08-departments","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"logic-08-case-2","task":"08-departments","class":"case","column":"python-props","outcome":"checks","detail":"Property prop_independent_of_input_order failed:"}
+{"id":"logic-08-case-2","task":"08-departments","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-08-case-2","task":"08-departments","class":"case","column":"typescript-props","outcome":"checks","detail":"Property prop_departmentsStrictlyAscending failed:"}
+{"id":"logic-08-case-2","task":"08-departments","class":"case","column":"klar","outcome":"n/a","detail":"Klar's Map.keys always returns the keys in ascending order, so the solution has no explicit sort step that could be left out."}
+{"id":"logic-08-case-2","task":"08-departments","class":"case","column":"klar-fuzz","outcome":"n/a","detail":"Klar's Map.keys always returns the keys in ascending order, so the solution has no explicit sort step that could be left out."}
+{"id":"logic-08-swap-1","task":"08-departments","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"logic-08-swap-1","task":"08-departments","class":"swap","column":"python-props","outcome":"checks","detail":"Property prop_top_earner_has_max_salary_and_first_name failed:"}
+{"id":"logic-08-swap-1","task":"08-departments","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-08-swap-1","task":"08-departments","class":"swap","column":"typescript-props","outcome":"tests","detail":""}
+{"id":"logic-08-swap-1","task":"08-departments","class":"swap","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-08-swap-1","task":"08-departments","class":"swap","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-08-operator-1","task":"08-departments","class":"operator","column":"python","outcome":"tests","detail":""}
+{"id":"logic-08-operator-1","task":"08-departments","class":"operator","column":"python-props","outcome":"checks","detail":"Property prop_top_earner_has_max_salary_and_first_name failed:"}
+{"id":"logic-08-operator-1","task":"08-departments","class":"operator","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-08-operator-1","task":"08-departments","class":"operator","column":"typescript-props","outcome":"checks","detail":"Property prop_topEarnerMatchesSlowRule failed:"}
+{"id":"logic-08-operator-1","task":"08-departments","class":"operator","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:50:1\",\"problem\":\"example failed: departmentSummary([{ name: \\\"Ann\\\", department: \\\"IT\\\", salary: 9000 }, { name: \\\"Bob\\\", department: \\\"HR\\\", salary: 5000"}
+{"id":"logic-08-operator-1","task":"08-departments","class":"operator","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:50:1\",\"problem\":\"example failed: departmentSummary([{ name: \\\"Ann\\\", department: \\\"IT\\\", salary: 9000 }, { name: \\\"Bob\\\", department: \\\"HR\\\", salary: 5000"}
+{"id":"logic-08-constant-1","task":"08-departments","class":"constant","column":"python","outcome":"n/a","detail":"The Python solution computes headcount as len(members) after grouping; there is no running counter with an initial value to get wrong."}
+{"id":"logic-08-constant-1","task":"08-departments","class":"constant","column":"python-props","outcome":"n/a","detail":"The Python solution computes headcount as len(members) after grouping; there is no running counter with an initial value to get wrong."}
+{"id":"logic-08-constant-1","task":"08-departments","class":"constant","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-08-constant-1","task":"08-departments","class":"constant","column":"typescript-props","outcome":"checks","detail":"Property prop_headcountsSumToInputSize failed:"}
+{"id":"logic-08-constant-1","task":"08-departments","class":"constant","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:50:1\",\"problem\":\"example failed: departmentSummary([{ name: \\\"Ann\\\", department: \\\"IT\\\", salary: 9000 }, { name: \\\"Bob\\\", department: \\\"HR\\\", salary: 5000"}
+{"id":"logic-08-constant-1","task":"08-departments","class":"constant","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:50:1\",\"problem\":\"example failed: departmentSummary([{ name: \\\"Ann\\\", department: \\\"IT\\\", salary: 9000 }, { name: \\\"Bob\\\", department: \\\"HR\\\", salary: 5000"}
+{"id":"logic-09-case-1","task":"09-rle-decode","class":"case","column":"python","outcome":"tests","detail":""}
+{"id":"logic-09-case-1","task":"09-rle-decode","class":"case","column":"python-props","outcome":"checks","detail":"Property prop_agrees_with_reference failed:"}
+{"id":"logic-09-case-1","task":"09-rle-decode","class":"case","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-09-case-1","task":"09-rle-decode","class":"case","column":"typescript-props","outcome":"checks","detail":"Property prop_repeatedNeighbourIsRejected failed:"}
+{"id":"logic-09-case-1","task":"09-rle-decode","class":"case","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:59:1\",\"problem\":\"example failed: rleDecode(\\\"a2a\\\") == Err(InvalidFormat) — left side is Ok(\\\"aaa\\\"), right side is Err(InvalidFormat)\"}"}
+{"id":"logic-09-case-1","task":"09-rle-decode","class":"case","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:59:1\",\"problem\":\"example failed: rleDecode(\\\"a2a\\\") == Err(InvalidFormat) — left side is Ok(\\\"aaa\\\"), right side is Err(InvalidFormat)\"}"}
+{"id":"logic-09-swap-1","task":"09-rle-decode","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"logic-09-swap-1","task":"09-rle-decode","class":"swap","column":"python-props","outcome":"checks","detail":"Property prop_agrees_with_reference failed:"}
+{"id":"logic-09-swap-1","task":"09-rle-decode","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-09-swap-1","task":"09-rle-decode","class":"swap","column":"typescript-props","outcome":"checks","detail":"Property prop_decodeInvertsEncode failed:"}
+{"id":"logic-09-swap-1","task":"09-rle-decode","class":"swap","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:58:1\",\"problem\":\"example failed: rleDecode(\\\"a3bc2\\\") == Ok(\\\"aaabcc\\\") — left side is Ok(\\\"ccbaaa\\\"), right side is Ok(\\\"aaabcc\\\")\"}"}
+{"id":"logic-09-swap-1","task":"09-rle-decode","class":"swap","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:58:1\",\"problem\":\"example failed: rleDecode(\\\"a3bc2\\\") == Ok(\\\"aaabcc\\\") — left side is Ok(\\\"ccbaaa\\\"), right side is Ok(\\\"aaabcc\\\")\"}"}
+{"id":"logic-09-boundary-1","task":"09-rle-decode","class":"boundary","column":"python","outcome":"tests","detail":""}
+{"id":"logic-09-boundary-1","task":"09-rle-decode","class":"boundary","column":"python-props","outcome":"checks","detail":"Property prop_agrees_with_reference failed:"}
+{"id":"logic-09-boundary-1","task":"09-rle-decode","class":"boundary","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-09-boundary-1","task":"09-rle-decode","class":"boundary","column":"typescript-props","outcome":"checks","detail":"Property prop_decodeInvertsEncode failed:"}
+{"id":"logic-09-boundary-1","task":"09-rle-decode","class":"boundary","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-09-boundary-1","task":"09-rle-decode","class":"boundary","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-09-operator-1","task":"09-rle-decode","class":"operator","column":"python","outcome":"n/a","detail":"The Python solution tests digits by membership in the DIGITS string, not with a pair of range comparisons, so there is no logical operator to flip in the same piece of logic."}
+{"id":"logic-09-operator-1","task":"09-rle-decode","class":"operator","column":"python-props","outcome":"n/a","detail":"The Python solution tests digits by membership in the DIGITS string, not with a pair of range comparisons, so there is no logical operator to flip in the same piece of logic."}
+{"id":"logic-09-operator-1","task":"09-rle-decode","class":"operator","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-09-operator-1","task":"09-rle-decode","class":"operator","column":"typescript-props","outcome":"checks","detail":"Property prop_decodeInvertsEncode failed:"}
+{"id":"logic-09-operator-1","task":"09-rle-decode","class":"operator","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-09-operator-1","task":"09-rle-decode","class":"operator","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-CONTRACT-01\",\"where\":\"solution.klar:26:1\",\"problem\":\"rleDecode(\\\"bxy x\\\") breaks the contract — line 27: contract violated: ensures Ok(s) => Str.len(s) >= Str.len(text) (result: Ok(\\\"bxyx\\\""}
+{"id":"logic-09-constant-1","task":"09-rle-decode","class":"constant","column":"python","outcome":"tests","detail":""}
+{"id":"logic-09-constant-1","task":"09-rle-decode","class":"constant","column":"python-props","outcome":"checks","detail":"Property prop_agrees_with_reference failed:"}
+{"id":"logic-09-constant-1","task":"09-rle-decode","class":"constant","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-09-constant-1","task":"09-rle-decode","class":"constant","column":"typescript-props","outcome":"checks","detail":"Property prop_decodeInvertsEncode failed:"}
+{"id":"logic-09-constant-1","task":"09-rle-decode","class":"constant","column":"klar","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:58:1\",\"problem\":\"example failed: rleDecode(\\\"a3bc2\\\") == Ok(\\\"aaabcc\\\") — it stopped: line 18: contract violated: ensures Ok(s) => Str.len(s) >= 1 (result"}
+{"id":"logic-09-constant-1","task":"09-rle-decode","class":"constant","column":"klar-fuzz","outcome":"checks","detail":"{\"code\":\"E-EXAMPLE-01\",\"where\":\"solution.klar:58:1\",\"problem\":\"example failed: rleDecode(\\\"a3bc2\\\") == Ok(\\\"aaabcc\\\") — it stopped: line 18: contract violated: ensures Ok(s) => Str.len(s) >= 1 (result"}
+{"id":"logic-10-swap-1","task":"10-version-compare","class":"swap","column":"python","outcome":"tests","detail":""}
+{"id":"logic-10-swap-1","task":"10-version-compare","class":"swap","column":"python-props","outcome":"checks","detail":"Property prop_appending_nonzero_part_is_higher failed:"}
+{"id":"logic-10-swap-1","task":"10-version-compare","class":"swap","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-10-swap-1","task":"10-version-compare","class":"swap","column":"typescript-props","outcome":"checks","detail":"Property prop_singlePartMatchesNumbers failed:"}
+{"id":"logic-10-swap-1","task":"10-version-compare","class":"swap","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-10-swap-1","task":"10-version-compare","class":"swap","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-10-boundary-1","task":"10-version-compare","class":"boundary","column":"python","outcome":"tests","detail":""}
+{"id":"logic-10-boundary-1","task":"10-version-compare","class":"boundary","column":"python-props","outcome":"checks","detail":"Property prop_appending_nonzero_part_is_higher failed:"}
+{"id":"logic-10-boundary-1","task":"10-version-compare","class":"boundary","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-10-boundary-1","task":"10-version-compare","class":"boundary","column":"typescript-props","outcome":"checks","detail":"Property prop_orderIsTransitive failed:"}
+{"id":"logic-10-boundary-1","task":"10-version-compare","class":"boundary","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-10-boundary-1","task":"10-version-compare","class":"boundary","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-10-boundary-2","task":"10-version-compare","class":"boundary","column":"python","outcome":"tests","detail":""}
+{"id":"logic-10-boundary-2","task":"10-version-compare","class":"boundary","column":"python-props","outcome":"checks","detail":"Property prop_antisymmetric failed:"}
+{"id":"logic-10-boundary-2","task":"10-version-compare","class":"boundary","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-10-boundary-2","task":"10-version-compare","class":"boundary","column":"typescript-props","outcome":"checks","detail":"Property prop_singlePartMatchesNumbers failed:"}
+{"id":"logic-10-boundary-2","task":"10-version-compare","class":"boundary","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-10-boundary-2","task":"10-version-compare","class":"boundary","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-10-operator-1","task":"10-version-compare","class":"operator","column":"python","outcome":"tests","detail":""}
+{"id":"logic-10-operator-1","task":"10-version-compare","class":"operator","column":"python-props","outcome":"checks","detail":"Property prop_trailing_zero_part_is_ignored failed:"}
+{"id":"logic-10-operator-1","task":"10-version-compare","class":"operator","column":"typescript","outcome":"tests","detail":""}
+{"id":"logic-10-operator-1","task":"10-version-compare","class":"operator","column":"typescript-props","outcome":"tests","detail":""}
+{"id":"logic-10-operator-1","task":"10-version-compare","class":"operator","column":"klar","outcome":"tests","detail":""}
+{"id":"logic-10-operator-1","task":"10-version-compare","class":"operator","column":"klar-fuzz","outcome":"tests","detail":""}
+{"id":"logic-10-constant-1","task":"10-version-compare","class":"constant","column":"python","outcome":"missed","detail":""}
+{"id":"logic-10-constant-1","task":"10-version-compare","class":"constant","column":"python-props","outcome":"missed","detail":""}
+{"id":"logic-10-constant-1","task":"10-version-compare","class":"constant","column":"typescript","outcome":"missed","detail":""}
+{"id":"logic-10-constant-1","task":"10-version-compare","class":"constant","column":"typescript-props","outcome":"missed","detail":""}
+{"id":"logic-10-constant-1","task":"10-version-compare","class":"constant","column":"klar","outcome":"missed","detail":""}
+{"id":"logic-10-constant-1","task":"10-version-compare","class":"constant","column":"klar-fuzz","outcome":"missed","detail":""}
