@@ -1,0 +1,41 @@
+type RateError = | InvalidConfig
+
+type Bucket = { tokens: Int, last: Int }
+
+fn refill(bucket: Bucket, now: Int, capacity: Int, refillMs: Int) -> Bucket {
+  var tokens = bucket.tokens
+  var last = bucket.last
+  let gained = (now - last) / refillMs
+  if gained > 0 {
+    tokens = tokens + gained
+    if tokens > capacity { tokens = capacity }
+    last = last + gained * refillMs
+  }
+  if tokens == capacity { last = now }
+  return { tokens: tokens, last: last }
+}
+
+fn allowRequests(clients: List<Str>, capacity: Int, refillMs: Int) -> Result<List<Bool>, RateError>
+  uses [Clock]
+{
+  if capacity < 1 { return Err(InvalidConfig) }
+  if refillMs < 1 { return Err(InvalidConfig) }
+  var buckets: Map<Str, Bucket> = Map.empty()
+  var results: List<Bool> = []
+  for client in clients {
+    let now = Clock.now()
+    var bucket: Bucket = { tokens: capacity, last: now }
+    match Map.get(map: buckets, key: client) {
+      Some(b) => { bucket = refill(bucket: b, now: now, capacity: capacity, refillMs: refillMs) }
+      None => { bucket = { tokens: capacity, last: now } }
+    }
+    var allowed = false
+    if bucket.tokens >= 1 {
+      bucket = { tokens: bucket.tokens - 1, last: bucket.last }
+      allowed = true
+    }
+    buckets = Map.set(map: buckets, key: client, value: bucket)
+    results = List.push(list: results, item: allowed)
+  }
+  return Ok(results)
+}

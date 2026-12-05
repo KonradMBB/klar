@@ -1,0 +1,98 @@
+// a field missing from the input reads as None (Option) or JNull (Json)
+type Op = { op: Str, key: Option<Str>, value: Json }
+
+type Entry = { key: Str, value: Json, storedAt: Int, usedAt: Int }
+
+fn keyOf(op: Op) -> Str {
+  match op.key {
+    Some(k) => { return k }
+    None => { return "" }
+  }
+}
+
+fn expire(entries: List<Entry>, now: Int, ttlMs: Int) -> List<Entry> {
+  return List.filter(list: entries, keep: fn(e: Entry) -> Bool { return now - e.storedAt < ttlMs })
+}
+
+fn hasKey(entries: List<Entry>, key: Str) -> Bool {
+  var found = false
+  for e in entries {
+    if e.key == key { found = true }
+  }
+  return found
+}
+
+fn findEntry(entries: List<Entry>, key: Str) -> Option<Entry> {
+  for e in entries {
+    if e.key == key { return Some(e) }
+  }
+  return None
+}
+
+fn replaceEntry(entries: List<Entry>, updated: Entry) -> List<Entry> {
+  return List.map(list: entries, f: fn(e: Entry) -> Entry {
+    if e.key == updated.key { return updated }
+    return e
+  })
+}
+
+fn without(entries: List<Entry>, key: Str) -> List<Entry> {
+  return List.filter(list: entries, keep: fn(e: Entry) -> Bool { return e.key != key })
+}
+
+fn lruKey(entries: List<Entry>) -> Str {
+  var bestKey: Str = ""
+  var bestUse: Int = 0
+  var first = true
+  for e in entries {
+    if first || e.usedAt < bestUse {
+      bestKey = e.key
+      bestUse = e.usedAt
+      first = false
+    }
+  }
+  return bestKey
+}
+
+fn putEntry(entries: List<Entry>, entry: Entry, maxSize: Int) -> List<Entry> {
+  if hasKey(entries: entries, key: entry.key) {
+    return replaceEntry(entries: entries, updated: entry)
+  }
+  var current = entries
+  if List.len(current) >= maxSize {
+    current = without(entries: current, key: lruKey(current))
+  }
+  return List.push(list: current, item: entry)
+}
+
+fn runCache(ops: List<Op>, ttlMs: Int, maxSize: Int) -> List<Json>
+  uses [Clock]
+{
+  var entries: List<Entry> = []
+  var results: List<Json> = []
+  var tick = 0
+  for op in ops {
+    let now = Clock.now()
+    tick = tick + 1
+    entries = expire(entries: entries, now: now, ttlMs: ttlMs)
+    let key = keyOf(op)
+    if op.op == "put" {
+      let entry: Entry = { key: key, value: op.value, storedAt: now, usedAt: tick }
+      entries = putEntry(entries: entries, entry: entry, maxSize: maxSize)
+      results = List.push(list: results, item: JNull)
+    } else if op.op == "get" {
+      match findEntry(entries: entries, key: key) {
+        Some(e) => {
+          entries = replaceEntry(entries: entries, updated: { ...e, usedAt: tick })
+          results = List.push(list: results, item: e.value)
+        }
+        None => { results = List.push(list: results, item: JNull) }
+      }
+    } else if op.op == "size" {
+      results = List.push(list: results, item: JInt(List.len(entries)))
+    } else {
+      results = List.push(list: results, item: JNull)
+    }
+  }
+  return results
+}

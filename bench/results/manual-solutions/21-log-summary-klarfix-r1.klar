@@ -1,0 +1,116 @@
+type Summary = { hours: Int, errors: Int, skipped: Int }
+
+type SummaryError = | NoLogs
+
+type LineKind =
+  | ErrorAt(hour: Str)
+  | OtherValid
+  | Malformed
+
+fn isDigit(c: Str) -> Bool {
+  return "0" <= c && c <= "9"
+}
+
+fn isDigits(text: Str) -> Bool {
+  var ok = true
+  for c in Str.chars(text) {
+    if !isDigit(c) { ok = false }
+  }
+  return ok
+}
+
+// ts is exactly 19 characters: YYYY-MM-DDTHH:MM:SS
+fn isTimestamp(ts: Str) -> Bool {
+  if !isDigits(Str.slice(text: ts, from: 0, to: 4)) { return false }
+  if Str.slice(text: ts, from: 4, to: 5) != "-" { return false }
+  if !isDigits(Str.slice(text: ts, from: 5, to: 7)) { return false }
+  if Str.slice(text: ts, from: 7, to: 8) != "-" { return false }
+  if !isDigits(Str.slice(text: ts, from: 8, to: 10)) { return false }
+  if Str.slice(text: ts, from: 10, to: 11) != "T" { return false }
+  if !isDigits(Str.slice(text: ts, from: 11, to: 13)) { return false }
+  if Str.slice(text: ts, from: 13, to: 14) != ":" { return false }
+  if !isDigits(Str.slice(text: ts, from: 14, to: 16)) { return false }
+  if Str.slice(text: ts, from: 16, to: 17) != ":" { return false }
+  if !isDigits(Str.slice(text: ts, from: 17, to: 19)) { return false }
+  return true
+}
+
+fn stripCr(line: Str) -> Str {
+  let n = Str.len(line)
+  if n == 0 { return line }
+  if Str.slice(text: line, from: n - 1, to: n) == "\r" {
+    return Str.slice(text: line, from: 0, to: n - 1)
+  }
+  return line
+}
+
+fn isLogName(name: Str) -> Bool {
+  let n = Str.len(name)
+  if n < 4 { return false }
+  return Str.slice(text: name, from: n - 4, to: n) == ".log"
+}
+
+fn classify(line: Str) -> LineKind {
+  if Str.len(line) < 20 { return Malformed }
+  if Str.slice(text: line, from: 19, to: 20) != " " { return Malformed }
+  let stamp = Str.slice(text: line, from: 0, to: 19)
+  if !isTimestamp(stamp) { return Malformed }
+  let rest = Str.slice(text: line, from: 20, to: Str.len(line))
+  let level = Option.unwrapOr(option: List.get(list: Str.split(text: rest, sep: " "), index: 0), fallback: "")
+  if level == "ERROR" { return ErrorAt(Str.slice(text: stamp, from: 0, to: 13)) }
+  if level == "INFO" || level == "WARN" { return OtherValid }
+  return Malformed
+}
+
+fn readOrEmpty(path: Str) -> Str
+  uses [Fs.read("logs/")]
+{
+  match Fs.readText(path) {
+    Ok(text) => { return text }
+    Err(_) => { return "" }
+  }
+}
+
+fn summarizeLogs() -> Result<Summary, SummaryError>
+  uses [Fs.read("logs/"), Fs.write("report.txt")]
+{
+  var names: List<Str> = []
+  match Fs.list("logs/") {
+    Err(_) => { return Err(NoLogs) }
+    Ok(found) => { names = found }
+  }
+
+  var counts: Map<Str, Int> = Map.empty()
+  var errors = 0
+  var skipped = 0
+
+  for name in names {
+    if isLogName(name) && !Fs.isDir("logs/" + name) {
+      let text = readOrEmpty("logs/" + name)
+      for raw in Str.split(text: text, sep: "\n") {
+        let line = stripCr(raw)
+        if line != "" {
+          match classify(line) {
+            ErrorAt(hour) => {
+              errors = errors + 1
+              let seen = Option.unwrapOr(option: Map.get(map: counts, key: hour), fallback: 0)
+              counts = Map.set(map: counts, key: hour, value: seen + 1)
+            }
+            OtherValid => { }
+            Malformed => { skipped = skipped + 1 }
+          }
+        }
+      }
+    }
+  }
+
+  var report = ""
+  for hour in Map.keys(counts) {
+    let n = Option.unwrapOr(option: Map.get(map: counts, key: hour), fallback: 0)
+    report = report + hour + " " + Int.toStr(n) + "\n"
+  }
+  report = report + "skipped " + Int.toStr(skipped) + "\n"
+  let _ = Fs.writeText(path: "report.txt", text: report)
+
+  return Ok({ hours: Map.len(counts), errors: errors, skipped: skipped })
+}

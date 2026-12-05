@@ -1,0 +1,46 @@
+type Entry = { name: Str, tickets: Int }
+
+type RaffleError =
+  | InvalidTickets
+  | DuplicateName
+  | InvalidK
+
+fn drawWinners(entries: List<Entry>, k: Int) -> Result<List<Str>, RaffleError>
+  uses [Random]
+{
+  for e in entries {
+    if e.tickets < 1 { return Err(InvalidTickets) }
+  }
+  var seen: Map<Str, Bool> = Map.empty()
+  for e in entries {
+    match Map.get(map: seen, key: e.name) {
+      Some(_) => { return Err(DuplicateName) }
+      None => { seen = Map.set(map: seen, key: e.name, value: true) }
+    }
+  }
+  if k < 0 { return Err(InvalidK) }
+  if k > List.len(list: entries) { return Err(InvalidK) }
+
+  var remaining: List<Entry> = entries
+  var winners: List<Str> = []
+  for i in List.range(from: 0, to: k) {
+    let total = List.fold(list: remaining, initial: 0, f: fn(acc: Int, item: Entry) -> Int { return acc + item.tickets })
+    let r = Random.int(from: 1, to: total)
+    var running = 0
+    var found = false
+    var winner = ""
+    var kept: List<Entry> = []
+    for e in remaining {
+      running = running + e.tickets
+      if !found && running >= r {
+        found = true
+        winner = e.name
+      } else {
+        kept = List.push(list: kept, item: e)
+      }
+    }
+    winners = List.push(list: winners, item: winner)
+    remaining = kept
+  }
+  return Ok(winners)
+}

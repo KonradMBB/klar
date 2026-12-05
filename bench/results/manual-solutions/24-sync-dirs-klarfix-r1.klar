@@ -1,0 +1,106 @@
+type Action = { action: Str, path: Str }
+
+type SyncError = | NoSource
+
+fn walkFiles(root: Str) -> List<Str>
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  match Fs.walk(root) {
+    Ok(files) => { return files }
+    Err(_) => { return [] }
+  }
+}
+
+fn readOpt(path: Str) -> Option<Str>
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  match Fs.readText(path) {
+    Ok(text) => { return Some(text) }
+    Err(_) => { return None }
+  }
+}
+
+fn isEmptyDir(path: Str) -> Bool
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  match Fs.list(path) {
+    Ok(names) => { return List.len(names) == 0 }
+    Err(_) => { return false }
+  }
+}
+
+// Removes every empty directory below dir (bottom-up). dir itself is kept.
+fn pruneEmpty(dir: Str) -> ()
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  match Fs.list(dir) {
+    Ok(names) => {
+      for name in names {
+        let child = dir + "/" + name
+        if Fs.isDir(child) {
+          pruneEmpty(child)
+          if isEmptyDir(child) {
+            let _ = Fs.remove(child)
+          }
+        }
+      }
+    }
+    Err(_) => { return () }
+  }
+}
+
+// Removes a directory that holds no files (only empty directories).
+fn removeTree(path: Str) -> ()
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  pruneEmpty(path)
+  let _ = Fs.remove(path)
+}
+
+fn syncDirs() -> Result<List<Action>, SyncError>
+  uses [Fs.read("src/"), Fs.read("dst/"), Fs.write("dst/")]
+{
+  if !Fs.isDir("src") { return Err(NoSource) }
+  if !Fs.exists("dst") { let _ = Fs.makeDir("dst") }
+
+  let srcFiles = walkFiles("src")
+  let dstFiles = walkFiles("dst")
+  var actions: List<Action> = []
+
+  // Delete destination files that the source does not have.
+  for d in dstFiles {
+    if !List.contains(list: srcFiles, item: d) {
+      let _ = Fs.remove("dst/" + d)
+      let a: Action = { action: "delete", path: d }
+      actions = List.push(list: actions, item: a)
+    }
+  }
+
+  // Copy missing files and update files with different content.
+  for p in srcFiles {
+    let srcPath = "src/" + p
+    let dstPath = "dst/" + p
+    if List.contains(list: dstFiles, item: p) {
+      if readOpt(srcPath) != readOpt(dstPath) {
+        let _ = Fs.remove(dstPath)
+        let _ = Fs.copy(from: srcPath, to: dstPath)
+        let a: Action = { action: "update", path: p }
+        actions = List.push(list: actions, item: a)
+      }
+    } else {
+      // A directory in the way has only empty subdirectories left; remove it.
+      if Fs.isDir(dstPath) {
+        removeTree(dstPath)
+      }
+      let _ = Fs.copy(from: srcPath, to: dstPath)
+      let a: Action = { action: "copy", path: p }
+      actions = List.push(list: actions, item: a)
+    }
+  }
+
+  // Remove every empty directory in dst (dst itself is kept).
+  pruneEmpty("dst")
+
+  let sorted = List.sortBy(list: actions, key: fn(a: Action) -> Str { return a.path })
+  return Ok(sorted)
+}

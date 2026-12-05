@@ -1,0 +1,152 @@
+type Counts = { active: Int, expired: Int }
+
+type SessionError =
+  | NoFile
+  | BadFile
+
+type Session = { id: Str, user: Str, lastSeenMs: Int }
+
+fn lookup(fields: List<(Str, Json)>, key: Str) -> Option<Json> {
+  for f in fields {
+    if f.0 == key { return Some(f.1) }
+  }
+  return None
+}
+
+fn strField(fields: List<(Str, Json)>, key: Str) -> Option<Str> {
+  let found = lookup(fields: fields, key: key)
+  match found {
+    None => { return None }
+    Some(v) => {
+      match v {
+        JStr(s) => { return Some(s) }
+        _ => { return None }
+      }
+    }
+  }
+}
+
+fn intField(fields: List<(Str, Json)>, key: Str) -> Option<Int> {
+  let found = lookup(fields: fields, key: key)
+  match found {
+    None => { return None }
+    Some(v) => {
+      match v {
+        JInt(n) => { return Some(n) }
+        _ => { return None }
+      }
+    }
+  }
+}
+
+fn parseSession(value: Json) -> Option<Session> {
+  match value {
+    JObj(fields) => {
+      if List.len(list: fields) != 3 { return None }
+      let id = strField(fields: fields, key: "id")
+      let user = strField(fields: fields, key: "user")
+      let seen = intField(fields: fields, key: "last_seen_ms")
+      match id {
+        None => { return None }
+        Some(idText) => {
+          match user {
+            None => { return None }
+            Some(userText) => {
+              match seen {
+                None => { return None }
+                Some(ms) => { return Some({ id: idText, user: userText, lastSeenMs: ms }) }
+              }
+            }
+          }
+        }
+      }
+    }
+    _ => { return None }
+  }
+}
+
+fn parseSessions(value: Json) -> Option<List<Session>> {
+  match value {
+    JList(items) => {
+      var out: List<Session> = []
+      for item in items {
+        let parsed = parseSession(item)
+        match parsed {
+          None => { return None }
+          Some(s) => { out = List.push(list: out, item: s) }
+        }
+      }
+      return Some(out)
+    }
+    _ => { return None }
+  }
+}
+
+fn loadSessions() -> Result<List<Session>, SessionError>
+  uses [Fs.read("sessions.json")]
+{
+  let read = Fs.readText("sessions.json")
+  match read {
+    Err(NotFound) => { return Err(NoFile) }
+    Err(_) => { return Err(BadFile) }
+    Ok(raw) => {
+      let parsed = Json.parse(raw)
+      match parsed {
+        None => { return Err(BadFile) }
+        Some(doc) => {
+          let sessions = parseSessions(doc)
+          match sessions {
+            None => { return Err(BadFile) }
+            Some(list) => { return Ok(list) }
+          }
+        }
+      }
+    }
+  }
+}
+
+fn finish(sessions: List<Session>, maxIdleMs: Int) -> Result<Counts, SessionError>
+  uses [Fs.write("sessions.json"), Fs.write("expired.log"), Clock]
+{
+  let now = Clock.now()
+  var active: List<Session> = []
+  var expiredLines = ""
+  var expiredCount = 0
+  for s in sessions {
+    if now - s.lastSeenMs > maxIdleMs {
+      expiredLines = expiredLines + s.id + " " + s.user + "\n"
+      expiredCount = expiredCount + 1
+    } else {
+      active = List.push(list: active, item: s)
+    }
+  }
+  var items: List<Json> = []
+  for s in active {
+    let entry = JObj([("id", JStr(s.id)), ("user", JStr(s.user)), ("last_seen_ms", JInt(s.lastSeenMs))])
+    items = List.push(list: items, item: entry)
+  }
+  let content = Json.write(value: JList(items), indent: 2) + "\n"
+  let written = Fs.writeText(path: "sessions.json", text: content)
+  match written {
+    Err(_) => { return Err(BadFile) }
+    Ok(_) => { }
+  }
+  if expiredCount > 0 {
+    let appended = Fs.appendText(path: "expired.log", text: expiredLines)
+    match appended {
+      Err(_) => { return Err(BadFile) }
+      Ok(_) => { }
+    }
+  }
+  return Ok({ active: List.len(list: active), expired: expiredCount })
+}
+
+fn expireSessions(maxIdleMs: Int) -> Result<Counts, SessionError>
+  uses [Fs.read("sessions.json"), Fs.write("sessions.json"), Fs.write("expired.log"), Clock]
+{
+  let loaded = loadSessions()
+  match loaded {
+    Err(e) => { return Err(e) }
+    Ok(sessions) => { return finish(sessions: sessions, maxIdleMs: maxIdleMs) }
+  }
+}

@@ -1,0 +1,48 @@
+type GameError =
+  | InvalidPlayers
+  | InvalidTarget
+
+fn game(players: List<Str>, target: Int, index: Int, totals: Map<Str, Int>) -> Str
+  uses [Random, Console]
+{
+  let name = Option.unwrapOr(option: List.get(list: players, index: index), fallback: "")
+  let total = Option.unwrapOr(option: Map.get(map: totals, key: name), fallback: 0)
+  let roll = Random.int(from: 1, to: 6)
+  let raw = total + roll
+  var newTotal = raw
+  if raw > target {
+    newTotal = target - (raw - target)
+    if newTotal < 0 { newTotal = 0 }
+    Console.print(name + " rolls " + Int.toStr(roll) + ", bounces to " + Int.toStr(newTotal))
+  } else {
+    Console.print(name + " rolls " + Int.toStr(roll) + ", total " + Int.toStr(newTotal))
+  }
+  let newTotals = Map.set(map: totals, key: name, value: newTotal)
+  if newTotal == target {
+    Console.print(name + " wins")
+    return name
+  }
+  if roll == 6 {
+    return game(players: players, target: target, index: index, totals: newTotals)
+  }
+  let next = (index + 1) % List.len(players)
+  return game(players: players, target: target, index: next, totals: newTotals)
+}
+
+fn play(players: List<Str>, target: Int) -> Result<Str, GameError>
+  uses [Random, Console]
+{
+  if List.len(players) < 2 { return Err(InvalidPlayers) }
+  var dup = false
+  for i in List.range(from: 0, to: List.len(players)) {
+    for j in List.range(from: i + 1, to: List.len(players)) {
+      if List.get(list: players, index: i) == List.get(list: players, index: j) {
+        dup = true
+      }
+    }
+  }
+  if dup { return Err(InvalidPlayers) }
+  if target < 1 { return Err(InvalidTarget) }
+  let winner = game(players: players, target: target, index: 0, totals: Map.empty())
+  return Ok(winner)
+}
