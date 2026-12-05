@@ -1,0 +1,62 @@
+// effects: files, clock, randomness, console, Json (spec sections 9 and 11)
+type Summary = { files: Int, lines: Int }
+
+fn countLines(text: Str) -> Int {
+  return List.len(List.filter(list: Str.split(text: text, sep: "\n"), keep: fn(l: Str) -> Bool { return l != "" }))
+}
+
+fn summarize() -> Result<Summary, IoError>
+  uses [Fs.read("in/"), Fs.write("out/")]
+{
+  var lines = 0
+  let names = Fs.walk("in/")?
+  for name in names {
+    lines = lines + countLines(Fs.readText("in/" + name)?)
+  }
+  Fs.writeText(path: "out/summary.txt", text: Int.toStr(lines) + "\n")?
+  let _ = Fs.appendText(path: "out/log.txt", text: "done\n")
+  return Ok({ files: List.len(names), lines: lines })
+}
+
+fn stamp() -> Int
+  uses [Clock, Random, Console]
+{
+  let now = Clock.now()
+  let roll = Random.int(from: 1, to: 6)
+  Console.print("rolled " + Int.toStr(roll))
+  Clock.sleep(10)
+  return now + roll
+}
+
+fn ids(text: Str) -> List<Str> {
+  var out: List<Str> = []
+  match Json.parse(text) {
+    Some(JList(items)) => {
+      for item in items {
+        match item {
+          JObj(fields) => {
+            for f in fields {
+              match f {
+                ("id", JStr(id)) => { out = List.push(list: out, item: id) }
+                _ => { }
+              }
+            }
+          }
+          _ => { }
+        }
+      }
+    }
+    _ => { }
+  }
+  return out
+}
+
+fn pretty(n: Int) -> Str {
+  return Json.write(value: JObj([("n", JInt(n)), ("tags", JList([]))]), indent: 2)
+}
+
+examples ids {
+  ids("[{\"id\": \"a\"}, {\"x\": 1}, {\"id\": \"b\"}]") == ["a", "b"]
+  ids("not json") == []
+  pretty(3) == "{\n  \"n\": 3,\n  \"tags\": []\n}"
+}

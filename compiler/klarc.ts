@@ -9,8 +9,25 @@ import { pathToFileURL } from "node:url";
 import { emit } from "./emit.ts";
 import { KlarError, parse } from "./parse.ts";
 import { typecheck } from "./types.ts";
+import { checkEffects } from "./effects.ts";
 
 const RUNTIME_URL = new URL("./runtime.ts", import.meta.url).href;
+
+// Built-in types (spec section 11), declared in Klar itself.
+const PRELUDE = parse(`type IoError =
+  | NotFound
+  | IsDirectory
+  | NotDirectory
+  | NotEmpty
+  | Failed(message: Str)
+type Json =
+  | JNull
+  | JBool(value: Bool)
+  | JInt(value: Int)
+  | JDec(value: Dec)
+  | JStr(value: Str)
+  | JList(items: List<Json>)
+  | JObj(fields: List<(Str, Json)>)`);
 
 export type CompileError = { code: string; where: string; problem: string; fix?: Record<string, string> };
 
@@ -23,11 +40,13 @@ function toJson(e: KlarError, file: string): CompileError {
 /** Klar source → JS source, or the list of compile errors (syntax and static checks; examples not run). */
 export function compile(src: string, file: string): { js: string; errors: CompileError[] } {
   try {
-    const items = parse(src);
+    const items = [...PRELUDE, ...parse(src)];
     const { js, errors } = emit(items, RUNTIME_URL);
     const seen = new Set(errors.map((e) => `${e.line}:${e.col}`));
     // type errors at a place that already has a name or call-rule error would only repeat it
-    for (const e of typecheck(items)) if (!seen.has(`${e.line}:${e.col}`)) errors.push(e);
+    for (const e of [...typecheck(items), ...checkEffects(items)]) {
+      if (!seen.has(`${e.line}:${e.col}`)) { errors.push(e); seen.add(`${e.line}:${e.col}`); }
+    }
     errors.sort((a, b) => a.line - b.line || a.col - b.col);
     return { js, errors: errors.map((e) => toJson(e, file)) };
   } catch (e) {

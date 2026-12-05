@@ -84,6 +84,7 @@ let p: Point = { x: 1, y: 2 }  // optional type annotation
 ```
 
 - `var` exists only inside a function body. There are no global variables; top level holds only `type`, `fn`, `examples` and `import`.
+- A statement that is only an expression must have type `()`. A value cannot be dropped silently; to ignore one on purpose, write `let _ = expr`.
 - `if` is a statement. Braces are required; `else if` chains are allowed:
 
 ```rust
@@ -174,10 +175,10 @@ fn main() -> Result<(), Str>
 
 | Effect | Allows |
 | --- | --- |
-| `Fs.read("dir/")` | reading files under the directory |
-| `Fs.write("dir/")` | creating and writing files under the directory |
+| `Fs.read("dir/")` | reading files and listing directories under the directory |
+| `Fs.write("dir/")` | creating, writing and removing files and directories under it |
 | `Net("host")` | network requests to the host |
-| `Clock` | reading the current time |
+| `Clock` | reading the current time and waiting |
 | `Random` | random numbers |
 | `Env` | environment variables and program arguments |
 | `Console` | printing and reading the terminal |
@@ -185,6 +186,8 @@ fn main() -> Result<(), Str>
 
 - A function that calls a function with effects must list the same effects, or wider ones (`Fs.read("data/")` covers `Fs.read("data/2026/")`).
 - The program starts with no permissions. Only `main` grants them, by listing them in its own `uses`.
+- Paths are relative to the working directory and use `/`; `..` and absolute paths are not allowed. A path ending in `/` covers that directory and everything under it, `"./"` covers the whole working directory, any other path covers exactly one file.
+- A lambda may use the effects of the function it is written in. `examples` and contracts may call only pure functions.
 
 ## 10. Modules
 
@@ -200,7 +203,11 @@ Called with the module prefix and the call rule. Examples: `List.len(xs)`, `List
 - `Int`: `toStr(n) -> Str`, `abs(n)`, `min(a, b)`, `max(a, b)`.
 - `Dec`: `fromInt(n) -> Dec`, `toStr(d) -> Str`, `div(num, den, places) -> Option<Dec>` (rounded half to even; `None` when `den` is 0), `round(value, places) -> Dec`, `floor(d) -> Int`.
 - `Option`: `unwrapOr(option, fallback) -> T`.
-- With effects: `Fs.readText(path) -> Result<Str, IoError>` (`Fs.read`), `Fs.writeText(path, text) -> Result<(), IoError>` (`Fs.write`), `Clock.now() -> Instant` (`Clock`), `Random.int(from, to) -> Int` (`Random`), `Console.print(text)` (`Console`).
+- `Fs` (effect `Fs.read`): `readText(path) -> Result<Str, IoError>`, `list(path) -> Result<List<Str>, IoError>` (names in the directory, sorted), `walk(path) -> Result<List<Str>, IoError>` (every file under the directory, as paths relative to it, sorted), `exists(path) -> Bool`, `isDir(path) -> Bool`.
+- `Fs` (effect `Fs.write`): `writeText(path, text)`, `appendText(path, text)`, `makeDir(path)`, `copy(from, to)` (also needs `Fs.read` for `from`), `remove(path)` (a file or an empty directory); each returns `Result<(), IoError>`. Writing creates missing parent directories.
+- `type IoError = | NotFound | IsDirectory | NotDirectory | NotEmpty | Failed(message: Str)` is built in.
+- `Clock.now() -> Int` (milliseconds) and `Clock.sleep(ms)` (`Clock`), `Random.int(from, to) -> Int` with both ends included (`Random`), `Console.print(text)` (`Console`).
+- `Json` (pure): built-in `type Json = | JNull | JBool(value: Bool) | JInt(value: Int) | JDec(value: Dec) | JStr(value: Str) | JList(items: List<Json>) | JObj(fields: List<(Str, Json)>)`; `Json.parse(text) -> Option<Json>` (a number without `.` or exponent is `JInt`; object keys keep their order); `Json.write(value, indent) -> Str` (`indent` 0 is compact, otherwise like `JSON.stringify(value, null, indent)`).
 
 ## 12. Compiler errors
 

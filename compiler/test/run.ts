@@ -72,6 +72,21 @@ const BAD: [string, string, string, number][] = [
   ["match on Option misses None", `fn f(o: Option<Int>) -> Int {\n  match o {\n    Some(v) => { return v }\n  }\n}`, "E-MATCH-01", 2],
   ["unreachable arm", `fn f(o: Option<Int>) -> Int {\n  match o {\n    _ => { return 0 }\n    None => { return 1 }\n  }\n}`, "E-MATCH-02", 4],
   ["variant missing fields", `type T = | A(n: Int) | B\nfn f() -> T {\n  return A\n}`, "E-CALL-03", 3],
+  // effects
+  ["file read without uses", `fn f() -> Result<Str, IoError> {\n  return Fs.readText("a.txt")\n}`, "E-EFFECT-01", 2],
+  ["clock without uses", `fn f() -> Int {\n  return Clock.now()\n}`, "E-EFFECT-01", 2],
+  ["print without uses", `fn f() {\n  Console.print("hi")\n}`, "E-EFFECT-01", 2],
+  ["read where only write is declared", `fn f() -> Result<Str, IoError>\n  uses [Fs.write("./")]\n{\n  return Fs.readText("a.txt")\n}`, "E-EFFECT-01", 4],
+  ["literal path outside the declared directory", `fn f() -> Result<Str, IoError>\n  uses [Fs.read("logs/")]\n{\n  return Fs.readText("secret.txt")\n}`, "E-EFFECT-02", 4],
+  ["file permission does not cover a directory", `fn f() -> Result<(), IoError>\n  uses [Fs.write("report.txt")]\n{\n  return Fs.writeText(path: "other.txt", text: "x")\n}`, "E-EFFECT-02", 4],
+  ["calling a function with more effects", `fn now() -> Int\n  uses [Clock]\n{\n  return Clock.now()\n}\nfn f() -> Int {\n  return now() + 1\n}`, "E-EFFECT-01", 7],
+  ["narrower path in the caller", `fn load() -> Result<Str, IoError>\n  uses [Fs.read("./")]\n{\n  return Fs.readText("x.txt")\n}\nfn f() -> Result<Str, IoError>\n  uses [Fs.read("logs/")]\n{\n  return load()\n}`, "E-EFFECT-02", 9],
+  ["effect in examples", `fn roll() -> Int\n  uses [Random]\n{\n  return Random.int(from: 1, to: 6)\n}\nexamples roll {\n  roll() > 0\n}`, "E-EFFECT-03", 7],
+  ["effect in a contract", `fn f(n: Int) -> Int\n  requires n < Clock.now()\n  uses [Clock]\n{\n  return n\n}`, "E-EFFECT-03", 2],
+  ["unknown effect", `fn f() -> Int\n  uses [Disk]\n{\n  return 1\n}`, "E-EFFECT-04", 2],
+  ["absolute path in uses", `fn f() -> Int\n  uses [Fs.read("/etc/")]\n{\n  return 1\n}`, "E-EFFECT-04", 2],
+  ["unhandled write result", `fn f()\n  uses [Fs.write("./")]\n{\n  Fs.writeText(path: "a.txt", text: "x")\n}`, "E-TYPE-08", 4],
+  ["effectful function passed as a value", `fn now() -> Int\n  uses [Clock]\n{\n  return Clock.now()\n}\nfn f(xs: List<Int>) -> List<Int> {\n  return List.map(list: xs, f: fn(x: Int) -> Int { return x + now() })\n}`, "E-EFFECT-01", 7],
 ];
 for (const [i, [desc, src, code, line]] of BAD.entries()) {
   const { errors } = await compileSrc(src, `bad${i}`);
@@ -123,6 +138,52 @@ for (const [i, [desc, src, fn, args, expected]] of RUNTIME.entries()) {
     const msg = String((e as Error).message);
     if (!msg.includes(expected)) fail(`runtime: ${desc}: message "${msg}" lacks "${expected}"`);
     else console.log(`ok   runtime: ${desc} → ${msg}`);
+  }
+}
+
+// 4. effects at run time: the program gets only what the called function declares
+{
+  const work = join(tmp, "fs");
+  const src = readFileSync(join(here, "good", "effects.klar"), "utf8") + `
+fn sneaky() -> Result<Str, IoError>
+  uses [Fs.read("in/")]
+{
+  return Fs.readText("in/" + "../secret.txt")
+}
+
+fn outside() -> Result<Str, IoError>
+  uses [Fs.read("in/")]
+{
+  let name = "secret.txt"
+  return Fs.readText(name)
+}
+`;
+  const { errors, out } = await compileSrc(src, "effects-rt");
+  if (errors.length > 0) fail(`effects runtime: compile errors ${JSON.stringify(errors)}`);
+  else {
+    const { mkdirSync } = await import("node:fs");
+    mkdirSync(join(work, "in", "sub"), { recursive: true });
+    writeFileSync(join(work, "in", "a.txt"), "x\ny\n");
+    writeFileSync(join(work, "in", "sub", "b.txt"), "z\n");
+    writeFileSync(join(work, "secret.txt"), "s");
+    const printed: string[] = [];
+    const slept: number[] = [];
+    const mod = await import(pathToFileURL(out).href);
+    mod.$$setEffects({ root: work, clock: () => 1000, rng: (lo: number, hi: number) => hi, print: (t: string) => printed.push(t), sleep: (ms: number) => slept.push(ms) });
+    const check = (desc: string, ok: boolean, detail: unknown) => (ok ? console.log(`ok   effects: ${desc}`) : fail(`effects: ${desc}: ${JSON.stringify(detail)}`));
+    const r = mod.summarize();
+    check("walk, read, write, append", JSON.stringify(r) === '{"ok":true,"value":{"files":2,"lines":3}}'
+      && readFileSync(join(work, "out", "summary.txt"), "utf8") === "3\n" && readFileSync(join(work, "out", "log.txt"), "utf8") === "done\n", r);
+    const st = mod.stamp();
+    check("clock, random, console, sleep", st === 1006 && printed.join() === "rolled 6" && slept.join() === "10", { st, printed, slept });
+    for (const [name, text] of [["sneaky", "must not contain .."], ["outside", 'Fs.read("secret.txt") is not permitted']] as const) {
+      try {
+        mod[name]();
+        fail(`effects: ${name} was allowed`);
+      } catch (e) {
+        check(`${name} stopped: ${(e as Error).message}`, String((e as Error).message).includes(text), (e as Error).message);
+      }
+    }
   }
 }
 

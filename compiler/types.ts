@@ -124,6 +124,8 @@ const [T, U, A, K, V] = ["T", "U", "A", "K", "V"].map(P) as [Ty, Ty, Ty, Ty, Ty]
 const L = (t: Ty) => con("List", t);
 const O = (t: Ty) => con("Option", t);
 const M = (k: Ty, v: Ty) => con("Map", k, v);
+const IOERR = con("IoError");
+const JSON_T = con("Json");
 
 const STD_TYPES: Record<string, Record<string, Scheme>> = {
   List: {
@@ -177,6 +179,32 @@ const STD_TYPES: Record<string, Record<string, Scheme>> = {
   Option: {
     unwrapOr: { params: ["T"], ty: fnT([O(T), T], T) },
   },
+  Fs: {
+    readText: { params: [], ty: fnT([STR], con("Result", STR, IOERR)) },
+    list: { params: [], ty: fnT([STR], con("Result", L(STR), IOERR)) },
+    walk: { params: [], ty: fnT([STR], con("Result", L(STR), IOERR)) },
+    exists: { params: [], ty: fnT([STR], BOOL) },
+    isDir: { params: [], ty: fnT([STR], BOOL) },
+    writeText: { params: [], ty: fnT([STR, STR], con("Result", UNIT, IOERR)) },
+    appendText: { params: [], ty: fnT([STR, STR], con("Result", UNIT, IOERR)) },
+    makeDir: { params: [], ty: fnT([STR], con("Result", UNIT, IOERR)) },
+    copy: { params: [], ty: fnT([STR, STR], con("Result", UNIT, IOERR)) },
+    remove: { params: [], ty: fnT([STR], con("Result", UNIT, IOERR)) },
+  },
+  Clock: {
+    now: { params: [], ty: fnT([], INT) },
+    sleep: { params: [], ty: fnT([INT], UNIT) },
+  },
+  Random: {
+    int: { params: [], ty: fnT([INT, INT], INT) },
+  },
+  Console: {
+    print: { params: [], ty: fnT([STR], UNIT) },
+  },
+  Json: {
+    parse: { params: [], ty: fnT([STR], O(JSON_T)) },
+    write: { params: [], ty: fnT([JSON_T, INT], STR) },
+  },
 };
 export const STD_PARAM_NAMES: Record<string, Record<string, string[]>> = {
   List: { len: ["list"], get: ["list", "index"], push: ["list", "item"], concat: ["first", "second"], map: ["list", "f"],
@@ -189,9 +217,15 @@ export const STD_PARAM_NAMES: Record<string, Record<string, string[]>> = {
   Int: { toStr: ["n"], abs: ["n"], min: ["a", "b"], max: ["a", "b"] },
   Dec: { fromInt: ["n"], toStr: ["d"], div: ["num", "den", "places"], round: ["value", "places"], floor: ["d"] },
   Option: { unwrapOr: ["option", "fallback"] },
+  Fs: { readText: ["path"], list: ["path"], walk: ["path"], exists: ["path"], isDir: ["path"], writeText: ["path", "text"],
+    appendText: ["path", "text"], makeDir: ["path"], copy: ["from", "to"], remove: ["path"] },
+  Clock: { now: [], sleep: ["ms"] },
+  Random: { int: ["from", "to"] },
+  Console: { print: ["text"] },
+  Json: { parse: ["text"], write: ["value", "indent"] },
 };
 
-const BUILTIN_ARITY: Record<string, number> = { Int: 0, Dec: 0, Str: 0, Bool: 0, List: 1, Map: 2, Option: 1, Result: 2, Instant: 0, IoError: 0 };
+const BUILTIN_ARITY: Record<string, number> = { Int: 0, Dec: 0, Str: 0, Bool: 0, List: 1, Map: 2, Option: 1, Result: 2 };
 
 // ---------- checker ----------
 
@@ -805,7 +839,7 @@ export function typecheck(items: Item[]): KlarError[] {
         const t = infer(s.value, ann);
         if (ann) expect(t, ann, s.value, `the value of '${s.name}'`);
         const pt = prune(t);
-        if (!ann && pt.k === "tuple" && pt.items.length === 0 && s.value.kind === "call") {
+        if (!ann && s.name !== "_" && pt.k === "tuple" && pt.items.length === 0 && s.value.kind === "call") {
           err("E-TYPE-08", s.value, `this call returns (), so '${s.name}' would hold no value`);
         }
         declare(s.name, ann ?? t, s.mutable);

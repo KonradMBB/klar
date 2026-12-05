@@ -1,3 +1,5 @@
+import * as nodeFs from "node:fs";
+import * as nodePath from "node:path";
 // Runtime for JavaScript generated from Klar. Values: Int/Dec = number, Str = string, Bool = boolean,
 // () = null, List and tuple = array, record = plain object, Map = KMap, Option/Result/union variants = classes.
 
@@ -259,8 +261,26 @@ export function toJson(v: unknown): unknown {
 }
 
 /** Wraps a Klar function for callers outside Klar (the benchmark): JSON in, JSON out. */
-export function exported(f: Function): Function {
-  return (...args: unknown[]) => toJson(f(...args.map((a) => (typeof a === "function" ? a : fromJson(a)))));
+export type Grant = { kind: string; path: string | null };
+/** Effects of the running program: set by the caller (the benchmark runner) or defaults for the command line. */
+export const effects = {
+  root: process.cwd(),
+  clock: (): number => Date.now(),
+  rng: (lo: number, hi: number): number => lo + Math.floor(Math.random() * (hi - lo + 1)),
+  sleep: (_ms: number): void => {},
+  print: (text: string): void => { console.log(text); },
+  grants: [] as Grant[],
+};
+export function setEffects(e: Partial<typeof effects>): void {
+  Object.assign(effects, e);
+}
+
+/** Wraps a Klar function for callers outside Klar (the benchmark): JSON in, JSON out. Its `uses` become the grants. */
+export function exported(f: Function, grants: Grant[] = []): Function {
+  return (...args: unknown[]) => {
+    effects.grants = grants;
+    return toJson(f(...args.map((a) => (typeof a === "function" ? a : fromJson(a)))));
+  };
 }
 
 // ---------- examples ----------
@@ -369,6 +389,234 @@ export const std: Record<string, (...a: any[]) => unknown> = {
     return panic(ln, `Option.unwrapOr needs an Option, got ${typeName(o)}`);
   },
 };
+
+// ---------- effects: files, clock, randomness, console ----------
+
+const ioErr = (tag: string, message?: string) => Err(variant(tag, message === undefined ? {} : { message }));
+const OK_UNIT = () => Ok(null);
+
+/** Normalized relative path ("" = the working directory); stops the program on absolute paths and "..". */
+function relPath(p: unknown, ln: number): string {
+  const text = str(p, "path", ln);
+  if (text.startsWith("/") || /^[A-Za-z]:/.test(text) || text.includes("\\")) panic(ln, `path "${text}" must be relative and use /`);
+  const parts = text.split("/").filter((x) => x !== "" && x !== ".");
+  if (parts.includes("..")) panic(ln, `path "${text}" must not contain ..`);
+  return parts.join("/");
+}
+function covers(grant: string, path: string): boolean {
+  const g = grant.split("/").filter((x) => x !== "" && x !== ".").join("/");
+  const isDir = grant.endsWith("/") || g === "";
+  if (g === "") return true;
+  return isDir ? path === g || path.startsWith(g + "/") : path === g;
+}
+function permit(kind: string, path: string, ln: number): string {
+  const ok = effects.grants.some((g) => g.kind === kind && (g.path === null || covers(g.path, path)));
+  if (!ok) {
+    const have = effects.grants.map((g) => (g.path === null ? g.kind : `${g.kind}("${g.path}")`)).join(", ") || "none";
+    panic(ln, `${kind}("${path}") is not permitted (the program was granted: ${have})`);
+  }
+  return effects.root ? nodePath.join(effects.root, path) : path;
+}
+function needs(kind: string, ln: number): void {
+  if (!effects.grants.some((g) => g.kind === kind)) panic(ln, `${kind} is not permitted`);
+}
+const statOf = (full: string) => { try { return nodeFs.statSync(full); } catch { return null; } };
+function walkDir(dir: string, prefix: string, out: string[]): void {
+  for (const name of nodeFs.readdirSync(dir).sort()) {
+    const full = nodePath.join(dir, name);
+    if (nodeFs.statSync(full).isDirectory()) walkDir(full, prefix + name + "/", out);
+    else out.push(prefix + name);
+  }
+}
+const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+Object.assign(std, {
+  Fs_readText: (p: unknown, ln: number) => {
+    const full = permit("Fs.read", relPath(p, ln), ln);
+    const st = statOf(full);
+    if (!st) return ioErr("NotFound");
+    if (st.isDirectory()) return ioErr("IsDirectory");
+    return Ok(nodeFs.readFileSync(full, "utf8"));
+  },
+  Fs_list: (p: unknown, ln: number) => {
+    const full = permit("Fs.read", relPath(p, ln), ln);
+    const st = statOf(full);
+    if (!st) return ioErr("NotFound");
+    if (!st.isDirectory()) return ioErr("NotDirectory");
+    return Ok(nodeFs.readdirSync(full).sort(byCodeUnit));
+  },
+  Fs_walk: (p: unknown, ln: number) => {
+    const full = permit("Fs.read", relPath(p, ln), ln);
+    const st = statOf(full);
+    if (!st) return ioErr("NotFound");
+    if (!st.isDirectory()) return ioErr("NotDirectory");
+    const out: string[] = [];
+    walkDir(full, "", out);
+    return Ok(out.sort(byCodeUnit));
+  },
+  Fs_exists: (p: unknown, ln: number) => statOf(permit("Fs.read", relPath(p, ln), ln)) !== null,
+  Fs_isDir: (p: unknown, ln: number) => statOf(permit("Fs.read", relPath(p, ln), ln))?.isDirectory() === true,
+  Fs_writeText: (p: unknown, text: unknown, ln: number) => writeFile(p, text, ln, false),
+  Fs_appendText: (p: unknown, text: unknown, ln: number) => writeFile(p, text, ln, true),
+  Fs_makeDir: (p: unknown, ln: number) => {
+    const full = permit("Fs.write", relPath(p, ln), ln);
+    const st = statOf(full);
+    if (st && !st.isDirectory()) return ioErr("NotDirectory");
+    try { nodeFs.mkdirSync(full, { recursive: true }); } catch (e) { return ioErr("Failed", String((e as Error).message)); }
+    return OK_UNIT();
+  },
+  Fs_copy: (from: unknown, to: unknown, ln: number) => {
+    const src = permit("Fs.read", relPath(from, ln), ln);
+    const st = statOf(src);
+    if (!st) return ioErr("NotFound");
+    if (st.isDirectory()) return ioErr("IsDirectory");
+    const dst = permit("Fs.write", relPath(to, ln), ln);
+    if (statOf(dst)?.isDirectory()) return ioErr("IsDirectory");
+    try {
+      nodeFs.mkdirSync(nodePath.dirname(dst), { recursive: true });
+      nodeFs.copyFileSync(src, dst);
+    } catch (e) { return ioErr("Failed", String((e as Error).message)); }
+    return OK_UNIT();
+  },
+  Fs_remove: (p: unknown, ln: number) => {
+    const rel = relPath(p, ln);
+    if (rel === "") panic(ln, "Fs.remove cannot remove the working directory");
+    const full = permit("Fs.write", rel, ln);
+    const st = statOf(full);
+    if (!st) return ioErr("NotFound");
+    if (st.isDirectory()) {
+      if (nodeFs.readdirSync(full).length > 0) return ioErr("NotEmpty");
+      nodeFs.rmdirSync(full);
+    } else nodeFs.unlinkSync(full);
+    return OK_UNIT();
+  },
+  Clock_now: (ln: number) => { needs("Clock", ln); return effects.clock(); },
+  Clock_sleep: (ms: unknown, ln: number) => { needs("Clock", ln); effects.sleep(int(ms, "ms", ln)); return null; },
+  Random_int: (from: unknown, to: unknown, ln: number) => {
+    needs("Random", ln);
+    const a = int(from, "from", ln);
+    const b = int(to, "to", ln);
+    if (a > b) panic(ln, `Random.int: from (${a}) is greater than to (${b})`);
+    return effects.rng(a, b);
+  },
+  Console_print: (text: unknown, ln: number) => { needs("Console", ln); effects.print(str(text, "text", ln)); return null; },
+  Json_parse: (text: unknown, ln: number) => {
+    try { return Some(new JsonParser(str(text, "text", ln)).document()); } catch { return None; }
+  },
+  Json_write: (value: unknown, indent: unknown, ln: number) => jsonWrite(value, int(indent, "indent", ln), "", ln),
+});
+
+function writeFile(p: unknown, text: unknown, ln: number, append: boolean): unknown {
+  const full = permit("Fs.write", relPath(p, ln), ln);
+  const body = str(text, "text", ln);
+  if (statOf(full)?.isDirectory()) return ioErr("IsDirectory");
+  try {
+    nodeFs.mkdirSync(nodePath.dirname(full), { recursive: true });
+    if (append) nodeFs.appendFileSync(full, body);
+    else nodeFs.writeFileSync(full, body);
+  } catch (e) { return ioErr("Failed", String((e as Error).message)); }
+  return OK_UNIT();
+}
+
+// ---------- Json ----------
+
+const J = (tag: string, fields: Record<string, unknown> = {}) => variant(tag, fields);
+
+/** Strict JSON parser that keeps integers (JInt) apart from other numbers (JDec) and object keys in order. */
+class JsonParser {
+  i = 0;
+  s: string;
+  constructor(s: string) { this.s = s; }
+  fail(): never { throw new Error("bad json"); }
+  ws(): void { while (this.i < this.s.length && " \t\n\r".includes(this.s[this.i]!)) this.i++; }
+  document(): unknown {
+    const v = this.value();
+    this.ws();
+    if (this.i !== this.s.length) this.fail();
+    return v;
+  }
+  value(): unknown {
+    this.ws();
+    const c = this.s[this.i];
+    if (c === "{") {
+      this.i++;
+      const fields: unknown[] = [];
+      this.ws();
+      if (this.s[this.i] === "}") { this.i++; return J("JObj", { fields }); }
+      for (;;) {
+        this.ws();
+        if (this.s[this.i] !== '"') this.fail();
+        const key = this.string();
+        this.ws();
+        if (this.s[this.i++] !== ":") this.fail();
+        fields.push([key, this.value()]);
+        this.ws();
+        const d = this.s[this.i++];
+        if (d === "}") return J("JObj", { fields });
+        if (d !== ",") this.fail();
+      }
+    }
+    if (c === "[") {
+      this.i++;
+      const items: unknown[] = [];
+      this.ws();
+      if (this.s[this.i] === "]") { this.i++; return J("JList", { items }); }
+      for (;;) {
+        items.push(this.value());
+        this.ws();
+        const d = this.s[this.i++];
+        if (d === "]") return J("JList", { items });
+        if (d !== ",") this.fail();
+      }
+    }
+    if (c === '"') return J("JStr", { value: this.string() });
+    for (const [word, v] of [["true", J("JBool", { value: true })], ["false", J("JBool", { value: false })], ["null", J("JNull")]] as const) {
+      if (this.s.startsWith(word, this.i)) { this.i += word.length; return v; }
+    }
+    const m = /^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/.exec(this.s.slice(this.i));
+    if (!m) this.fail();
+    this.i += m[0].length;
+    return m[2] === undefined && m[3] === undefined ? J("JInt", { value: Number(m[0]) }) : J("JDec", { value: Number(m[0]) });
+  }
+  string(): string {
+    const start = this.i;
+    this.i++;
+    for (;;) {
+      const c = this.s[this.i];
+      if (c === undefined || c < " ") this.fail();
+      if (c === '"') break;
+      if (c === "\\") this.i++;
+      this.i++;
+    }
+    this.i++;
+    return JSON.parse(this.s.slice(start, this.i)) as string;
+  }
+}
+
+function jsonWrite(v: unknown, indent: number, pad: string, ln: number): string {
+  if (!(v instanceof KVariant)) return panic(ln, `Json.write needs a Json value, got ${typeName(v)}`);
+  const inner = pad + " ".repeat(indent);
+  const nl = indent > 0 ? "\n" : "";
+  const f = v.fields as Record<string, unknown>;
+  switch (v.tag) {
+    case "JNull": return "null";
+    case "JBool": return String(f.value);
+    case "JInt": case "JDec": return JSON.stringify(f.value);
+    case "JStr": return JSON.stringify(f.value);
+    case "JList": {
+      const items = f.items as unknown[];
+      if (items.length === 0) return "[]";
+      return `[${nl}${items.map((x) => (indent > 0 ? inner : "") + jsonWrite(x, indent, inner, ln)).join("," + nl)}${nl}${indent > 0 ? pad : ""}]`;
+    }
+    case "JObj": {
+      const fields = f.fields as [string, unknown][];
+      if (fields.length === 0) return "{}";
+      const sep = indent > 0 ? ": " : ":";
+      return `{${nl}${fields.map(([k, x]) => (indent > 0 ? inner : "") + JSON.stringify(k) + sep + jsonWrite(x, indent, inner, ln)).join("," + nl)}${nl}${indent > 0 ? pad : ""}}`;
+    }
+  }
+  return panic(ln, `Json.write needs a Json value, got ${v.tag}`);
+}
 
 function kmap(m: unknown, ln: number): KMap {
   if (!(m instanceof KMap)) panic(ln, `expected a Map, got ${typeName(m)} ${short(m)}`);

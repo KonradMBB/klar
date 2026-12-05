@@ -2,25 +2,12 @@
 // names, the call rule, assignments, returns, patterns, type names.
 import type { Arg, Expr, FnDecl, Item, Param, Pattern, Stmt, Type, TypeDecl } from "./parse.ts";
 import { KlarError } from "./parse.ts";
+import { STD_PARAM_NAMES } from "./types.ts";
+import { parseUses } from "./effects.ts";
 
-export const STD: Record<string, Record<string, string[]>> = {
-  List: {
-    len: ["list"], get: ["list", "index"], push: ["list", "item"], concat: ["first", "second"], map: ["list", "f"],
-    filter: ["list", "keep"], fold: ["list", "initial", "f"], sortBy: ["list", "key"], reverse: ["list"],
-    range: ["from", "to"], contains: ["list", "item"],
-  },
-  Map: { empty: [], get: ["map", "key"], set: ["map", "key", "value"], remove: ["map", "key"], keys: ["map"], len: ["map"] },
-  Str: {
-    len: ["text"], chars: ["text"], split: ["text", "sep"], join: ["parts", "sep"], trim: ["text"], lower: ["text"],
-    upper: ["text"], contains: ["text", "part"], startsWith: ["text", "prefix"], slice: ["text", "from", "to"],
-    toInt: ["text"], toDec: ["text"],
-  },
-  Int: { toStr: ["n"], abs: ["n"], min: ["a", "b"], max: ["a", "b"] },
-  Dec: { fromInt: ["n"], toStr: ["d"], div: ["num", "den", "places"], round: ["value", "places"], floor: ["d"] },
-  Option: { unwrapOr: ["option", "fallback"] },
-};
-const EFFECT_MODULES = new Set(["Fs", "Clock", "Random", "Console", "Net", "Env"]);
-const BUILTIN_TYPES = new Set(["Int", "Dec", "Str", "Bool", "List", "Map", "Option", "Result", "Instant", "IoError"]);
+export const STD = STD_PARAM_NAMES;
+const EFFECT_MODULES = new Set(["Net", "Env"]);
+const BUILTIN_TYPES = new Set(["Int", "Dec", "Str", "Bool", "List", "Map", "Option", "Result"]);
 const BUILTIN_CTORS: Record<string, { fields: string[]; js: string }> = {
   Some: { fields: ["value"], js: "R.Some" },
   Ok: { fields: ["value"], js: "R.Ok" },
@@ -519,7 +506,8 @@ export function emit(items: Item[], runtimeUrl: string): { js: string; errors: K
     tparams = new Set(it.typeParams);
     out.push(func(it.name, it.params, it.ret, it.body, it.requires, it.ensures, it));
     out.push(`export { $${it.name} as ${JSON.stringify("$klar_" + it.name)} };`);
-    out.push(`const $$x_${it.name} = R.exported($${it.name});\nexport { $$x_${it.name} as ${JSON.stringify(it.name)} };`);
+    const grants = parseUses(it, () => {}).map((g) => ({ kind: g.kind, path: g.path }));
+    out.push(`const $$x_${it.name} = R.exported($${it.name}, ${JSON.stringify(grants)});\nexport { $$x_${it.name} as ${JSON.stringify(it.name)} };`);
   }
   tparams = new Set();
   const examples: string[] = [];
@@ -535,6 +523,7 @@ export function emit(items: Item[], runtimeUrl: string): { js: string; errors: K
       examples.push(`  R.example(${l.line}, ${JSON.stringify(l.text)}, ${run}),`);
     }
   }
+  out.push("export function $$setEffects(e) {\n  R.setEffects(e);\n}");
   out.push(`export function $$examples() {\n  return [\n${examples.join("\n")}\n  ];\n}`);
   return { js: out.join("\n\n") + "\n", errors };
 }
