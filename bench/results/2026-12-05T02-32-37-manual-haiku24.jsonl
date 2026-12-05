@@ -1,0 +1,1 @@
+{"task":"24-sync-dirs","variant":"python","run":1,"model":"manual: haiku24","rounds":1,"solved":true,"compileFailRounds":0,"testFailRounds":0,"noCodeRounds":0,"hiddenPassed":7,"hiddenTotal":7,"inputTokens":4652,"outputTokens":1183,"promptTokens":4652,"codeTokens":1170,"fixTokens":0,"solverTokens":82115,"solverMs":54923,"hiddenFailures":[]}

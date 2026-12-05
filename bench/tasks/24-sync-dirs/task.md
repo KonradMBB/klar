@@ -8,6 +8,7 @@ Make a destination directory an exact copy of a source directory, and report wha
   - present with different content → overwrite it: action `update`;
   - present with the same content → nothing.
 - For every file in the destination whose relative path does not exist in the source → delete it: action `delete`. Then remove every directory inside `root/dst` that has become empty (not `root/dst` itself).
+- A path can be a directory on one side and a file on the other (e.g. `src/n.txt` is a file, but `dst/n.txt` is a directory with files inside). The destination side gives way: its files are deleted as above (action `delete` for each), the leftover directory or file is removed, and then the source file is copied (action `copy`).
 - Files and directories outside `root/src` and `root/dst` must not be touched.
 
 Return the actions as a list of `{ "action": "copy" | "update" | "delete", "path": string }` sorted by path (plain character order).

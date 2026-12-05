@@ -79,6 +79,11 @@ export function extractFiles(text: string, variant: Variant, task: Task): Record
   return files;
 }
 
+// Same estimate as the manual mode, so code size compares across modes and languages.
+export const estTokens = (text: string): number => Math.ceil(text.length / 3);
+export const codeTokens = (files: Record<string, string>): number =>
+  Object.values(files).reduce((n, f) => n + estTokens(f), 0);
+
 export function clip(text: string): string {
   return text.length > FEEDBACK_LIMIT ? text.slice(0, FEEDBACK_LIMIT) + "\n[...truncated]" : text;
 }
@@ -113,6 +118,9 @@ export async function runLiveAttempt(
   };
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: taskPrompt(variant, task) }];
   let lastEntry: string | null = null;
+  result.promptTokens = 0;
+  result.codeTokens = 0;
+  result.fixTokens = 0;
 
   try {
     while (result.rounds < opts.maxRounds) {
@@ -126,8 +134,11 @@ export async function runLiveAttempt(
         output_config: { effort: opts.effort },
       } as Anthropic.MessageCreateParamsNonStreaming);
       const u = response.usage;
-      result.inputTokens += u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+      const inTotal = u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+      result.inputTokens += inTotal;
       result.outputTokens += u.output_tokens;
+      if (result.rounds === 1) result.promptTokens = inTotal;
+      else result.fixTokens += inTotal + u.output_tokens;
       if (response.stop_reason === "refusal") {
         result.error = "refusal";
         break;
@@ -141,6 +152,7 @@ export async function runLiveAttempt(
         messages.push({ role: "user", content: "Your answer contained no fenced code block. Send the complete file." });
         continue;
       }
+      result.codeTokens = codeTokens(code);
       const ev = await evaluate(variant, task, code);
       if (ev.stage === "compile") {
         result.compileFailRounds++;

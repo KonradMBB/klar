@@ -14,6 +14,11 @@ export type AttemptResult = {
   hiddenTotal: number;
   inputTokens: number; // includes cached input
   outputTokens: number;
+  promptTokens?: number; // first request: style guide + task (manual mode: estimate)
+  codeTokens?: number; // final code files, estimate (chars / 3) in both modes
+  fixTokens?: number; // input + output tokens of rounds 2..n (fix rounds)
+  solverTokens?: number; // manual mode: tokens the subagent reported (includes Claude Code overhead)
+  solverMs?: number; // manual mode: subagent wall time
   error?: string; // API error, refusal, ...
   hiddenFailures?: unknown[]; // first failing hidden cases, for reviewing results
 };
@@ -29,6 +34,13 @@ type Row = {
   compileFails: number;
   runtimeFails: number;
   tokens: number;
+  prompt: number;
+  code: number;
+  fix: number;
+  breakdownRuns: number; // attempts that carry the token breakdown (older result files do not)
+  solverTokens: number;
+  solverMs: number;
+  solverRuns: number;
 };
 
 const pct = (a: number, b: number): string => (b === 0 ? "–" : `${Math.round((100 * a) / b)}%`);
@@ -39,6 +51,7 @@ export function summaryTable(results: AttemptResult[]): string {
     const row = rows.get(r.variant) ?? {
       variant: r.variant, attempts: 0, solved: 0, hiddenPassed: 0, hiddenTotal: 0,
       allHidden: 0, rounds: 0, compileFails: 0, runtimeFails: 0, tokens: 0,
+      prompt: 0, code: 0, fix: 0, breakdownRuns: 0, solverTokens: 0, solverMs: 0, solverRuns: 0,
     };
     row.attempts++;
     row.solved += r.solved ? 1 : 0;
@@ -50,15 +63,28 @@ export function summaryTable(results: AttemptResult[]): string {
     // Errors found only by running: failed public test rounds + a final answer that fails hidden tests.
     row.runtimeFails += r.testFailRounds + (r.hiddenPassed < r.hiddenTotal ? 1 : 0);
     row.tokens += r.inputTokens + r.outputTokens;
+    if (r.promptTokens !== undefined) row.breakdownRuns++;
+    row.prompt += r.promptTokens ?? 0;
+    row.code += r.codeTokens ?? 0;
+    row.fix += r.fixTokens ?? 0;
+    if (r.solverTokens !== undefined) {
+      row.solverTokens += r.solverTokens;
+      row.solverMs += r.solverMs ?? 0;
+      row.solverRuns++;
+    }
     rows.set(r.variant, row);
   }
   const header = [
     "Variant", "Attempts", "Solved (public)", "All hidden passed", "Hidden tests passed",
     "Avg rounds", "Errors caught before run", "Avg tokens / task",
+    "Prompt tokens", "Code tokens", "Fix-round tokens",
   ];
+  const solver = [...rows.values()].some((r) => r.solverRuns > 0);
+  if (solver) header.push("Solver tokens (CC)", "Solver time");
   const lines = [`| ${header.join(" | ")} |`, `| ${header.map(() => "---").join(" | ")} |`];
+  const avg = (n: number, d: number): string => (d === 0 ? "–" : Math.round(n / d).toLocaleString("en-US"));
   for (const row of rows.values()) {
-    lines.push(`| ${[
+    const cells = [
       row.variant,
       String(row.attempts),
       pct(row.solved, row.attempts),
@@ -66,8 +92,16 @@ export function summaryTable(results: AttemptResult[]): string {
       pct(row.hiddenPassed, row.hiddenTotal),
       (row.rounds / row.attempts).toFixed(2),
       pct(row.compileFails, row.compileFails + row.runtimeFails),
-      Math.round(row.tokens / row.attempts).toLocaleString("en-US"),
-    ].join(" | ")} |`);
+      avg(row.tokens, row.attempts),
+      avg(row.prompt, row.breakdownRuns),
+      avg(row.code, row.breakdownRuns),
+      avg(row.fix, row.breakdownRuns),
+    ];
+    if (solver) {
+      cells.push(avg(row.solverTokens, row.solverRuns));
+      cells.push(row.solverRuns === 0 ? "–" : `${(row.solverMs / row.solverRuns / 1000).toFixed(0)} s`);
+    }
+    lines.push(`| ${cells.join(" | ")} |`);
   }
   return lines.join("\n");
 }
@@ -96,5 +130,8 @@ export const LEGEND = [
   "Solved (public): compiled and passed all public tests within the round limit.",
   "All hidden passed: share of attempts whose final code passed every hidden test.",
   "Errors caught before run: compiler-stopped rounds / (compiler-stopped + failed-test rounds + final hidden failures).",
-  "Avg tokens / task: input (incl. cached) + output tokens per attempt.",
+  "Avg tokens / task: input (incl. cached) + output tokens per attempt (the whole conversation, all rounds).",
+  "Prompt tokens: the first request (style guide + task). Code tokens: final code, estimated as characters / 3.",
+  "Fix-round tokens: input + output of rounds 2..n. Manual mode estimates every token count as characters / 3.",
+  "Solver tokens / time (manual mode only): what the subagent reported, incl. the fixed Claude Code overhead.",
 ].join("\n");

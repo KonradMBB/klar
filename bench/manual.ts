@@ -5,10 +5,12 @@
 // The solver writes its answer for round N to <dir>/<task>-<variant>-rN.md (its reply text, with
 // fenced code blocks). check-all writes feedback to <dir>/<task>-<variant>-rN.feedback.txt and
 // finished attempts to bench/results/<date>-manual-<label>.jsonl. View with: npm run report -- <file>
+// Optional: <dir>/<task>-<variant>-rN.usage.json with {"tokens": n, "ms": n}, the usage Claude Code
+// reports for the subagent's round N; check-all adds it to the attempt (columns "Solver tokens/time").
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { allPassed, BENCH, evaluate, loadTasks, runTests, VARIANTS } from "./lib/core.ts";
-import { clip, extractFiles, taskPrompt, testFeedback } from "./lib/model.ts";
+import { clip, codeTokens, estTokens, extractFiles, taskPrompt, testFeedback } from "./lib/model.ts";
 import type { AttemptResult } from "./lib/table.ts";
 
 const MAX_ROUNDS = 5;
@@ -36,7 +38,8 @@ if (cmd === "prepare") {
       state.attempts[`${task.id}-${v.id}`] = {
         task: task.id, variant: v.id, run: 1, model: `manual: ${label}`, rounds: 0, solved: false,
         compileFailRounds: 0, testFailRounds: 0, noCodeRounds: 0, hiddenPassed: 0, hiddenTotal: 0,
-        inputTokens: 0, outputTokens: 0, entry: null, chars: text.length, done: false,
+        inputTokens: 0, outputTokens: 0, promptTokens: estTokens(text), codeTokens: 0, fixTokens: 0,
+        entry: null, chars: text.length, done: false,
       };
     }
   }
@@ -54,8 +57,15 @@ if (cmd === "prepare") {
     const answer = readFileSync(answerPath, "utf8");
     // Token estimate: the solver resends the whole conversation each round (like the API loop).
     a.inputTokens += Math.ceil(a.chars / 3);
-    a.outputTokens += Math.ceil(answer.length / 3);
+    a.outputTokens += estTokens(answer);
+    if (a.rounds > 1) a.fixTokens = (a.fixTokens ?? 0) + Math.ceil(a.chars / 3) + estTokens(answer);
     a.chars += answer.length;
+    const usagePath = join(dir, `${key}-r${a.rounds}.usage.json`);
+    if (existsSync(usagePath)) {
+      const u = JSON.parse(readFileSync(usagePath, "utf8")) as { tokens: number; ms: number };
+      a.solverTokens = (a.solverTokens ?? 0) + u.tokens;
+      a.solverMs = (a.solverMs ?? 0) + u.ms;
+    }
     // A one-file answer without fences is accepted as bare code.
     const files = answer.includes("```") ? extractFiles(answer, variant, task)
       : task.modules === null && answer.trim() !== "" ? { [`solution${variant.ext}`]: answer } : null;
@@ -64,6 +74,7 @@ if (cmd === "prepare") {
       a.noCodeRounds++;
       feedback = "Your answer contained no fenced code block. Send the complete file(s).";
     } else {
+      a.codeTokens = codeTokens(files);
       const ev = await evaluate(variant, task, files);
       if (ev.stage === "compile") {
         a.compileFailRounds++;
