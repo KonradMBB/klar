@@ -52,6 +52,12 @@ node compiler/klarc.ts run bench/tasks/01-transfer/ref.klar transfer '{"id":"a",
 
 Wariant `klar` w benchmarku obejmuje zadania 01–10.
 
+Podrzucone błędy (ten sam błąd w Pythonie, TS i Klar; kto go łapie: kompilator, testy czy nikt):
+
+```bash
+node bench/mutants.ts
+```
+
 Kontrola długości specyfikacji i przewodników:
 
 ```bash

@@ -1,0 +1,1266 @@
+[
+ {
+  "id": "01-field",
+  "task": "01-transfer",
+  "class": "field",
+  "note": "balance_cents misspelled in the funds check",
+  "edits": {
+   "python": [
+    [
+     "if source[\"balance_cents\"] < amount_cents:",
+     "if source[\"balance_cent\"] < amount_cents:"
+    ]
+   ],
+   "typescript": [
+    [
+     "if (source.balance_cents < amount_cents) {",
+     "if (source.balance_cent < amount_cents) {"
+    ]
+   ],
+   "klar": [
+    [
+     "if source.balance_cents < amountCents {",
+     "if source.balance_cent < amountCents {"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "01-type",
+  "task": "01-transfer",
+  "class": "type",
+  "note": "new source balance written as text",
+  "edits": {
+   "python": [
+    [
+     "\"balance_cents\": source[\"balance_cents\"] - amount_cents}",
+     "\"balance_cents\": str(source[\"balance_cents\"] - amount_cents)}"
+    ]
+   ],
+   "typescript": [
+    [
+     "balance_cents: source.balance_cents - amount_cents,",
+     "balance_cents: String(source.balance_cents - amount_cents),"
+    ]
+   ],
+   "klar": [
+    [
+     "balance_cents: source.balance_cents - amountCents }",
+     "balance_cents: Int.toStr(source.balance_cents - amountCents) }"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "01-case",
+  "task": "01-transfer",
+  "class": "case",
+  "note": "SAME_ACCOUNT check left out",
+  "edits": {
+   "python": [
+    [
+     "    if source[\"id\"] == target[\"id\"]:\n        return {\"ok\": False, \"error\": \"SAME_ACCOUNT\"}\n",
+     ""
+    ]
+   ],
+   "typescript": [
+    [
+     "  if (source.id === target.id) {\n    return { ok: false, error: \"SAME_ACCOUNT\" };\n  }\n",
+     ""
+    ]
+   ],
+   "klar": [
+    [
+     "  if source.id == target.id { return Err(SameAccount) }\n",
+     ""
+    ]
+   ]
+  }
+ },
+ {
+  "id": "01-swap",
+  "task": "01-transfer",
+  "class": "swap",
+  "note": "updated accounts returned in the wrong order",
+  "edits": {
+   "python": [
+    [
+     "\"value\": [updated_source, updated_target]",
+     "\"value\": [updated_target, updated_source]"
+    ]
+   ],
+   "typescript": [
+    [
+     "value: [updatedSource, updatedTarget]",
+     "value: [updatedTarget, updatedSource]"
+    ]
+   ],
+   "klar": [
+    [
+     "Ok((newSource, newTarget))",
+     "Ok((newTarget, newSource))"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "01-return",
+  "task": "01-transfer",
+  "class": "return",
+  "note": "`return` dropped in the SAME_ACCOUNT branch",
+  "edits": {
+   "python": [
+    [
+     "        return {\"ok\": False, \"error\": \"SAME_ACCOUNT\"}",
+     "        {\"ok\": False, \"error\": \"SAME_ACCOUNT\"}"
+    ]
+   ],
+   "typescript": [
+    [
+     "    return { ok: false, error: \"SAME_ACCOUNT\" };",
+     "    { ok: false, error: \"SAME_ACCOUNT\" };"
+    ]
+   ],
+   "klar": [
+    [
+     "{ return Err(SameAccount) }",
+     "{ Err(SameAccount) }"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "02-type",
+  "task": "02-parse-duration",
+  "class": "type",
+  "note": "total returned as text",
+  "edits": {
+   "python": [
+    [
+     "return {\"ok\": True, \"value\": total}",
+     "return {\"ok\": True, \"value\": str(total)}"
+    ]
+   ],
+   "typescript": [
+    [
+     "return { ok: true, value: total };",
+     "return { ok: true, value: String(total) };"
+    ]
+   ],
+   "klar": [
+    [
+     "return Ok(h * 3600 + m * 60 + s)",
+     "return Ok(Int.toStr(h * 3600 + m * 60 + s))"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "02-case",
+  "task": "02-parse-duration",
+  "class": "case",
+  "note": "seconds range check left out",
+  "edits": {
+   "python": [
+    [
+     "    if (has_hours or has_minutes) and amounts.get(\"s\", 0) > 59:\n        return {\"ok\": False, \"error\": \"OUT_OF_RANGE\"}\n",
+     ""
+    ]
+   ],
+   "typescript": [
+    [
+     "  if (seconds !== null && hasLargerUnit && seconds > MAX_SUB_UNIT) {\n    return { ok: false, error: \"OUT_OF_RANGE\" };\n  }\n",
+     ""
+    ]
+   ],
+   "klar": [
+    [
+     "  if (hasH || hasM) && s > 59 { return Err(OutOfRange) }\n",
+     ""
+    ]
+   ]
+  }
+ },
+ {
+  "id": "02-none",
+  "task": "02-parse-duration",
+  "class": "none",
+  "note": "absent component used without a default",
+  "edits": {
+   "python": [
+    [
+     "if has_hours and amounts.get(\"m\", 0) > 59:",
+     "if has_hours and amounts.get(\"m\") > 59:"
+    ]
+   ],
+   "typescript": [
+    [
+     "(hours ?? 0) * SECONDS_PER_HOUR",
+     "hours * SECONDS_PER_HOUR"
+    ]
+   ],
+   "klar": [
+    [
+     "let value = Option.unwrapOr(option: Str.toInt(num), fallback: 0)",
+     "let value = Str.toInt(num)"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "02-numeric",
+  "task": "02-parse-duration",
+  "class": "numeric",
+  "note": "number parsed as a fraction instead of an integer",
+  "edits": {
+   "python": [
+    [
+     "amounts[ch] = int(digits)",
+     "amounts[ch] = float(digits)"
+    ]
+   ],
+   "typescript": null,
+   "klar": [
+    [
+     "let value = Option.unwrapOr(option: Str.toInt(num), fallback: 0)",
+     "let value = Option.unwrapOr(option: Str.toDec(num), fallback: 0)"
+    ]
+   ]
+  },
+  "why": {
+   "typescript": "TypeScript has one number type, so integer vs fraction cannot be told apart"
+  }
+ },
+ {
+  "id": "02-return",
+  "task": "02-parse-duration",
+  "class": "return",
+  "note": "`return` dropped in the minutes range branch",
+  "edits": {
+   "python": [
+    [
+     "    if has_hours and amounts.get(\"m\", 0) > 59:\n        return {\"ok\": False, \"error\": \"OUT_OF_RANGE\"}",
+     "    if has_hours and amounts.get(\"m\", 0) > 59:\n        {\"ok\": False, \"error\": \"OUT_OF_RANGE\"}"
+    ]
+   ],
+   "typescript": [
+    [
+     "  if (minutes !== null && hours !== null && minutes > MAX_SUB_UNIT) {\n    return { ok: false, error: \"OUT_OF_RANGE\" };",
+     "  if (minutes !== null && hours !== null && minutes > MAX_SUB_UNIT) {\n    { ok: false, error: \"OUT_OF_RANGE\" };"
+    ]
+   ],
+   "klar": [
+    [
+     "if hasH && m > 59 { return Err(OutOfRange) }",
+     "if hasH && m > 59 { Err(OutOfRange) }"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "03-field",
+  "task": "03-top-words",
+  "class": "field",
+  "note": "count misspelled in the sort",
+  "edits": {
+   "python": [
+    [
+     "return (-entry[\"count\"], entry[\"word\"])",
+     "return (-entry[\"cont\"], entry[\"word\"])"
+    ]
+   ],
+   "typescript": [
+    [
+     "if (a.count !== b.count) {",
+     "if (a.cont !== b.count) {"
+    ]
+   ],
+   "klar": [
+    [
+     "return 0 - e.count",
+     "return 0 - e.cont"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "03-type",
+  "task": "03-top-words",
+  "class": "type",
+  "note": "count stored as text",
+  "edits": {
+   "python": [
+    [
+     "{\"word\": word, \"count\": counts[word]}",
+     "{\"word\": word, \"count\": str(counts[word])}"
+    ]
+   ],
+   "typescript": [
+    [
+     "entries.push({ word, count });",
+     "entries.push({ word, count: String(count) });"
+    ]
+   ],
+   "klar": [
+    [
+     "count: countOf(counts: counts, word: w) }",
+     "count: Int.toStr(countOf(counts: counts, word: w)) }"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "03-none",
+  "task": "03-top-words",
+  "class": "none",
+  "note": "missing word count used without a default",
+  "edits": {
+   "python": [
+    [
+     "counts[word] = counts.get(word, 0) + 1",
+     "counts[word] = counts.get(word) + 1"
+    ]
+   ],
+   "typescript": [
+    [
+     "(counts.get(lower) ?? 0) + 1",
+     "counts.get(lower) + 1"
+    ]
+   ],
+   "klar": [
+    [
+     "return Option.unwrapOr(option: Map.get(map: counts, key: word), fallback: 0)",
+     "return Map.get(map: counts, key: word)"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "03-return",
+  "task": "03-top-words",
+  "class": "return",
+  "note": "`return` dropped in a helper",
+  "edits": {
+   "python": [
+    [
+     "    return (-entry[\"count\"], entry[\"word\"])",
+     "    (-entry[\"count\"], entry[\"word\"])"
+    ]
+   ],
+   "typescript": [
+    [
+     "    return b.count - a.count;",
+     "    b.count - a.count;"
+    ]
+   ],
+   "klar": [
+    [
+     "  return Option.unwrapOr(option: Map.get(map: counts, key: word), fallback: 0)",
+     "  Option.unwrapOr(option: Map.get(map: counts, key: word), fallback: 0)"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "04-type",
+  "task": "04-card-check",
+  "class": "type",
+  "note": "returns the remainder instead of a Bool",
+  "edits": {
+   "python": [
+    [
+     "return _luhn_sum(digits) % 10 == 0",
+     "return _luhn_sum(digits) % 10"
+    ]
+   ],
+   "typescript": [
+    [
+     "return luhnSum(digits) % 10 === 0;",
+     "return luhnSum(digits) % 10;"
+    ]
+   ],
+   "klar": [
+    [
+     "return sum % 10 == 0",
+     "return sum % 10"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "04-case",
+  "task": "04-card-check",
+  "class": "case",
+  "note": "maximum length check left out",
+  "edits": {
+   "python": [
+    [
+     "if len(digits) < MIN_LENGTH or len(digits) > MAX_LENGTH:",
+     "if len(digits) < MIN_LENGTH:"
+    ]
+   ],
+   "typescript": [
+    [
+     "if (digits.length < MIN_DIGITS || digits.length > MAX_DIGITS) {",
+     "if (digits.length < MIN_DIGITS) {"
+    ]
+   ],
+   "klar": [
+    [
+     "  if n > 19 { return false }\n",
+     ""
+    ]
+   ]
+  }
+ },
+ {
+  "id": "04-arity",
+  "task": "04-card-check",
+  "class": "arity",
+  "note": "second argument of replace/join forgotten",
+  "edits": {
+   "python": [
+    [
+     "number.replace(\" \", \"\")",
+     "number.replace(\" \")"
+    ]
+   ],
+   "typescript": [
+    [
+     "number.split(\" \").join(\"\")",
+     "number.split(\" \").join()"
+    ]
+   ],
+   "klar": [
+    [
+     "Str.join(parts: Str.split(text: number, sep: \" \"), sep: \"\")",
+     "Str.join(Str.split(text: number, sep: \" \"))"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "04-return",
+  "task": "04-card-check",
+  "class": "return",
+  "note": "`return` dropped",
+  "edits": {
+   "python": [
+    [
+     "    return total\n",
+     "    total\n"
+    ]
+   ],
+   "typescript": [
+    [
+     "  return sum;\n",
+     "  sum;\n"
+    ]
+   ],
+   "klar": [
+    [
+     "if n < 12 { return false }",
+     "if n < 12 { false }"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "05-field",
+  "task": "05-merge-intervals",
+  "class": "field",
+  "note": "wrong element of a pair (index 2 of a pair)",
+  "edits": {
+   "python": [
+    [
+     "start, end = pair[0], pair[1]",
+     "start, end = pair[0], pair[2]"
+    ]
+   ],
+   "typescript": [
+    [
+     "  return a[1] - b[1];",
+     "  return a[2] - b[2];"
+    ]
+   ],
+   "klar": [
+    [
+     "if p.0 > p.1 { return Err(InvalidInterval) }",
+     "if p.0 > p.2 { return Err(InvalidInterval) }"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "05-type",
+  "task": "05-merge-intervals",
+  "class": "type",
+  "note": "interval end stored as text",
+  "edits": {
+   "python": [
+    [
+     "merged.append([start, end])",
+     "merged.append([start, str(end)])"
+    ]
+   ],
+   "typescript": [
+    [
+     "merged.push([start, end]);",
+     "merged.push([start, String(end)]);"
+    ]
+   ],
+   "klar": [
+    [
+     "      result = List.push(list: result, item: (curStart, curEnd))",
+     "      result = List.push(list: result, item: (curStart, Int.toStr(curEnd)))"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "05-case",
+  "task": "05-merge-intervals",
+  "class": "case",
+  "note": "touching intervals not merged (< instead of <=)",
+  "edits": {
+   "python": [
+    [
+     "if merged and start <= merged[-1][1]:",
+     "if merged and start < merged[-1][1]:"
+    ]
+   ],
+   "typescript": [
+    [
+     "if (last !== undefined && start <= last[1]) {",
+     "if (last !== undefined && start < last[1]) {"
+    ]
+   ],
+   "klar": [
+    [
+     "} else if p.0 <= curEnd {",
+     "} else if p.0 < curEnd {"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "05-swap",
+  "task": "05-merge-intervals",
+  "class": "swap",
+  "note": "start and end swapped in the output",
+  "edits": {
+   "python": [
+    [
+     "merged.append([start, end])",
+     "merged.append([end, start])"
+    ]
+   ],
+   "typescript": [
+    [
+     "merged.push([start, end]);",
+     "merged.push([end, start]);"
+    ]
+   ],
+   "klar": [
+    [
+     "      result = List.push(list: result, item: (curStart, curEnd))",
+     "      result = List.push(list: result, item: (curEnd, curStart))"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "05-return",
+  "task": "05-merge-intervals",
+  "class": "return",
+  "note": "`return` dropped",
+  "edits": {
+   "python": [
+    [
+     "    return (pair[0], pair[1])",
+     "    (pair[0], pair[1])"
+    ]
+   ],
+   "typescript": [
+    [
+     "    return a[0] - b[0];",
+     "    a[0] - b[0];"
+    ]
+   ],
+   "klar": [
+    [
+     "  return Ok(result)",
+     "  Ok(result)"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "06-type",
+  "task": "06-roman",
+  "class": "type",
+  "note": "value returned as text",
+  "edits": {
+   "python": [
+    [
+     "return {\"ok\": True, \"value\": value}",
+     "return {\"ok\": True, \"value\": str(value)}"
+    ]
+   ],
+   "typescript": [
+    [
+     "return { ok: true, value };",
+     "return { ok: true, value: String(value) };"
+    ]
+   ],
+   "klar": [
+    [
+     "return Ok(value)",
+     "return Ok(Int.toStr(value))"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "06-case",
+  "task": "06-roman",
+  "class": "case",
+  "note": "subtractive pair CM left out of the table",
+  "edits": {
+   "python": [
+    [
+     "    (900, \"CM\"),\n",
+     ""
+    ]
+   ],
+   "typescript": [
+    [
+     "  Object.freeze({ numeral: \"CM\", value: 900 }),\n",
+     ""
+    ]
+   ],
+   "klar": [
+    [
+     "(900, \"CM\"), ",
+     ""
+    ]
+   ]
+  }
+ },
+ {
+  "id": "06-case-symbol",
+  "task": "06-roman",
+  "class": "case",
+  "note": "symbol M left out of the symbol mapping",
+  "edits": {
+   "python": [
+    [
+     "    \"M\": 1000,\n",
+     ""
+    ]
+   ],
+   "typescript": [
+    [
+     "    case \"M\":\n      return 1000;\n",
+     ""
+    ]
+   ],
+   "klar": [
+    [
+     "    \"M\" => { return 1000 }\n",
+     ""
+    ]
+   ]
+  }
+ },
+ {
+  "id": "06-return",
+  "task": "06-roman",
+  "class": "return",
+  "note": "`return` dropped",
+  "edits": {
+   "python": [
+    [
+     "    return total\n",
+     "    total\n"
+    ]
+   ],
+   "typescript": [
+    [
+     "  return total;\n",
+     "  total;\n"
+    ]
+   ],
+   "klar": [
+    [
+     "  return total\n",
+     "  total\n"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "07-field",
+  "task": "07-invoice",
+  "class": "field",
+  "note": "unit_price_cents misspelled in validation",
+  "edits": {
+   "python": [
+    [
+     "if line[\"unit_price_cents\"] < 0:",
+     "if line[\"unit_price\"] < 0:"
+    ]
+   ],
+   "typescript": [
+    [
+     "if (line.unit_price_cents < 0) {",
+     "if (line.unit_price < 0) {"
+    ]
+   ],
+   "klar": [
+    [
+     "if line.unit_price_cents < 0 {",
+     "if line.unit_price < 0 {"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "07-type",
+  "task": "07-invoice",
+  "class": "type",
+  "note": "gross total as text",
+  "edits": {
+   "python": [
+    [
+     "\"gross_cents\": net_total + vat_total,",
+     "\"gross_cents\": str(net_total + vat_total),"
+    ]
+   ],
+   "typescript": [
+    [
+     "gross_cents: netCents + vatCents",
+     "gross_cents: String(netCents + vatCents)"
+    ]
+   ],
+   "klar": [
+    [
+     "gross_cents: net + vat",
+     "gross_cents: Int.toStr(net + vat)"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "07-case",
+  "task": "07-invoice",
+  "class": "case",
+  "note": "INVALID_PRICE check left out",
+  "edits": {
+   "python": [
+    [
+     "    if line[\"unit_price_cents\"] < 0:\n        return \"INVALID_PRICE\"\n",
+     ""
+    ]
+   ],
+   "typescript": [
+    [
+     "  if (line.unit_price_cents < 0) {\n    return \"INVALID_PRICE\";\n  }\n",
+     ""
+    ]
+   ],
+   "klar": [
+    [
+     "    if line.unit_price_cents < 0 { return Err(InvalidPrice) }\n",
+     ""
+    ]
+   ]
+  }
+ },
+ {
+  "id": "07-numeric",
+  "task": "07-invoice",
+  "class": "numeric",
+  "note": "VAT computed as a fraction and not rounded to whole cents",
+  "edits": {
+   "python": [
+    [
+     "return (net_cents * vat_percent * 2 + 100) // 200",
+     "return (net_cents * vat_percent * 2 + 100) / 200"
+    ]
+   ],
+   "typescript": [
+    [
+     "return Math.floor((netCents * vatPercent * 2 + 100) / 200);",
+     "return (netCents * vatPercent * 2 + 100) / 200;"
+    ]
+   ],
+   "klar": [
+    [
+     "vat = vat + (lineNet * line.vat_percent + 50) / 100",
+     "vat = vat + Dec.fromInt(lineNet * line.vat_percent) * 0.01"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "07-arity",
+  "task": "07-invoice",
+  "class": "arity",
+  "note": "helper called without the VAT percent",
+  "edits": {
+   "python": [
+    [
+     "_round_half_up_vat(line_net, line[\"vat_percent\"])",
+     "_round_half_up_vat(line_net)"
+    ]
+   ],
+   "typescript": [
+    [
+     "lineVatCents(lineNet, line.vat_percent)",
+     "lineVatCents(lineNet)"
+    ]
+   ],
+   "klar": null
+  },
+  "why": {
+   "klar": "the Klar solution computes VAT inline, without a helper function"
+  }
+ },
+ {
+  "id": "07-return",
+  "task": "07-invoice",
+  "class": "return",
+  "note": "`return` dropped",
+  "edits": {
+   "python": [
+    [
+     "        return \"INVALID_VAT\"\n    return None\n",
+     "        return \"INVALID_VAT\"\n"
+    ]
+   ],
+   "typescript": [
+    [
+     "    return \"INVALID_VAT\";\n  }\n  return null;\n",
+     "    return \"INVALID_VAT\";\n  }\n"
+    ]
+   ],
+   "klar": [
+    [
+     "      return Err(InvalidVat)\n",
+     "      Err(InvalidVat)\n"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "08-field",
+  "task": "08-departments",
+  "class": "field",
+  "note": "salary field misspelled in the total",
+  "edits": {
+   "python": [
+    [
+     "\"total_salary\": current[\"total_salary\"] + employee[\"salary\"],",
+     "\"total_salary\": current[\"total_salry\"] + employee[\"salary\"],"
+    ]
+   ],
+   "typescript": [
+    [
+     "totalSalary: current.totalSalary + employee.salary,",
+     "totalSalary: current.totalSalry + employee.salary,"
+    ]
+   ],
+   "klar": [
+    [
+     "total = total + e.salary",
+     "total = total + e.salry"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "08-type",
+  "task": "08-departments",
+  "class": "type",
+  "note": "headcount started as text",
+  "edits": {
+   "python": [
+    [
+     "\"headcount\": 1,",
+     "\"headcount\": \"1\","
+    ]
+   ],
+   "typescript": [
+    [
+     "headcount: 1,",
+     "headcount: \"1\","
+    ]
+   ],
+   "klar": [
+    [
+     "var headcount = 0",
+     "var headcount = \"0\""
+    ]
+   ]
+  }
+ },
+ {
+  "id": "08-case",
+  "task": "08-departments",
+  "class": "case",
+  "note": "salary tie not broken by name",
+  "edits": {
+   "python": [
+    [
+     "    return candidate[\"name\"] < current[\"top_earner\"]",
+     "    return False"
+    ]
+   ],
+   "typescript": [
+    [
+     "  return compareText(employee.name, current.topEarner) < 0;",
+     "  return false;"
+    ]
+   ],
+   "klar": [
+    [
+     "if e.salary > t.salary || (e.salary == t.salary && e.name < t.name) {",
+     "if e.salary > t.salary {"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "08-swap",
+  "task": "08-departments",
+  "class": "swap",
+  "note": "names compared in the wrong order on a tie",
+  "edits": {
+   "python": [
+    [
+     "return candidate[\"name\"] < current[\"top_earner\"]",
+     "return current[\"top_earner\"] < candidate[\"name\"]"
+    ]
+   ],
+   "typescript": [
+    [
+     "compareText(employee.name, current.topEarner) < 0",
+     "compareText(current.topEarner, employee.name) < 0"
+    ]
+   ],
+   "klar": [
+    [
+     "e.name < t.name",
+     "t.name < e.name"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "08-none",
+  "task": "08-departments",
+  "class": "none",
+  "note": "group looked up without handling its absence",
+  "edits": {
+   "python": [
+    [
+     "        if current is None:",
+     "        if department not in stats:"
+    ]
+   ],
+   "typescript": [
+    [
+     "    if (current === undefined) {",
+     "    if (!groups.has(employee.department)) {"
+    ]
+   ],
+   "klar": [
+    [
+     "let best = Option.unwrapOr(option: top, fallback: fallback)",
+     "let best = top"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "08-return",
+  "task": "08-departments",
+  "class": "return",
+  "note": "`return` dropped in the early branch of the comparison",
+  "edits": {
+   "python": [
+    [
+     "        return candidate[\"salary\"] > top_salary",
+     "        candidate[\"salary\"] > top_salary"
+    ]
+   ],
+   "typescript": [
+    [
+     "    return employee.salary > current.topSalary;",
+     "    employee.salary > current.topSalary;"
+    ]
+   ],
+   "klar": null
+  },
+  "why": {
+   "klar": "the Klar solution compares inline, with no early-return helper"
+  }
+ },
+ {
+  "id": "09-case",
+  "task": "09-rle-decode",
+  "class": "case",
+  "note": "repeated letter check left out",
+  "edits": {
+   "python": [
+    [
+     "        if letter == previous_letter:\n            return {\"ok\": False, \"error\": \"INVALID_FORMAT\"}\n",
+     ""
+    ]
+   ],
+   "typescript": [
+    [
+     "    if (letter === previousLetter) {\n      return { ok: false, error: \"INVALID_FORMAT\" };\n    }\n",
+     ""
+    ]
+   ],
+   "klar": [
+    [
+     "  if letter == previous { return Err(InvalidFormat) }\n",
+     ""
+    ]
+   ]
+  }
+ },
+ {
+  "id": "09-type",
+  "task": "09-rle-decode",
+  "class": "type",
+  "note": "count used instead of the repeated text",
+  "edits": {
+   "python": [
+    [
+     "parts.append(letter * count)",
+     "parts.append(count)"
+    ]
+   ],
+   "typescript": [
+    [
+     "parts.push(letter.repeat(count));",
+     "parts.push(count);"
+    ]
+   ],
+   "klar": [
+    [
+     "return Ok(rleRepeat(letter: letter, times: n))",
+     "return Ok(n)"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "09-none",
+  "task": "09-rle-decode",
+  "class": "none",
+  "note": "parse result used without checking for failure",
+  "edits": {
+   "python": [
+    [
+     "        if parsed is None:\n            return {\"ok\": False, \"error\": \"INVALID_FORMAT\"}\n",
+     ""
+    ]
+   ],
+   "typescript": null,
+   "klar": [
+    [
+     "let n = Option.unwrapOr(option: Str.toInt(digits), fallback: 0)",
+     "let n = Str.toInt(digits)"
+    ]
+   ]
+  },
+  "why": {
+   "typescript": "the TypeScript solution validates with one regex first; no value can be absent afterwards"
+  }
+ },
+ {
+  "id": "09-arity",
+  "task": "09-rle-decode",
+  "class": "arity",
+  "note": "argument forgotten",
+  "edits": {
+   "python": [
+    [
+     "_read_count(text, index + 1)",
+     "_read_count(index + 1)"
+    ]
+   ],
+   "typescript": [
+    [
+     "letter.repeat(count)",
+     "letter.repeat()"
+    ]
+   ],
+   "klar": [
+    [
+     "rleGroup(letter: letter, digits: digits, previous: last)",
+     "rleGroup(letter: letter, digits: digits)"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "10-type",
+  "task": "10-version-compare",
+  "class": "type",
+  "note": "result returned as text",
+  "edits": {
+   "python": [
+    [
+     "return {\"ok\": True, \"value\": 0}",
+     "return {\"ok\": True, \"value\": \"0\"}"
+    ]
+   ],
+   "typescript": [
+    [
+     "return { ok: true, value: 0 };",
+     "return { ok: true, value: \"0\" };"
+    ]
+   ],
+   "klar": [
+    [
+     "return Ok(result)",
+     "return Ok(Int.toStr(result))"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "10-swap",
+  "task": "10-version-compare",
+  "class": "swap",
+  "note": "versions parsed into the wrong sides",
+  "edits": {
+   "python": [
+    [
+     "    parts_a = _parse_version(a)\n    parts_b = _parse_version(b)",
+     "    parts_a = _parse_version(b)\n    parts_b = _parse_version(a)"
+    ]
+   ],
+   "typescript": [
+    [
+     "  const left = parseVersion(a);\n  const right = parseVersion(b);",
+     "  const left = parseVersion(b);\n  const right = parseVersion(a);"
+    ]
+   ],
+   "klar": [
+    [
+     "  let xs = numbers(a)\n  let ys = numbers(b)",
+     "  let xs = numbers(b)\n  let ys = numbers(a)"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "10-none",
+  "task": "10-version-compare",
+  "class": "none",
+  "note": "missing part not treated as 0",
+  "edits": {
+   "python": [
+    [
+     "left = parts_a[index] if index < len(parts_a) else 0",
+     "left = parts_a[index]"
+    ]
+   ],
+   "typescript": [
+    [
+     "const leftPart = left[index] ?? 0;",
+     "const leftPart = left[index];"
+    ]
+   ],
+   "klar": [
+    [
+     "return Option.unwrapOr(option: List.get(list: parts, index: index), fallback: 0)",
+     "return List.get(list: parts, index: index)"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "10-numeric",
+  "task": "10-version-compare",
+  "class": "numeric",
+  "note": "part parsed as a fraction",
+  "edits": {
+   "python": [
+    [
+     "return int(text)",
+     "return float(text)"
+    ]
+   ],
+   "typescript": null,
+   "klar": [
+    [
+     "item: Option.unwrapOr(option: Str.toInt(p), fallback: 0)",
+     "item: Option.unwrapOr(option: Str.toDec(p), fallback: 0)"
+    ]
+   ]
+  },
+  "why": {
+   "typescript": "TypeScript has one number type, so integer vs fraction cannot be told apart"
+  }
+ },
+ {
+  "id": "10-return",
+  "task": "10-version-compare",
+  "class": "return",
+  "note": "`return` dropped",
+  "edits": {
+   "python": [
+    [
+     "    return int(text)\n",
+     "    int(text)\n"
+    ]
+   ],
+   "typescript": [
+    [
+     "  return numbers;\n",
+     "  numbers;\n"
+    ]
+   ],
+   "klar": [
+    [
+     "  return ok\n}\n\nfn validVersion",
+     "  ok\n}\n\nfn validVersion"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "10-arity",
+  "task": "10-version-compare",
+  "class": "arity",
+  "note": "max called with one length",
+  "edits": {
+   "python": [
+    [
+     "max(len(parts_a), len(parts_b))",
+     "max(len(parts_a))"
+    ]
+   ],
+   "typescript": [
+    [
+     "Math.max(left.length, right.length)",
+     "Math.max(left.length)"
+    ]
+   ],
+   "klar": [
+    [
+     "Int.max(a: List.len(xs), b: List.len(ys))",
+     "Int.max(List.len(xs))"
+    ]
+   ]
+  }
+ }
+]

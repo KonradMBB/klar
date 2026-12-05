@@ -1,0 +1,15 @@
+type Account = { id: Str, balance_cents: Int }
+
+type TransferError =
+  | InvalidAmount
+  | SameAccount
+  | InsufficientFunds
+
+fn transfer(source: Account, target: Account, amountCents: Int) -> Result<(Account, Account), TransferError> {
+  if amountCents <= 0 { return Err(InvalidAmount) }
+  if source.id == target.id { return Err(SameAccount) }
+  if source.balance_cents < amountCents { return Err(InsufficientFunds) }
+  let newSource = { ...source, balance_cents: source.balance_cents - amountCents }
+  let newTarget = { ...target, balance_cents: target.balance_cents + amountCents }
+  return Ok((newSource, newTarget))
+}

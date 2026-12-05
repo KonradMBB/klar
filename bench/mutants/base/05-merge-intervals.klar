@@ -1,0 +1,29 @@
+type IntervalError = | InvalidInterval
+
+fn mergeIntervals(intervals: List<(Int, Int)>) -> Result<List<(Int, Int)>, IntervalError> {
+  for p in intervals {
+    if p.0 > p.1 { return Err(InvalidInterval) }
+  }
+  let sorted = List.sortBy(list: intervals, key: fn(p: (Int, Int)) -> Int { return p.0 })
+  var result: List<(Int, Int)> = []
+  var hasCur: Bool = false
+  var curStart: Int = 0
+  var curEnd: Int = 0
+  for p in sorted {
+    if !hasCur {
+      curStart = p.0
+      curEnd = p.1
+      hasCur = true
+    } else if p.0 <= curEnd {
+      if p.1 > curEnd { curEnd = p.1 }
+    } else {
+      result = List.push(list: result, item: (curStart, curEnd))
+      curStart = p.0
+      curEnd = p.1
+    }
+  }
+  if hasCur {
+    result = List.push(list: result, item: (curStart, curEnd))
+  }
+  return Ok(result)
+}
