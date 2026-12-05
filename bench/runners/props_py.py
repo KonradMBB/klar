@@ -5,10 +5,11 @@ import json
 import sys
 import traceback
 
-from hypothesis import settings
+from hypothesis import HealthCheck, settings
 
 # repeatable: the same inputs every run, like the Klar fuzzer's fixed seed
-settings.register_profile("bench", derandomize=True, max_examples=300, deadline=None, print_blob=False)
+settings.register_profile("bench", derandomize=True, max_examples=300, deadline=None, print_blob=False,
+                           suppress_health_check=list(HealthCheck))  # like the Klar fuzzer: too many discarded inputs is not a failure
 settings.load_profile("bench")
 
 directory, module = sys.argv[1], sys.argv[2]

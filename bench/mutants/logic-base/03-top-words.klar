@@ -1,0 +1,57 @@
+type WordCount = { word: Str, count: Int }
+
+fn isAsciiLetter(c: Str) -> Bool {
+  return (c >= "a" && c <= "z") || (c >= "A" && c <= "Z")
+}
+
+fn addWord(counts: Map<Str, Int>, word: Str) -> Map<Str, Int> {
+  let previous = Option.unwrapOr(option: Map.get(map: counts, key: word), fallback: 0)
+  return Map.set(map: counts, key: word, value: previous + 1)
+}
+
+fn countWords(text: Str) -> Map<Str, Int> {
+  var counts: Map<Str, Int> = Map.empty()
+  var current = ""
+  for c in Str.chars(text) {
+    if isAsciiLetter(c) {
+      current = current + Str.lower(c)
+    } else {
+      if current != "" {
+        counts = addWord(counts: counts, word: current)
+        current = ""
+      }
+    }
+  }
+  if current != "" {
+    counts = addWord(counts: counts, word: current)
+  }
+  return counts
+}
+
+fn topWords(text: Str, n: Int) -> List<WordCount>
+  requires n >= 0
+  ensures r => List.len(r) <= n
+{
+  let counts = countWords(text)
+  var entries: List<WordCount> = []
+  for word in Map.keys(counts) {
+    let count = Option.unwrapOr(option: Map.get(map: counts, key: word), fallback: 0)
+    entries = List.push(list: entries, item: { word: word, count: count })
+  }
+  let sorted = List.sortBy(list: entries, key: fn(w: WordCount) -> Int { return 0 - w.count })
+  var result: List<WordCount> = []
+  var taken = 0
+  for w in sorted {
+    if taken < n {
+      result = List.push(list: result, item: w)
+      taken = taken + 1
+    }
+  }
+  return result
+}
+
+examples topWords {
+  topWords(text: "the cat and the hat", n: 2) == [{ word: "the", count: 2 }, { word: "and", count: 1 }]
+  topWords(text: "Go go GO! stop.", n: 5) == [{ word: "go", count: 3 }, { word: "stop", count: 1 }]
+  topWords(text: "", n: 3) == []
+}

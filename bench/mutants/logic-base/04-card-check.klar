@@ -1,0 +1,48 @@
+fn isDigit(c: Str) -> Bool {
+  return Str.len(c) == 1 && c >= "0" && c <= "9"
+}
+
+fn digitValue(c: Str) -> Int
+  requires isDigit(c)
+  ensures r => r >= 0 && r <= 9
+{
+  return Option.unwrapOr(option: Str.toInt(c), fallback: 0)
+}
+
+fn doubleDigit(d: Int) -> Int
+  requires d >= 0 && d <= 9
+  ensures r => r >= 0 && r <= 9
+{
+  let x = d * 2
+  if x > 9 { return x - 9 }
+  return x
+}
+
+fn isValidCard(number: Str) -> Bool {
+  var digits: List<Int> = []
+  for c in Str.chars(number) {
+    if c != " " {
+      if !isDigit(c) { return false }
+      digits = List.push(list: digits, item: digitValue(c))
+    }
+  }
+  let n = List.len(digits)
+  if n < 12 || n > 19 { return false }
+  let rev = List.reverse(digits)
+  var total = 0
+  for k in List.range(from: 0, to: n) {
+    let d = Option.unwrapOr(option: List.get(list: rev, index: k), fallback: 0)
+    if k % 2 == 1 {
+      total = total + doubleDigit(d)
+    } else {
+      total = total + d
+    }
+  }
+  return (total % 10) == 0
+}
+
+examples isValidCard {
+  isValidCard("4539 1488 0343 6467") == true
+  isValidCard("4539 1488 0343 6468") == false
+  isValidCard("1234-5678-9012") == false
+}

@@ -1,0 +1,29 @@
+type Account = { id: Str, balance_cents: Int }
+
+type TransferError =
+  | InvalidAmount
+  | SameAccount
+  | InsufficientFunds
+
+fn transfer(source: Account, target: Account, amountCents: Int) -> Result<(Account, Account), TransferError>
+  requires source.balance_cents >= 0
+  requires target.balance_cents >= 0
+  ensures Ok(r) => r.0.balance_cents + r.1.balance_cents == source.balance_cents + target.balance_cents
+  ensures Ok(r) => r.0.balance_cents == source.balance_cents - amountCents
+  ensures Ok(r) => r.1.balance_cents == target.balance_cents + amountCents
+  ensures Ok(r) => r.0.id == source.id && r.1.id == target.id
+{
+  if amountCents <= 0 { return Err(InvalidAmount) }
+  if source.id == target.id { return Err(SameAccount) }
+  if source.balance_cents < amountCents { return Err(InsufficientFunds) }
+  return Ok(({ ...source, balance_cents: source.balance_cents - amountCents }, { ...target, balance_cents: target.balance_cents + amountCents }))
+}
+
+examples transfer {
+  transfer(source: { id: "a", balance_cents: 100 }, target: { id: "b", balance_cents: 0 }, amountCents: 30)
+    == Ok(({ id: "a", balance_cents: 70 }, { id: "b", balance_cents: 30 }))
+  transfer(source: { id: "a", balance_cents: 10 }, target: { id: "b", balance_cents: 0 }, amountCents: 30)
+    == Err(InsufficientFunds)
+  transfer(source: { id: "a", balance_cents: 10 }, target: { id: "a", balance_cents: 10 }, amountCents: 5)
+    == Err(SameAccount)
+}

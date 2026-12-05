@@ -1,0 +1,101 @@
+type RomanError = | InvalidNumeral
+
+fn symbolValue(c: Str) -> Option<Int> {
+  match c {
+    "I" => { return Some(1) }
+    "V" => { return Some(5) }
+    "X" => { return Some(10) }
+    "L" => { return Some(50) }
+    "C" => { return Some(100) }
+    "D" => { return Some(500) }
+    "M" => { return Some(1000) }
+    _ => { return None }
+  }
+}
+
+fn valuesOf(text: Str) -> Option<List<Int>> {
+  var out: List<Int> = []
+  for c in Str.chars(text) {
+    match symbolValue(c) {
+      Some(v) => { out = List.push(list: out, item: v) }
+      None => { return None }
+    }
+  }
+  return Some(out)
+}
+
+fn valueAt(vals: List<Int>, index: Int) -> Int {
+  match List.get(list: vals, index: index) {
+    Some(v) => { return v }
+    None => { return 0 }
+  }
+}
+
+fn sumValues(vals: List<Int>) -> Int {
+  var total = 0
+  for i in List.range(from: 0, to: List.len(vals)) {
+    let cur = valueAt(vals: vals, index: i)
+    let nxt = valueAt(vals: vals, index: i + 1)
+    if cur < nxt {
+      total = total - cur
+    } else {
+      total = total + cur
+    }
+  }
+  return total
+}
+
+fn repeatStr(text: Str, times: Int) -> Str
+  requires times >= 0
+  ensures r => Str.len(r) == Str.len(text) * times
+{
+  var out = ""
+  for i in List.range(from: 0, to: times) {
+    out = out + text
+  }
+  return out
+}
+
+fn digitRoman(d: Int, one: Str, five: Str, ten: Str) -> Str
+  requires d >= 0 && d <= 9
+{
+  if d == 0 { return "" }
+  if d <= 3 { return repeatStr(text: one, times: d) }
+  if d == 4 { return one + five }
+  if d <= 8 { return five + repeatStr(text: one, times: d - 5) }
+  return one + ten
+}
+
+fn intToRoman(n: Int) -> Str
+  requires n >= 1 && n <= 3999
+{
+  let thousands = n / 1000
+  let hundreds = (n % 1000) / 100
+  let tens = (n % 100) / 10
+  let ones = n % 10
+  return repeatStr(text: "M", times: thousands) + digitRoman(d: hundreds, one: "C", five: "D", ten: "M") + digitRoman(d: tens, one: "X", five: "L", ten: "C") + digitRoman(d: ones, one: "I", five: "V", ten: "X")
+}
+
+fn checkedValue(text: Str, n: Int) -> Result<Int, RomanError> {
+  if n < 1 || n > 3999 { return Err(InvalidNumeral) }
+  if intToRoman(n) != text { return Err(InvalidNumeral) }
+  return Ok(n)
+}
+
+fn romanToInt(text: Str) -> Result<Int, RomanError>
+  ensures Ok(n) => n >= 1 && n <= 3999 && intToRoman(n) == text
+{
+  match valuesOf(text) {
+    Some(vals) => { return checkedValue(text: text, n: sumValues(vals)) }
+    None => { return Err(InvalidNumeral) }
+  }
+}
+
+examples romanToInt {
+  romanToInt("XIV") == Ok(14)
+  romanToInt("MCMXCIV") == Ok(1994)
+  romanToInt("IIII") == Err(InvalidNumeral)
+  romanToInt("") == Err(InvalidNumeral)
+  romanToInt("VX") == Err(InvalidNumeral)
+  romanToInt("MMMM") == Err(InvalidNumeral)
+}

@@ -1,0 +1,78 @@
+type DurationError =
+  | InvalidFormat
+  | OutOfRange
+
+// Returns 0, 1 or 2 for "h", "m" or "s" and -1 for any other text.
+fn unitRank(c: Str) -> Int
+  ensures r => r >= -1 && r <= 2
+{
+  if c == "h" { return 0 }
+  if c == "m" { return 1 }
+  if c == "s" { return 2 }
+  return -1
+}
+
+// True when c is exactly one ASCII digit.
+fn isDigit(c: Str) -> Bool
+  ensures r => r == (Str.len(c) == 1 && Str.contains(text: "0123456789", part: c))
+{
+  return Str.len(c) == 1 && Str.contains(text: "0123456789", part: c)
+}
+
+fn parseDuration(text: Str) -> Result<Int, DurationError>
+  ensures Ok(s) => s >= 0
+{
+  var hours = 0
+  var minutes = 0
+  var seconds = 0
+  var hasHours = false
+  var hasMinutes = false
+  var digits = ""
+  var lastRank = -1
+
+  for c in Str.chars(text) {
+    let rank = unitRank(c)
+    if rank >= 0 {
+      if Str.len(digits) == 0 { return Err(InvalidFormat) }
+      if Str.len(digits) > 1 && Str.startsWith(text: digits, prefix: "0") { return Err(InvalidFormat) }
+      if rank <= lastRank { return Err(InvalidFormat) }
+      let value = Option.unwrapOr(option: Str.toInt(digits), fallback: 0)
+      if rank == 0 {
+        hours = value
+        hasHours = true
+      } else if rank == 1 {
+        minutes = value
+        hasMinutes = true
+      } else {
+        seconds = value
+      }
+      lastRank = rank
+      digits = ""
+    } else if isDigit(c) {
+      digits = digits + c
+    } else {
+      return Err(InvalidFormat)
+    }
+  }
+
+  if Str.len(digits) > 0 { return Err(InvalidFormat) }
+  if lastRank == -1 { return Err(InvalidFormat) }
+
+  if hasHours && minutes > 59 { return Err(OutOfRange) }
+  if (hasHours || hasMinutes) && seconds > 59 { return Err(OutOfRange) }
+
+  return Ok(hours * 3600 + minutes * 60 + seconds)
+}
+
+examples parseDuration {
+  parseDuration("1h30m15s") == Ok(5415)
+  parseDuration("90m") == Ok(5400)
+  parseDuration("3600s") == Ok(3600)
+  parseDuration("0s") == Ok(0)
+  parseDuration("1h75m") == Err(OutOfRange)
+  parseDuration("1m60s") == Err(OutOfRange)
+  parseDuration("15s1h") == Err(InvalidFormat)
+  parseDuration("05s") == Err(InvalidFormat)
+  parseDuration("") == Err(InvalidFormat)
+  parseDuration("1.5h") == Err(InvalidFormat)
+}

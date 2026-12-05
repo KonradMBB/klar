@@ -1,0 +1,60 @@
+type Line = { name: Str, unit_price_cents: Int, quantity: Int, vat_percent: Int }
+
+type Totals = { net_cents: Int, vat_cents: Int, gross_cents: Int }
+
+type InvoiceError =
+  | EmptyInvoice
+  | InvalidQuantity
+  | InvalidPrice
+  | InvalidVat
+
+fn isVatRate(percent: Int) -> Bool {
+  return percent == 0 || percent == 5 || percent == 8 || percent == 23
+}
+
+fn lineError(line: Line) -> Option<InvoiceError> {
+  if line.quantity < 1 { return Some(InvalidQuantity) }
+  if line.unit_price_cents < 0 { return Some(InvalidPrice) }
+  if !isVatRate(line.vat_percent) { return Some(InvalidVat) }
+  return None
+}
+
+fn lineVat(net: Int, vatPercent: Int) -> Int
+  requires net >= 0
+  requires vatPercent >= 0
+  ensures r => r * 100 >= net * vatPercent - 50 && r * 100 <= net * vatPercent + 50
+{
+  return (net * vatPercent + 50) / 100
+}
+
+fn invoiceTotals(lines: List<Line>) -> Result<Totals, InvoiceError>
+  ensures Ok(t) => t.gross_cents == t.net_cents + t.vat_cents && t.vat_cents >= 0
+{
+  if List.len(lines) == 0 { return Err(EmptyInvoice) }
+  var firstError: Option<InvoiceError> = None
+  for line in lines {
+    if firstError == None {
+      firstError = lineError(line)
+    }
+  }
+  match firstError {
+    Some(e) => { return Err(e) }
+    None => { let _ = 0 }
+  }
+  var net = 0
+  var vat = 0
+  for line in lines {
+    let lineNet = line.unit_price_cents * line.quantity
+    net = net + lineNet
+    vat = vat + lineVat(net: lineNet, vatPercent: line.vat_percent)
+  }
+  let totals: Totals = { net_cents: net, vat_cents: vat, gross_cents: net + vat }
+  return Ok(totals)
+}
+
+examples invoiceTotals {
+  invoiceTotals([{ name: "pen", unit_price_cents: 250, quantity: 4, vat_percent: 23 }])
+    == Ok({ net_cents: 1000, vat_cents: 230, gross_cents: 1230 })
+  invoiceTotals([]) == Err(EmptyInvoice)
+  invoiceTotals([{ name: "x", unit_price_cents: 100, quantity: 1, vat_percent: 7 }]) == Err(InvalidVat)
+}

@@ -1,0 +1,70 @@
+type VersionError = | InvalidVersion
+
+fn isDigitChar(c: Str) -> Bool {
+  return "0" <= c && c <= "9"
+}
+
+fn isDigits(text: Str) -> Bool {
+  var ok = true
+  for c in Str.chars(text) {
+    if !isDigitChar(c) { ok = false }
+  }
+  return ok
+}
+
+fn isValidPart(part: Str) -> Bool
+  ensures r => r == false || Str.len(part) <= 9
+{
+  if Str.len(part) == 0 { return false }
+  if !isDigits(part) { return false }
+  if Str.len(part) > 1 && Str.startsWith(text: part, prefix: "0") { return false }
+  // no leading zeros and at most 9 digits means the value is below one billion
+  return Str.len(part) <= 9
+}
+
+fn isValidVersion(text: Str) -> Bool {
+  for p in Str.split(text: text, sep: ".") {
+    if !isValidPart(p) { return false }
+  }
+  return true
+}
+
+fn parseParts(text: Str) -> List<Int>
+  ensures r => List.len(r) == List.len(Str.split(text: text, sep: "."))
+{
+  var out: List<Int> = []
+  for p in Str.split(text: text, sep: ".") {
+    out = List.push(list: out, item: Option.unwrapOr(option: Str.toInt(p), fallback: 0))
+  }
+  return out
+}
+
+fn partAt(parts: List<Int>, index: Int) -> Int
+  requires index >= 0
+{
+  return Option.unwrapOr(option: List.get(list: parts, index: index), fallback: 0)
+}
+
+fn compareParsed(a: List<Int>, b: List<Int>) -> Int
+  ensures r => r == -1 || r == 0 || r == 1
+{
+  var result = 0
+  let count = Int.max(a: List.len(a), b: List.len(b))
+  for i in List.range(from: 0, to: count) {
+    if result == 0 {
+      let x = partAt(parts: a, index: i)
+      let y = partAt(parts: b, index: i)
+      if x < y { result = -1 }
+      if x > y { result = 1 }
+    }
+  }
+  return result
+}
+
+fn compareVersions(a: Str, b: Str) -> Result<Int, VersionError>
+  ensures Ok(r) => r == -1 || r == 0 || r == 1
+{
+  if !isValidVersion(a) { return Err(InvalidVersion) }
+  if !isValidVersion(b) { return Err(InvalidVersion) }
+  return Ok(compareParsed(a: parseParts(a), b: parseParts(b)))
+}

@@ -1,0 +1,66 @@
+type RleError = | InvalidFormat
+
+fn repeatChar(c: Str, n: Int) -> Str
+  requires Str.len(c) == 1
+  requires n >= 1
+  ensures r => Str.len(r) == n
+{
+  var out = ""
+  for i in List.range(from: 0, to: n) {
+    out = out + c
+  }
+  return out
+}
+
+fn groupText(letter: Str, count: Int, prev: Str) -> Result<Str, RleError>
+  requires Str.len(letter) == 1
+  requires count >= 0
+  ensures Ok(s) => Str.len(s) >= 1
+{
+  if count == 1 { return Err(InvalidFormat) }
+  if letter == prev { return Err(InvalidFormat) }
+  if count == 0 { return Ok(letter) }
+  return Ok(repeatChar(c: letter, n: count))
+}
+
+fn rleDecode(text: Str) -> Result<Str, RleError>
+  ensures Ok(s) => Str.len(s) >= Str.len(text)
+{
+  var out = ""
+  var letter = ""
+  var count = 0
+  var prev = ""
+  for c in Str.chars(text) {
+    if c >= "a" && c <= "z" {
+      if letter != "" {
+        let piece = groupText(letter: letter, count: count, prev: prev)?
+        out = out + piece
+        prev = letter
+      }
+      letter = c
+      count = 0
+    } else if c >= "0" && c <= "9" {
+      if letter == "" { return Err(InvalidFormat) }
+      if count == 0 && c == "0" { return Err(InvalidFormat) }
+      count = count * 10 + Option.unwrapOr(option: Str.toInt(c), fallback: 0)
+    } else {
+      return Err(InvalidFormat)
+    }
+  }
+  if letter != "" {
+    let piece = groupText(letter: letter, count: count, prev: prev)?
+    out = out + piece
+  }
+  return Ok(out)
+}
+
+examples rleDecode {
+  rleDecode("a3bc2") == Ok("aaabcc")
+  rleDecode("") == Ok("")
+  rleDecode("a2a") == Err(InvalidFormat)
+  rleDecode("aa") == Err(InvalidFormat)
+  rleDecode("a1") == Err(InvalidFormat)
+  rleDecode("a01") == Err(InvalidFormat)
+  rleDecode("A2") == Err(InvalidFormat)
+  rleDecode("2a") == Err(InvalidFormat)
+}

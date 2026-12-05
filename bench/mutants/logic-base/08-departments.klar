@@ -1,0 +1,53 @@
+type Employee = { name: Str, department: Str, salary: Int }
+
+type DepartmentStats = { department: Str, headcount: Int, total_salary: Int, top_earner: Str }
+
+// Internal accumulator for one department while scanning the input.
+type Acc = { headcount: Int, total_salary: Int, top_salary: Int, top_earner: Str }
+
+// The contract only states what holds for every accumulator, including
+// arbitrary ones the compiler generates, so it does not assume headcount >= 1.
+fn addEmployee(acc: Option<Acc>, employee: Employee) -> Acc
+  ensures r => r.top_salary >= employee.salary
+{
+  match acc {
+    None => {
+      return { headcount: 1, total_salary: employee.salary, top_salary: employee.salary, top_earner: employee.name }
+    }
+    Some(a) => {
+      if employee.salary > a.top_salary {
+        return { headcount: a.headcount + 1, total_salary: a.total_salary + employee.salary, top_salary: employee.salary, top_earner: employee.name }
+      }
+      if employee.salary == a.top_salary && employee.name < a.top_earner {
+        return { headcount: a.headcount + 1, total_salary: a.total_salary + employee.salary, top_salary: a.top_salary, top_earner: employee.name }
+      }
+      return { headcount: a.headcount + 1, total_salary: a.total_salary + employee.salary, top_salary: a.top_salary, top_earner: a.top_earner }
+    }
+  }
+}
+
+pub fn departmentSummary(employees: List<Employee>) -> List<DepartmentStats>
+  ensures r => List.len(r) <= List.len(employees)
+{
+  var accs: Map<Str, Acc> = Map.empty()
+  for e in employees {
+    accs = Map.set(map: accs, key: e.department, value: addEmployee(acc: Map.get(map: accs, key: e.department), employee: e))
+  }
+  var result: List<DepartmentStats> = []
+  // Map.keys is sorted ascending, which gives the required department order.
+  for d in Map.keys(accs) {
+    match Map.get(map: accs, key: d) {
+      Some(a) => {
+        result = List.push(list: result, item: { department: d, headcount: a.headcount, total_salary: a.total_salary, top_earner: a.top_earner })
+      }
+      _ => { }
+    }
+  }
+  return result
+}
+
+examples departmentSummary {
+  departmentSummary([{ name: "Ann", department: "IT", salary: 9000 }, { name: "Bob", department: "HR", salary: 5000 }, { name: "Cid", department: "IT", salary: 7000 }])
+    == [{ department: "HR", headcount: 1, total_salary: 5000, top_earner: "Bob" }, { department: "IT", headcount: 2, total_salary: 16000, top_earner: "Ann" }]
+  departmentSummary([]) == []
+}
