@@ -1,0 +1,25 @@
+type SampleError = | InvalidK
+
+fn sample(items: List<Str>, k: Int) -> Result<List<Str>, SampleError>
+  uses [Random]
+{
+  let n = List.len(items)
+  if k < 0 { return Err(InvalidK) }
+  if k > n { return Err(InvalidK) }
+  var a = items
+  var chosen: List<Str> = []
+  for s in List.range(from: 0, to: k) {
+    let i = n - 1 - s
+    let j = Random.int(from: 0, to: i)
+    let cur = a
+    let x = Option.unwrapOr(option: List.get(list: cur, index: i), fallback: "")
+    let y = Option.unwrapOr(option: List.get(list: cur, index: j), fallback: "")
+    a = List.map(list: List.range(from: 0, to: n), f: fn(p: Int) -> Str {
+      if p == i { return y }
+      if p == j { return x }
+      return Option.unwrapOr(option: List.get(list: cur, index: p), fallback: "")
+    })
+    chosen = List.push(list: chosen, item: y)
+  }
+  return Ok(chosen)
+}

@@ -50,7 +50,7 @@ node compiler/test/run.ts
 node compiler/klarc.ts run bench/tasks/01-transfer/ref.klar transfer '{"id":"a","balance_cents":100}' '{"id":"b","balance_cents":0}' 30
 ```
 
-Wariant `klar` w benchmarku obejmuje zadania 01–10.
+Wariant `klar` w benchmarku obejmuje zadania 01–10 i 21–30 (z efektami).
 
 Podrzucone błędy (ten sam błąd w Pythonie, TS i Klar; kto go łapie: kompilator, testy czy nikt):
 

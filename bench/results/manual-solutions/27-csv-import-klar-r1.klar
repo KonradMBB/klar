@@ -1,0 +1,193 @@
+type ImportStats = { imported: Int, rejected: Int }
+
+type ImportError =
+  | NoInput
+  | BadHeader
+
+type Row = { id: Int, name: Str, email: Str, cents: Int }
+
+fn importCsv() -> Result<ImportStats, ImportError>
+  uses [Fs.read("input.csv"), Fs.write("clean.csv"), Fs.write("errors.csv")]
+{
+  let content = readInput()?
+  let lines = Str.split(text: content, sep: "\n")
+  let headerLine = stripCr(strAt(items: lines, index: 0))
+  if headerLine != "id,name,email,amount" { return Err(BadHeader) }
+  var rows: List<Row> = []
+  var errors: List<Str> = []
+  var ids: List<Int> = []
+  for i in List.range(from: 1, to: List.len(list: lines)) {
+    let raw = stripCr(strAt(items: lines, index: i))
+    if raw != "" {
+      match checkLine(line: raw, seen: ids) {
+        Ok(row) => {
+          rows = List.push(list: rows, item: row)
+          ids = List.push(list: ids, item: row.id)
+        }
+        Err(code) => {
+          errors = List.push(list: errors, item: Int.toStr(i + 1) + "," + code)
+        }
+      }
+    }
+  }
+  let ordered = List.sortBy(list: rows, key: fn(r: Row) -> Int { return r.id })
+  var cleanText = "id,name,email,amount_cents\n"
+  for r in ordered {
+    cleanText = cleanText + Int.toStr(r.id) + "," + quoteField(r.name) + "," + r.email + "," + Int.toStr(r.cents) + "\n"
+  }
+  var errorText = "line,error\n"
+  for e in errors {
+    errorText = errorText + e + "\n"
+  }
+  let _ = Fs.writeText(path: "clean.csv", text: cleanText)
+  let _ = Fs.writeText(path: "errors.csv", text: errorText)
+  return Ok({ imported: List.len(list: rows), rejected: List.len(list: errors) })
+}
+
+fn readInput() -> Result<Str, ImportError>
+  uses [Fs.read("input.csv")]
+{
+  var result: Result<Str, ImportError> = Err(NoInput)
+  match Fs.readText("input.csv") {
+    Ok(text) => { result = Ok(text) }
+    Err(_) => { result = Err(NoInput) }
+  }
+  return result
+}
+
+fn strAt(items: List<Str>, index: Int) -> Str {
+  return Option.unwrapOr(option: List.get(list: items, index: index), fallback: "")
+}
+
+fn stripCr(line: Str) -> Str {
+  let n = Str.len(line)
+  if n > 0 && Str.slice(text: line, from: n - 1, to: n) == "\r" {
+    return Str.slice(text: line, from: 0, to: n - 1)
+  }
+  return line
+}
+
+// Splits one line into fields. Returns Err("BAD_ROW") on a broken quote.
+fn parseFields(line: Str) -> Result<List<Str>, Str> {
+  // state: 0 field start, 1 unquoted, 2 inside quotes, 3 just after closing quote, 4 broken
+  var state = 0
+  var cur = ""
+  var fields: List<Str> = []
+  for c in Str.chars(line) {
+    if state == 0 {
+      if c == "\"" {
+        state = 2
+      } else if c == "," {
+        fields = List.push(list: fields, item: cur)
+        cur = ""
+      } else {
+        cur = c
+        state = 1
+      }
+    } else if state == 1 {
+      if c == "," {
+        fields = List.push(list: fields, item: cur)
+        cur = ""
+        state = 0
+      } else {
+        cur = cur + c
+      }
+    } else if state == 2 {
+      if c == "\"" {
+        state = 3
+      } else {
+        cur = cur + c
+      }
+    } else if state == 3 {
+      if c == "\"" {
+        cur = cur + "\""
+        state = 2
+      } else if c == "," {
+        fields = List.push(list: fields, item: cur)
+        cur = ""
+        state = 0
+      } else {
+        state = 4
+      }
+    }
+  }
+  if state == 2 || state == 4 { return Err("BAD_ROW") }
+  fields = List.push(list: fields, item: cur)
+  return Ok(fields)
+}
+
+fn checkLine(line: Str, seen: List<Int>) -> Result<Row, Str> {
+  let fields = parseFields(line)?
+  if List.len(list: fields) != 4 { return Err("BAD_ROW") }
+  let idText = strAt(items: fields, index: 0)
+  if !isValidId(idText) { return Err("BAD_ID") }
+  let id = Option.unwrapOr(option: Str.toInt(text: idText), fallback: 0)
+  if List.contains(list: seen, item: id) { return Err("DUPLICATE_ID") }
+  let name = Str.trim(text: strAt(items: fields, index: 1))
+  if Str.len(text: name) == 0 { return Err("BAD_NAME") }
+  let email = strAt(items: fields, index: 2)
+  if !isValidEmail(email) { return Err("BAD_EMAIL") }
+  let amount = strAt(items: fields, index: 3)
+  if !isValidAmount(amount) { return Err("BAD_AMOUNT") }
+  let row: Row = { id: id, name: name, email: email, cents: toCents(amount) }
+  return Ok(row)
+}
+
+fn isDigits(text: Str) -> Bool {
+  if Str.len(text: text) == 0 { return false }
+  for c in Str.chars(text: text) {
+    if !Str.contains(text: "0123456789", part: c) { return false }
+  }
+  return true
+}
+
+fn isValidId(text: Str) -> Bool {
+  if !isDigits(text) { return false }
+  return Str.slice(text: text, from: 0, to: 1) != "0"
+}
+
+fn isWhole(text: Str) -> Bool {
+  if !isDigits(text) { return false }
+  if text == "0" { return true }
+  return Str.slice(text: text, from: 0, to: 1) != "0"
+}
+
+fn isValidAmount(text: Str) -> Bool {
+  let parts = Str.split(text: text, sep: ".")
+  if !isWhole(strAt(items: parts, index: 0)) { return false }
+  if List.len(list: parts) == 1 { return true }
+  if List.len(list: parts) == 2 {
+    let frac = strAt(items: parts, index: 1)
+    return Str.len(text: frac) == 2 && isDigits(frac)
+  }
+  return false
+}
+
+fn toCents(amount: Str) -> Int {
+  let parts = Str.split(text: amount, sep: ".")
+  let whole = Option.unwrapOr(option: Str.toInt(text: strAt(items: parts, index: 0)), fallback: 0)
+  if List.len(list: parts) == 1 { return whole * 100 }
+  let frac = strAt(items: parts, index: 1)
+  let tens = Option.unwrapOr(option: Str.toInt(text: Str.slice(text: frac, from: 0, to: 1)), fallback: 0)
+  let ones = Option.unwrapOr(option: Str.toInt(text: Str.slice(text: frac, from: 1, to: 2)), fallback: 0)
+  return whole * 100 + tens * 10 + ones
+}
+
+fn isValidEmail(email: Str) -> Bool {
+  if Str.contains(text: email, part: " ") { return false }
+  let parts = Str.split(text: email, sep: "@")
+  if List.len(list: parts) != 2 { return false }
+  if Str.len(text: strAt(items: parts, index: 0)) == 0 { return false }
+  let domain = strAt(items: parts, index: 1)
+  if Str.len(text: domain) < 3 { return false }
+  let last = Str.len(text: domain) - 1
+  for i in List.range(from: 1, to: last) {
+    if Str.slice(text: domain, from: i, to: i + 1) == "." { return true }
+  }
+  return false
+}
+
+fn quoteField(name: Str) -> Str {
+  if !Str.contains(text: name, part: ",") && !Str.contains(text: name, part: "\"") { return name }
+  return "\"" + Str.join(parts: Str.split(text: name, sep: "\""), sep: "\"\"") + "\""
+}

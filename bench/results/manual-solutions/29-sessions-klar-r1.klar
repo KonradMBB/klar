@@ -1,0 +1,113 @@
+type Counts = { active: Int, expired: Int }
+
+type SessionError =
+  | NoFile
+  | BadFile
+
+type Session = { id: Str, user: Str, lastSeenMs: Int }
+
+fn fieldOf(fields: List<(Str, Json)>, key: Str) -> Option<Json> {
+  for f in fields {
+    if f.0 == key { return Some(f.1) }
+  }
+  return None
+}
+
+fn strField(fields: List<(Str, Json)>, key: Str) -> Option<Str> {
+  match fieldOf(fields: fields, key: key) {
+    Some(JStr(s)) => { return Some(s) }
+    _ => { return None }
+  }
+}
+
+fn intField(fields: List<(Str, Json)>, key: Str) -> Option<Int> {
+  match fieldOf(fields: fields, key: key) {
+    Some(JInt(n)) => { return Some(n) }
+    _ => { return None }
+  }
+}
+
+fn sessionFrom(item: Json) -> Option<Session> {
+  match item {
+    JObj(fields) => {
+      if List.len(fields) != 3 { return None }
+      match strField(fields: fields, key: "id") {
+        Some(id) => {
+          match strField(fields: fields, key: "user") {
+            Some(user) => {
+              match intField(fields: fields, key: "last_seen_ms") {
+                Some(ms) => { return Some({ id: id, user: user, lastSeenMs: ms }) }
+                None => { return None }
+              }
+            }
+            None => { return None }
+          }
+        }
+        None => { return None }
+      }
+    }
+    _ => { return None }
+  }
+}
+
+fn parseSessions(text: Str) -> Result<List<Session>, SessionError> {
+  match Json.parse(text) {
+    Some(JList(items)) => {
+      var out: List<Session> = []
+      for item in items {
+        match sessionFrom(item) {
+          Some(s) => { out = List.push(list: out, item: s) }
+          None => { return Err(BadFile) }
+        }
+      }
+      return Ok(out)
+    }
+    _ => { return Err(BadFile) }
+  }
+}
+
+fn loadSessions() -> Result<List<Session>, SessionError>
+  uses [Fs.read("sessions.json")]
+{
+  match Fs.readText("sessions.json") {
+    Ok(text) => { return parseSessions(text) }
+    Err(NotFound) => { return Err(NoFile) }
+    Err(_) => { return Err(BadFile) }
+  }
+}
+
+fn sessionJson(s: Session) -> Json {
+  return JObj([("id", JStr(s.id)), ("user", JStr(s.user)), ("last_seen_ms", JInt(s.lastSeenMs))])
+}
+
+fn expireSessions(maxIdleMs: Int) -> Result<Counts, SessionError>
+  uses [Fs.read("sessions.json"), Fs.write("sessions.json"), Fs.write("expired.log"), Clock]
+{
+  var sessions: List<Session> = []
+  match loadSessions() {
+    Ok(list) => { sessions = list }
+    Err(e) => { return Err(e) }
+  }
+  let now = Clock.now()
+  var kept: List<Json> = []
+  var expiredLines: List<Str> = []
+  for s in sessions {
+    if now - s.lastSeenMs > maxIdleMs {
+      expiredLines = List.push(list: expiredLines, item: s.id + " " + s.user)
+    } else {
+      kept = List.push(list: kept, item: sessionJson(s))
+    }
+  }
+  let out = Json.write(value: JList(kept), indent: 2) + "\n"
+  match Fs.writeText(path: "sessions.json", text: out) {
+    Ok(_) => { let _ = 0 }
+    Err(_) => { return Err(BadFile) }
+  }
+  for line in expiredLines {
+    match Fs.appendText(path: "expired.log", text: line + "\n") {
+      Ok(_) => { let _ = 0 }
+      Err(_) => { return Err(BadFile) }
+    }
+  }
+  return Ok({ active: List.len(kept), expired: List.len(expiredLines) })
+}

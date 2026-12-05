@@ -1,0 +1,116 @@
+type Summary = { hours: Int, errors: Int, skipped: Int }
+
+type SummaryError = | NoLogs
+
+type LineKind =
+  | Invalid
+  | ErrorLine(hour: Str)
+  | OtherLine
+
+fn strAt(items: List<Str>, i: Int) -> Str {
+  match List.get(list: items, index: i) {
+    Some(s) => { return s }
+    None => { return "" }
+  }
+}
+
+fn timestampOk(ts: Str) -> Bool {
+  if Str.len(ts) != 19 { return false }
+  let cs = Str.chars(ts)
+  let pat = Str.chars("####-##-##T##:##:##")
+  var ok = true
+  for i in List.range(from: 0, to: 19) {
+    let p = strAt(items: pat, i: i)
+    let c = strAt(items: cs, i: i)
+    if p == "#" {
+      if !(c >= "0" && c <= "9") { ok = false }
+    } else {
+      if c != p { ok = false }
+    }
+  }
+  return ok
+}
+
+fn classify(line: Str) -> LineKind {
+  let parts = Str.split(text: line, sep: " ")
+  if List.len(parts) < 2 { return Invalid }
+  let ts = strAt(items: parts, i: 0)
+  let level = strAt(items: parts, i: 1)
+  if !timestampOk(ts) { return Invalid }
+  if level == "ERROR" { return ErrorLine(Str.slice(text: ts, from: 0, to: 13)) }
+  if level == "INFO" || level == "WARN" { return OtherLine }
+  return Invalid
+}
+
+fn stripCr(line: Str) -> Str {
+  let n = Str.len(line)
+  if n > 0 {
+    if Str.slice(text: line, from: n - 1, to: n) == "\r" {
+      return Str.slice(text: line, from: 0, to: n - 1)
+    }
+  }
+  return line
+}
+
+fn endsWithLog(name: Str) -> Bool {
+  let n = Str.len(name)
+  if n < 4 { return false }
+  return Str.slice(text: name, from: n - 4, to: n) == ".log"
+}
+
+fn summarizeLogs() -> Result<Summary, SummaryError>
+  uses [Fs.read("logs/"), Fs.write("report.txt")]
+{
+  if !Fs.isDir("logs/") { return Err(NoLogs) }
+  let listed = Fs.list("logs/")
+  var names: List<Str> = []
+  match listed {
+    Ok(all) => { names = all }
+    Err(_) => { return Err(NoLogs) }
+  }
+
+  var counts: Map<Str, Int> = Map.empty()
+  var errors = 0
+  var skipped = 0
+
+  for name in names {
+    if endsWithLog(name) {
+      if !Fs.isDir("logs/" + name) {
+        let read = Fs.readText("logs/" + name)
+        match read {
+          Ok(text) => {
+            for raw in Str.split(text: text, sep: "\n") {
+              let line = stripCr(raw)
+              if Str.len(line) > 0 {
+                match classify(line) {
+                  Invalid => { skipped = skipped + 1 }
+                  ErrorLine(h) => {
+                    errors = errors + 1
+                    let prev = Option.unwrapOr(option: Map.get(map: counts, key: h), fallback: 0)
+                    counts = Map.set(map: counts, key: h, value: prev + 1)
+                  }
+                  OtherLine => { }
+                }
+              }
+            }
+          }
+          Err(_) => { return Err(NoLogs) }
+        }
+      }
+    }
+  }
+
+  var out = ""
+  for h in Map.keys(counts) {
+    let n = Option.unwrapOr(option: Map.get(map: counts, key: h), fallback: 0)
+    out = out + h + " " + Int.toStr(n) + "\n"
+  }
+  out = out + "skipped " + Int.toStr(skipped) + "\n"
+
+  match Fs.writeText(path: "report.txt", text: out) {
+    Ok(_) => { }
+    Err(_) => { return Err(NoLogs) }
+  }
+
+  return Ok({ hours: Map.len(counts), errors: errors, skipped: skipped })
+}

@@ -185,7 +185,8 @@ Najważniejsza kontrola: przewodniki stylu dla Pythona i TS mają długość zbl
 - [x] **1. Benchmark.** Pierwsze 10 zadań z ukrytymi testami dla Pythona i TS. Gotowe: jedna komenda wypisuje tabelę wyników.
 - [ ] **2. Ścieżka A.** TS strict, reguły lintera, przewodnik stylu. Gotowe: benchmark pokazuje A obok TS.
 - [~] **Pośrednio: minimalny transpiler Klar → JS bez typów** (`compiler/SPEC.md`). Gotowe: wzorce 01–10 przechodzą, Haiku 10/10 (`bench/results/KLAR-PILOT.md`).
-- [x] **3. Parser i sprawdzanie typów Klar.** Gotowe: typy z wnioskowaniem, wyczerpujący `match`, błędy w JSON (`compiler/SPEC-typy.md`). Pomiar podrzuconych błędów: Klar 72% przed uruchomieniem, Python 63%, TS 59% (`bench/results/TYPY-PILOT.md`). Efekty (`uses`) jeszcze nie. Przykład `przelew` ze „Szkicu języka” kompiluje się, a jego `examples` przechodzą.
+- [x] **3. Parser i sprawdzanie typów Klar.** Gotowe: typy z wnioskowaniem, wyczerpujący `match`, błędy w JSON (`compiler/SPEC-typy.md`). Pomiar podrzuconych błędów: Klar 72% przed uruchomieniem, Python 63%, TS 59% (`bench/results/TYPY-PILOT.md`). Przykład `przelew` ze „Szkicu języka” kompiluje się, a jego `examples` przechodzą.
+- [x] **Efekty (`uses`), biblioteka Fs/Clock/Random/Console/Json, zadania 21–30 w Klar** (`compiler/SPEC-efekty.md`). Haiku 10/10, śr. 1,2 rundy, zero błędów efektów (`bench/results/EFEKTY-PILOT.md`).
 - [ ] **4. Transpiler Klar → TS.** Gotowe: `przelew` działa, bloki `examples` się uruchamiają.
 - [ ] **5. Pełny benchmark i decyzja.** 30 zadań, 4 warianty. Gotowe: tabela wyników i decyzja według bramek.
 
